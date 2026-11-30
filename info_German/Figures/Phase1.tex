@@ -1,0 +1,26 @@
+	\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		font=\small,
+		node distance=4mm and 6mm,
+		stage/.style={draw, rounded corners=2pt, align=center,
+			minimum height=9mm, inner sep=4pt, fill= light-azul!6},
+		arr/.style={-{Stealth[length=2.5mm]}, thick}
+		]
+		\node[stage] (src) {osmocom\\Source};
+		\node[stage, right=of src] (dc) {DC Blocker};
+		\node[stage, right=of dc] (fft) {Stream to\\Vector ($N_{FFT}$)};
+		\node[stage, right=of fft] (win) {Window\\(Hann)};
+		\node[stage, right=of win] (psd) {FFT $\rightarrow$ $|{\cdot}|^2$\\$\rightarrow$ $1/N$};
+		\node[stage, below=6mm of psd] (avg) {RMS\\averager ($M$ frames)};
+		\node[stage, left=of avg] (sink) {ZMQ PUB\\(PSD vector)};
+		\draw[arr] (src) -- (dc);
+		\draw[arr] (dc) -- (fft);
+		\draw[arr] (fft) -- (win);
+		\draw[arr] (win) -- (psd);
+		\draw[arr] (psd) -- (avg);
+		\draw[arr] (avg) -- (sink);
+	\end{tikzpicture}
+	\caption{Phase 1 GNU Radio flowgraph topology.}
+	\label{fig:flowgraph}
+\end{figure}

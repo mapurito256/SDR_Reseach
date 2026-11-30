@@ -1,0 +1,88 @@
+ % -------------------- 1. Core Mathematical Packages --------------------
+ \usepackage{amsmath}       % Provides advanced math environments (align, gather, 
+ % equation*) and mathematical tools (tag, substack).
+ \usepackage{amssymb}       % Provides extended symbol sets (e.g., \mathbb, \mathcal, 
+ % \rightrightarrows). Already loads amsfonts internally.
+ \usepackage{amsthm}        % Provides the \theoremstyle and \newtheorem commands 
+ % for creating structured theorem/proof environments.
+ \usepackage{enumitem} % to customize the basic list environments
+ \setlist[description]{font = \normalfont\itshape--\space}
+ \usepackage{bm}            % Provides the \bm{} command for clean, context-aware 
+ % bold math symbols (works on Greek letters, operators, etc.).
+ % --------------------   Tabs & Figs --------------------
+ \usepackage{booktabs,rotating, threeparttable, array}
+ \usepackage{placeins}   % \FloatBarrier
+ \usepackage{adjustbox}  % shrink-to-fit figures without ever enlarging them
+ % -------------------- 2. Page Geometry --------------------
+ \usepackage{geometry}      % Allows fine-tuning of page dimensions.
+ \geometry{margin=1in}      % Sets all four page margins (top, bottom, left, right) to 1 inch.
+ % \usepackage{lineno}      % Toggle: Uncomment this and the \linenumbers command 
+ % below to add line numbers for peer-review/editing.
+ 
+ % -------------------- 3. Color Support --------------------
+ \usepackage{xcolor}        % Core package for colored text, boxes, and graphics.
+ \definecolor{light-gray}{gray}{0.96}      % Very light gray (used for backgrounds).
+ \definecolor{light-red}{rgb}{0.82, 0.1, 0.26} % A punchy red (for highlights or alerts).
+ \definecolor{light-smoke}{rgb}{0.96, 0.96, 0.93} % Warm light beige/gray (paper simulation).
+ \definecolor{light-olive}{rgb}{0.63, 0.57, 0.33} % Muted olive green (for annotations).
+ \definecolor{light-azul}{rgb}{0.25, 0.41, 0.88} % Bright azure blue (for hyperlinks or figures).
+ 
+ % -------------------- 4. Theorem Styles & Environments --------------------
+ % 'plain' style: Body text is italicized. Used for formal mathematical results.
+ \theoremstyle{plain}
+ \newtheorem{theorem}{Theorem}     % e.g., Theorem 1.1. 
+ \newtheorem{proposition}{Proposition} % e.g., Proposition 2.4.
+ \newtheorem{property}{Property}   % e.g., Property A.1.
+ 
+ % 'definition' style: Body text is upright/roman. Used for non-italic explanatory content.
+ \theoremstyle{definition}
+ \newtheorem{definition}{Definition} % e.g., Definition 3.2.
+ \newtheorem{example}{Example}       % e.g., Example 4.5.
+ 
+ % 'remark' style: Usually smaller font or different spacing. Body text is upright.
+ \theoremstyle{remark}
+ \newtheorem{remark}{Remark}         % e.g., Remark 1.2.
+ 
+ % -------------------- 5. Custom Section Headings --------------------
+ \usepackage{titlesec}      % Enables customization of chapter/section/subsection fonts.
+ \titleformat{\chapter}[display]
+ {\normalfont\bfseries}{}{0pt}{\Large}
+ \titleformat{\section}{\large\bfseries}{\thesection}{1em}{} 
+ % Sections: Large bold font. Number (e.g., "1") followed by 1em space, then title.
+ \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+ % Subsections: Normal bold font. Number (e.g., "1.1") followed by 1em space, then title.
+ 
+ 
+ \usepackage{hyperref}
+ \hypersetup{colorlinks=true, linkcolor= light-azul!60!black, citecolor= light-azul!60!black,
+ 	urlcolor= light-azul!60!black}
+ \setlist[enumerate]{leftmargin=*}
+ % -------------------- 6. Custom Math Notation Shorthands --------------------
+ % Expectation command (removed extra spacing from \left\{ \right\}).
+ \newcommand{\promed}[1]{{\mathbb{E}}\{ #1 \}} 
+ % Spanish for 'average'. Displays as E{ x }. Use: \promed{x}.
+ 
+ % Both vectors and matrices now use the superior \bm package.
+ \newcommand{\ve}[1]{{\bm{#1}}} 
+ % Vector shorthand. Use: \ve{x} renders as a bold 'x'.
+ \newcommand{\mat}[1]{{\bm{#1}}} 
+ % Matrix shorthand. Use: \mat{A} renders as a bold 'A'. 
+ % (Note: If you want matrices bold and vectors arrowed, adjust accordingly).
+ 
+ % Blackboard Bold (Number sets). Use: \Real, \N, \C.
+ \newcommand{\Real}{\mathbb{R}} % Real numbers (ℝ).
+ \newcommand{\N}{\mathbb{N}}    % Natural numbers (ℕ).
+ \newcommand{\C}{\mathbb{C}}    % Complex numbers (ℂ).
+ 
+ % Calligraphic script (for operators/sets). Use: \cU, \cV, \cF, \cN.
+ \newcommand{\cU}{\mathcal{U}}  % Script U.
+ \newcommand{\cV}{\mathcal{V}}  % Script V.
+ \newcommand{\cF}{\mathcal{F}}  % Script F (often for sigma-algebras).
+ \newcommand{\cN}{\mathcal{N}}  % Script N (often for normal distribution).
+ 
+ % Declares a new operator name (ensures proper spacing, e.g., "Proj_V").
+ \DeclareMathOperator{\Proj}{Proj} 
+ % Use: \Proj_{V} renders as Proj_V with correct Roman (upright) font.
+ 
+ %\linenumbers              % Toggle: Uncomment this line to activate line numbering 
+ 

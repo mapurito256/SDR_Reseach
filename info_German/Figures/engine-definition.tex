@@ -1,0 +1,85 @@
+\begin{figure}[p]
+	\centering
+	\adjustbox{max totalsize={\textwidth}{0.86\textheight}}{%
+		\begin{tikzpicture}[node distance=0.45cm]
+			
+			% ---- Ctx 00 -----------------------------------------------------------
+			\node[eng ctx] (ctx0) {%
+				\textbf{Ctx 00 --- Project Definition}\\[2pt]
+				Project purpose and monitoring objective\\
+				Intended users and operational environment\\
+				System boundary and declared scope\\
+				Authoritative technical/regulatory sources};
+			\node[eng stage, below=of ctx0] (out0) {Project Definition Baseline + Frozen Project Scope};
+			\draw[eng arrow] (ctx0) -- (out0);
+			
+			% ---- Ctx 01 -----------------------------------------------------------
+			\node[eng ctx, below=of out0] (ctx1) {%
+				\textbf{Ctx 01 --- Requirements and Constraints}\\[2pt]
+				Product and system requirements (functional, non-functional)\\
+				Regulatory, technical, and data-handling constraints\\
+				HackRF capability boundaries and target compute platform\\
+				Measurable acceptance criteria\\
+				Requirement identifiers and traceability};
+			\draw[eng arrow] (out0) -- (ctx1);
+			\node[eng stage, below=of ctx1] (out1) {Versioned Requirements Baseline};
+			\draw[eng arrow] (ctx1) -- (out1);
+			\node[eng gate, below=of out1] (gate1)
+			{Requirements sufficiently complete,\\ bounded, and verifiable?};
+			\draw[eng arrow] (out1) -- (gate1);
+			
+			% ---- Ctx 02 -----------------------------------------------------------
+			\node[eng ctx, below=of gate1] (ctx2) {%
+				\textbf{Ctx 02 --- Architecture and Design Resolution}\\[2pt]
+				Candidate DSP/classification architectures\\
+				Alternative implementation pathways\\
+				Hardware/software partitioning\\
+				Component dependency graph\\
+				Trade studies and design decisions\\
+				Selection rationale};
+			\draw[eng arrow] (gate1) -- node[right, font=\scriptsize] {YES} (ctx2);
+			\node[eng stage, below=of ctx2] (out2)
+			{Selected Architecture + Implementation Plan};
+			\draw[eng arrow] (ctx2) -- (out2);
+			\node[eng gate, below=of out2] (gate2)
+			{All implementation-critical\\ design choices resolved?};
+			\draw[eng arrow] (out2) -- (gate2);
+			
+			% ---- Ctx 03 -----------------------------------------------------------
+			\node[eng ctx, below=of gate2] (ctx3) {%
+				\textbf{Ctx 03 --- Executable Implementation Contract}\\[2pt]
+				Software component contracts\\
+				SDR acquisition/configuration contract\\
+				DSP and classification algorithms and processing sequence\\
+				Interfaces and versioned data schemas\\
+				Configuration parameters and units\\
+				Error/state behavior (drops, saturation, tuning delay)\\
+				Unit, integration, and acceptance tests};
+			\draw[eng arrow] (gate2) -- node[right, font=\scriptsize] {YES} (ctx3);
+			\node[eng stage, below=of ctx3] (out3) {Executable Prototype Build Package};
+			\draw[eng arrow] (ctx3) -- (out3);
+			\node[eng conn, below=of out3] (connA) {A};
+			\draw[eng arrow] (out3) -- (connA);
+			
+			% ---- early-gate feedback (dashed, routed clear of the boxes) ----------
+			\coordinate (loop1) at ($(ctx1.west)+(-0.9cm,0)$);
+			\draw[eng fail] (gate1.west) -| (loop1) -- (ctx1.west);
+			\node[font=\scriptsize, left] at ($(loop1)+(0,-1.2cm)$) {NO: revise};
+			
+			\coordinate (loop2) at ($(ctx2.west)+(-0.9cm,0)$);
+			\draw[eng fail] (gate2.west) -| (loop2) -- (ctx2.west);
+			\node[font=\scriptsize, left] at ($(loop2)+(0,-1.2cm)$) {NO: resolve};
+			
+			% ---- return connectors from Fig. 3 (classified defects) ---------------
+			\node[eng conn, right=0.9cm of ctx0.east] (r0) {R0};
+			\node[eng conn, right=0.9cm of ctx1.east] (r1) {R1};
+			\node[eng conn, right=0.9cm of ctx2.east] (r2) {R2};
+			\node[eng conn, right=0.9cm of ctx3.east] (r3) {R3};
+			\draw[eng fail] (r0.west) -- (ctx0.east);
+			\draw[eng fail] (r1.west) -- (ctx1.east);
+			\draw[eng fail] (r2.west) -- (ctx2.east);
+			\draw[eng fail] (r3.west) -- (ctx3.east);
+	\end{tikzpicture}}
+	\caption{Definition phase of the engine (Ctx~00--03): context packages, stage outputs, and readiness gates. Connector A continues in Figure~\ref{fig:engine-verification}; R0--R3 receive classified defects from it.}
+	\label{fig:engine-definition}
+\end{figure}

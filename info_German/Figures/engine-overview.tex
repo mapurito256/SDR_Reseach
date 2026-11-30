@@ -1,0 +1,67 @@
+\begin{figure}[!ht]
+	\centering
+	\adjustbox{max width=\textwidth}{%
+		\begin{tikzpicture}[font=\small]
+			
+			% ---- stage nodes (y = 0) -------------------------------------------
+			\node[eng cloud, ] (cloud) at (0,0)
+			{\parbox{1.8cm}{\centering Project Definition \\ Baseline}};
+			\node[eng box] (box) at (3.4,0)
+			{\parbox{2.3cm}{\centering Requirements \\ Baseline}};
+			
+			\node (dot) at (6.95,0) {$\vdots$};
+			\node[eng wide, above=0.21cm of dot] (c1) {Pathway $1$};
+			\node[eng wide, below=0.21cm of dot] (c2) {Pathway $n$};
+			\node[draw, dashed, fit={(c1) (c2)}, inner sep=0.25cm] (cont) {};
+			\node[above=0.1cm of cont, font=\small\itshape] {Architecture trade study};
+			
+			% Trapezoid drawn explicitly (long parallel side on the left)
+			\draw[fill=white] (9.2,-0.95) -- (9.2,0.95) -- (10.9,0.5) -- (10.9,-0.5) -- cycle;
+			\node (trap) at (9.95,0) {\parbox{1.2cm}{\centering Build \\ Package}};
+			
+			\node[draw, rounded corners, fill=light-red, text=white, font=\small\bfseries,
+			align=center, minimum width=3.1cm, minimum height=1.3cm] (final) at (13.35,0)
+			{Verified Prototype \\ + Evidence};
+			
+			% ---- nominal flow ---------------------------------------------------
+			\draw[eng arrow] (cloud.east) -- (box.west);
+			\draw[eng arrow] (box.east) -- (cont.west);
+			\draw[eng arrow] (cont.east) -- (9.2,0);
+			\draw[eng arrow] (10.9,0) -- (final.west);
+			
+			% ---- feedback to the responsible stage -------------------------------
+			\draw[eng fail] (final.north) -- ++(0,1.9cm) coordinate (fb1)
+			-- (fb1 -| cloud.north) coordinate (fb2) -- (cloud.north);
+			\node[above, font=\scriptsize] at ($(fb1)!0.5!(fb2)$)
+			{defect feedback to the responsible stage};
+			
+			% ---- context strip ---------------------------------------------------
+			\coordinate (fpTop) at (0,-2.15);
+			\coordinate (fpMid) at (0,-3.35);
+			\coordinate (m01) at ($(cloud.east)!0.5!(box.west)$);
+			\coordinate (m12) at ($(box.east)!0.5!(cont.west)$);
+			\coordinate (m23) at ($(cont.east)!0.5!(9.2,0)$);
+			
+			\filldraw[rounded corners, fill=light-gray!15, draw=black]
+			(-1.5,-2.15) rectangle (10.9,-3.85);
+			\draw (-1.5,-3.35) -- (10.9,-3.35);
+			\draw (m01 |- fpTop) -- (m01 |- fpMid);
+			\draw (m12 |- fpTop) -- (m12 |- fpMid);
+			\draw (m23 |- fpTop) -- (m23 |- fpMid);
+			
+			\node[font=\itshape\small, text=black!65] at (4.7,-3.6)
+			{Global Context, Content, and Rules};
+			
+			\node[text=black!65] (ctx00) at (0,-2.75) {Ctx 00};
+			\node[text=black!65] (ctx01) at (3.4,-2.75) {Ctx 01};
+			\node[text=black!65] (ctx02) at (6.95,-2.75) {Ctx 02};
+			\node[text=black!65] (ctx03) at (9.95,-2.75) {Ctx 03};
+			
+			\draw[eng ctxarrow] (ctx00.north) -- (cloud.south);
+			\draw[eng ctxarrow] (ctx01.north) -- (box.south);
+			\draw[eng ctxarrow] (ctx02.north) -- (cont.south);
+			\draw[eng ctxarrow] (ctx03.north) -- (9.95,-0.72);
+	\end{tikzpicture}}
+	\caption{Overview of the LLM-assisted prototype-development engine: four context-bounded stages (Ctx~00--03) lead from the problem baseline to a verified prototype; defects are fed back to the stage responsible. Node names are abbreviated here for legibility; see Figures~\ref{fig:engine-definition}--\ref{fig:engine-verification} for the full output names.}
+	\label{fig:engine-overview}
+\end{figure}

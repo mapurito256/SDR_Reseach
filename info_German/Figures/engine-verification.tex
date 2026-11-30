@@ -1,0 +1,69 @@
+\begin{figure}[p]
+	\centering
+	\adjustbox{max totalsize={\textwidth}{0.86\textheight}}{%
+		\begin{tikzpicture}[node distance=0.5cm]
+			
+			\node[eng conn] (connA) {A};
+			\node[eng stage, text width=7.6cm, below=of connA] (pkg) {Executable Prototype Build Package};
+			\draw[eng arrow] (connA) -- (pkg);
+			
+			\node[eng proc, below=of pkg] (build) {%
+				\textbf{Build and Integrate Prototype}\\[2pt]
+				Configure HackRF $\rightarrow$ Acquire IQ $\rightarrow$
+				Process DSP and classification $\rightarrow$ Generate measurements
+				$\rightarrow$ Store / transport / visualize};
+			\draw[eng arrow] (pkg) -- (build);
+			
+			\node[eng proc, below=of build] (verify) {%
+				\textbf{Reproducible Verification Run}\\[2pt]
+				Execute declared test configuration\\
+				Measure outputs against acceptance criteria\\
+				Record logs, configurations, measurements, and test evidence};
+			\draw[eng arrow] (build) -- (verify);
+			
+			\node[eng evidence, below=of verify] (evidence) {%
+				\textbf{Verification Evidence Package}\\[2pt]
+				Requirement ID $\rightarrow$ test ID $\rightarrow$ result\\
+				Configuration and software versions\\
+				RF measurement evidence\\
+				Observed deviations and uncertainty\\
+				Reproducible execution record};
+			\draw[eng arrow] (verify) -- (evidence);
+			
+			\node[eng gate, text width=3.8cm, below=of evidence] (gate3)
+			{All mandatory acceptance\\ criteria satisfied?};
+			\draw[eng arrow] (evidence) -- (gate3);
+			
+			\node[eng final, below=0.75cm of gate3] (final) {%
+				Verified SDR Prototype\\[2pt] + Traceable Verification Evidence};
+			\draw[eng arrow] (gate3) -- node[right, font=\scriptsize] {YES} (final);
+			
+			\node[eng proc, below=of final] (reflection) {%
+				\textbf{Critical Reflection}\\[2pt]
+				Validation against the monitoring objective; residual limitations,
+				lessons learned, next-version requirements, and research questions};
+			\draw[eng arrow] (final) -- (reflection);
+			
+			% ---- failure router and return connectors ------------------------------
+			\node[eng proc, text width=3.9cm, right=1.2cm of gate3] (router) {%
+				\textbf{Failure Classification}\\[2pt]
+				Classify the defect by root cause};
+			\draw[eng fail] (gate3.east) -- node[above, font=\scriptsize] {NO} (router.west);
+			
+			\node[eng ret, anchor=west] (r0) at ($(router.east)+(1.2cm,2.3cm)$)
+			{\textbf{R0} $\rightarrow$ Ctx 00\\ problem/scope defect\\ (change control)};
+			\node[eng ret, anchor=west] (r1) at ($(router.east)+(1.2cm,0.8cm)$)
+			{\textbf{R1} $\rightarrow$ Ctx 01\\ requirement defect};
+			\node[eng ret, anchor=west] (r2) at ($(router.east)+(1.2cm,-0.7cm)$)
+			{\textbf{R2} $\rightarrow$ Ctx 02\\ design/architecture defect};
+			\node[eng ret, anchor=west] (r3) at ($(router.east)+(1.2cm,-2.2cm)$)
+			{\textbf{R3} $\rightarrow$ Ctx 03\\ implementation defect};
+			
+			\draw[eng fail] (router.east) -- ++(0.6cm,0) |- (r0.west);
+			\draw[eng fail] (router.east) -- ++(0.6cm,0) |- (r1.west);
+			\draw[eng fail] (router.east) -- ++(0.6cm,0) |- (r2.west);
+			\draw[eng fail] (router.east) -- ++(0.6cm,0) |- (r3.west);
+	\end{tikzpicture}}
+	\caption{Build, verification, and failure-routing phase of the engine for the SDR-based FM spectrum-sensing sensor, closing with critical reflection on the verified prototype. Connectors R0--R3 re-enter Figure~\ref{fig:engine-definition} at the stage responsible for the defect.}
+	\label{fig:engine-verification}
+\end{figure}

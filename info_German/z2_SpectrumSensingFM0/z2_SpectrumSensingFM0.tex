@@ -1,0 +1,2644 @@
+\documentclass[12pt]{report}
+\input{../Figures/Format}
+\input{../Figures/Format_tikz}
+
+\begin{document}
+% =========================================================================
+% PATCH LOG (supporting-document audit, second pass, findings 1--5)
+%   [G1] Admitted-output validity owned by the Admitted-Output Validity
+%        Matrix (z1); definition ownership stated in the preamble.
+%   [G2] Occupancy: per-bin normalization + cross-channel MAD (00).
+%   [G3] SNR quantities separated; single statement of the ANE basis (00).
+%   [G4] Wideband capture-plan rules for DC and I/Q image (00).
+%   [G5] Single calibrated-power estimator (00); headroom via the matrix.
+% =========================================================================
+
+
+
+\paragraph*{Authoritative Project Boundary --- Current Scope.}
+The project is limited to calibrated screening and technical support to compliance assessment. The system may provide calibrated measurements, monitoring records, quality indicators, uncertainty information, alerts, and other technical evidence to support review by the responsible regulatory personnel. It shall not independently establish formal regulatory compliance or non-compliance.
+
+The complete Compliance-Grade / Conditional Compliance-Grade / MQR / MCC qualification framework is not required by the current project scope and shall not be incorporated as a system requirement. References to that framework in supporting technical sources shall be treated as design or assurance proposals outside the current Requirements Baseline unless a future documented stakeholder-approved scope change explicitly introduces formal compliance-grade measurement certification.
+
+Calibration, traceability, uncertainty or quality characterization, acquisition integrity, measurement-validity checks, hardware limitations, and reviewable technical evidence remain applicable where source-supported and necessary for screening/support. This boundary does not establish any new operational facts or approve additional measurands.
+
+\noindent\textbf{Source role and interpretation.}
+This document supplies supporting technical evidence within the Problem Baseline scope; it cannot expand that scope. Throughout this document, Compliance-Grade, Conditional Compliance-Grade, Measurand Qualification Register (MQR), Measurand Capability Certificate (MCC), and all associated certification, registry, validity, renewal, revocation, independent qualification, and formal-decision eligibility provisions are optional future assurance proposals, not current mandatory system requirements. References to formal regulatory decisions or certification-based state transitions describe that future proposal only, even where mandatory wording is retained. No local procedure, certificate, operator override, or validation result supersedes this boundary.
+
+Compatible technical constraints and qualification evidence remain screening/support guidance, subject to source-supported requirements admission. Calibration certificates and calibration records provide measurement traceability; they do not imply MCC issuance or compliance-grade certification. Broader measurand lists, acquisition products, and reference configurations do not independently expand the current Problem Baseline scope.
+
+\paragraph*{Current Requirements-Admission Interpretation.}
+For the current project, only FM channel occupancy and calibrated received power are admitted as required measurement outputs. Alternative acquisition settings, gain strategies, calibration hierarchies, hardware-capability classifications, and additional measurands described in this document remain candidate implementation or validation evidence unless explicitly admitted into the versioned Requirements Baseline. The current operational baseline uses a deployment-validated sample rate, declared fixed receiver gain with acquisition-integrity checks, and only the minimum calibration/verification necessary for occupancy and calibrated received-power screening. AGC, additional measurands, and certification machinery remain non-baseline unless separately validated and explicitly admitted.
+
+% [G1] Definition ownership.
+\noindent\textbf{Definition ownership.} The acquisition capture plan, estimators, occupancy detector, calibration model, and release rule of the two admitted outputs are defined in \texttt{00\_sdr\_sensor\_design}; their validity framework is the Admitted-Output Validity Matrix of \texttt{z1\_SpectrumSensingFM0}. Where this document restates either of them differently, those owners prevail.
+
+
+\section*{Screening Measurement Guidance and Optional Future Compliance-Grade Framework}\label{App:Measurands-estimatio}
+\subsection*{Measurement Capability, Platform Limitations, and Suitability}
+\label{sec:measurement-capability-matrix}
+
+\noindent The HackRF~One was selected for large-scale deployment on the basis
+of cost and reconfigurability. Its use as a primary sensor node entails a
+trade-off between cost-efficiency and metrological rigour that must be
+explicitly characterised before measurements are used for screening or technical support to compliance assessment.
+
+Regulatory standards (e.g., FCC~Part~73, ANE~Resolución~105) often mandate
+out-of-band emission attenuation exceeding 80~dB, whereas the HackRF~One's
+8-bit ADC offers a theoretical dynamic range of only $\approx$\,48~dB
+($6.02 \times 8$~dB). In regulatory monitoring, the Effective Number
+of Bits (ENOB) is more critical than nominal bit depth: thermal noise,
+non-linearity, and input-power-dependent compression typically reduce
+practical resolution to $\approx$\,7~bits ($\approx$\,42~dB), with
+further degradation at the band edges of the 20~MHz observation window.
+This limitation renders ACLR measurements and any measurand dependent on
+high dynamic range unreliable without external filtering and strict
+gain-staging.
+
+To maintain metrological integrity, gain staging shall be validated against clipping and linearity for the intended signal environment. A 6~dB headroom target may be used as a reference implementation, but it is not a universal current-baseline threshold. For the current occupancy and calibrated received-power baseline, acquisitions use a declared fixed receiver-gain configuration, with gain settings and amplifier state recorded in the acquisition record. Measurement validity still depends on measured clipping and other acquisition-integrity indicators; fixed gain alone is not evidence of a valid acquisition. AGC is retained only as a candidate alternative mode and is not part of the current Requirements Baseline unless separately validated and explicitly admitted.
+
+If AGC is later admitted, its state shall be recorded and timestamped for every sample block; absence of this metadata shall trigger \texttt{AGC\_STATE\_MISSING} and shall preclude calibrated received-power reporting for the affected acquisition.
+
+The hardware's wideband nature introduces three DSP-level pathologies that
+affect different parts of the compliance measurand set:
+
+\begin{itemize}
+	\item \textbf{DC spectral artifact.} The LO leakage produces a
+	narrowband spike at DC in the baseband spectrum. Offset tuning
+	(setting $f_\mathrm{LO} = f_\mathrm{target} + f_\mathrm{off}$,
+	$f_\mathrm{off} = f_s/4$) displaces the spike away from the
+	measurement band and is the required mitigation for the single-target carrier-frequency pipeline. For the wideband captures that produce the admitted outputs, the DC artefact is controlled by the capture-plan rules of \texttt{00\_sdr\_sensor\_design} (DC guard and serving capture). % [G4] This increases
+	acquisition complexity: precise mapping between the LO frequency,
+	applied offset, and true RF frequency must be maintained and
+	recorded in metadata.
+	
+	\item \textbf{I/Q imbalance.} Amplitude imbalance~$g$ and phase
+	error~$\varphi$ between the I and Q channels produce a mirror
+	image of the desired signal at $-f_\mathrm{offset}$ in the
+	baseband spectrum. The correction applied in the preprocessing
+	stage (a $2{\times}2$ widely-linear matrix with scalar $g$ and
+	$\varphi$) is frequency-independent. Across the 20~MHz observation
+	bandwidth, the HackRF~One's imbalance parameters are
+	frequency-dependent; the scalar correction leaves a residual
+	imbalance at frequencies remote from the calibration tone. Nodes
+	operating with channel targets more than approximately 5~MHz from
+	the calibration tone frequency \textbf{shall} re-estimate $g$ and
+	$\varphi$ at a tone within 500~kHz of the target channel, or
+	shall bound the residual mirror power by measurement and record
+	it as an uncertainty contributor. The corrected mirror power
+	\textbf{shall} remain below $-$40~dBc after correction. Compliance-
+	purpose occupied-bandwidth estimation shall require an explicit
+	\texttt{VERIFIED\_PASS} residual status at the target-channel
+	frequency. Results exceeding the threshold shall trigger
+	\texttt{IQ\_RESIDUAL}; results for which the residual cannot be
+	demonstrated shall trigger \texttt{IQ\_RESIDUAL\_UNVERIFIED}.
+	Either condition shall invalidate occupied-bandwidth compliance
+	estimation. For the admitted outputs in wideband captures, image contamination is controlled by the image-rejection characterization and the \texttt{IMAGE\_SUSPECT} rule of \texttt{00\_sdr\_sensor\_design}. % [G4]
+	
+	\item \textbf{Frequency-dependent noise floor.} The receive chain exhibits a non-flat noise and gain profile across the observation bandwidth. For current occupancy screening, sufficient relative receiver-response and local noise-floor characterization is required to demonstrate that frequency-dependent response does not invalidate the detection rule. The Tier~2/Tier~3 labels used elsewhere in this document are optional organizational terminology rather than current baseline requirements. The detection margin $\Delta_\mathrm{det}$ shall be established by the validated occupancy procedure from the locally verified noise floor. A provisional default may be used only during commissioning and shall not be treated as a validated screening threshold until site verification is complete.
+\end{itemize}
+
+Local-oscillator phase noise and the nominal $\pm$\,20~ppm crystal reference accuracy constrain frequency stability. Carrier-frequency error is not a current required measurement output, so a GPSDO is not a system-level requirement for the present occupancy/power baseline. If carrier-frequency error is later admitted and its required accuracy/stability cannot be demonstrated with the baseline reference and verification method, an external GPSDO or equivalent disciplined reference may then become a measurand-specific requirement. The stricter GPSDO-based classification logic retained elsewhere therefore applies only to that candidate/future measurement objective.
+
+The Stage~4 harmonic-rejection test is retained as a validity gate for broader or future measurement objectives that explicitly depend on that test. It does not by itself suppress the two current occupancy/power screening outputs unless their active validated procedure explicitly requires harmonic rejection. Where the test is applicable but not yet implemented and validated, affected candidate outputs shall carry the \texttt{HARMONIC\_UNVERIFIED} flag. Sites may be assessed for intermodulation risk by examining the wideband PSD for candidate energy at harmonic offsets from strong in-band carriers; such an assessment is supporting evidence and does not substitute for an applicable validated test.
+
+The class-based suppression rule associated with Table~\ref{tab:measurement-capability-matrix} belongs only to the optional future measurand-classification framework. It shall not suppress the two current outputs merely because a broader candidate measurand is unsupported. For the present occupancy/power baseline, measurement release is governed by the acquisition-integrity, calibration, and validity conditions stated under the Current Practical Capability Baseline below.
+
+\begin{table}[!ht]
+	\centering
+	\caption{Theoretical vs.\ practical hardware performance of the
+		HackRF~One for regulatory FM monitoring. Affected measurands
+		are identified to make the table actionable.}
+	\label{tab:hardware-performance}
+	\small
+	\begin{threeparttable}
+		\begin{tabular}{@{} p{2.9cm} p{2.6cm} p{3.1cm}
+				>{\raggedright\arraybackslash}p{5.4cm} @{}}
+			\toprule
+			\textbf{Parameter}
+			& \textbf{Theoretical}
+			& \textbf{Practical (HackRF~One)}
+			& \textbf{Impact on compliance (affected measurands)} \\
+			\midrule
+			
+			Dynamic range (ENOB-limited)
+			& 48.2~dB (8-bit)
+			& 35--45~dB ($\approx$7~bit effective)
+			& Insufficient for high-attenuation mask checks.
+			Primary impact: ACLR, field strength. \\
+			\addlinespace
+			
+			SFDR\tnote{a}
+			& $\approx$48~dBFS\tnote{a}
+			& 50--55~dBc\tnote{a}
+			& Limited ability to distinguish weak spurs near strong
+			carriers. Primary impact: ACLR, occupied bandwidth
+			near band edges. \\
+			\addlinespace
+			
+			I/Q imbalance (scalar correction residual)
+			& 0~dB mirror rejection (ideal)
+			& ${<}{-}40$~dBc within $\pm$5~MHz of cal.\ tone;
+			degrades at band edges
+			& Mirror images bias spectral estimates and generate
+			false candidates. Primary impact: carrier frequency
+			estimation, occupied bandwidth. Frequency-dependent;
+			re-calibration required per site channel
+			(see Section~\ref{sec:measurement-capability-matrix}). \\
+			\addlinespace
+			
+			LO phase noise
+			& ${<}{-}100$~dBc/Hz at 10~kHz offset (ideal)
+			& $-80$ to $-85$~dBc/Hz at 10~kHz offset (stock XO)
+			& Broadens spectral estimates and raises close-in noise
+			floor. Primary impact: carrier frequency error,
+			occupied bandwidth edge interpolation. Mitigated by
+			GPSDO with low-phase-noise 10~MHz reference. \\
+			\addlinespace
+			
+			Sampling rate (sustained)
+			& Up to 20~Msps
+			& Reported practical guidance: 10--16~Msps
+			& Deployment rate shall be established by sustained validation on the actual SDR/host configuration; neither the 20~Msps maximum nor the 10--16~Msps guidance is a normative current baseline. Primary impact: acquisition coverage and occupancy scan plan. \\
+			\addlinespace
+			
+			Frequency reference accuracy
+			& N/A (XO-dependent)
+			& $\pm$20~ppm (stock XO)
+			& $\pm$2~kHz absolute error at 100~MHz; exceeds
+			carrier-frequency compliance tolerance without GPSDO.
+			Primary impact: carrier frequency error. \\
+			\bottomrule
+		\end{tabular}
+		
+		\begin{tablenotes}
+			\footnotesize
+			\item[a] Theoretical SFDR is expressed in dBFS (relative to
+			full scale); practical SFDR is expressed in dBc (relative to
+			a carrier tone). These are not directly comparable: a strong
+			in-band carrier raises the apparent SFDR in dBc while the
+			absolute spurious floor in dBm remains constrained by the
+			8-bit dynamic range. The dBFS figure governs compliance
+			headroom calculations.
+			
+			\item \textit{Sources:} Dynamic range and SFDR values based
+			on the MAX2837 datasheet and empirical HackRF~One
+			characterisation. Phase noise figures are indicative; site
+			measurement is recommended for compliance-critical
+			deployments.
+		\end{tablenotes}
+	\end{threeparttable}
+\end{table}
+
+
+\paragraph*{Current Practical Capability Baseline.}
+For the present Requirements Baseline, capability claims are required only for the two admitted outputs:
+\begin{itemize}
+\item \textbf{Channel occupancy:} supported for screening when the acquisition configuration and sample rate are validated, the detection and local-noise-floor procedure is validated, and acquisition-integrity conditions are satisfied.
+\item \textbf{Calibrated received power:} supported for screening when the fixed gain state is known and logged, the amplitude calibration is valid for the applicable frequency/gain configuration and defined reference plane, and clipping/acquisition-integrity checks pass.
+\end{itemize}
+All other quantities discussed below are outside the current Requirements Baseline unless later explicitly admitted. ``Outside current baseline'' shall not be interpreted as ``technically impossible''; hardware limitations may still be retained as supporting evidence for future admission decisions. The release conditions above are implemented by the Admitted-Output Validity Matrix of \texttt{z1\_SpectrumSensingFM0}, which assigns each flag's consequence for each output. % [G1]
+
+\paragraph*{Capability Classification by Primary Measurand}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\noindent Table~\ref{tab:measurement-capability-matrix} summarises an optional future capability classification for a broader measurand catalogue
+when the monitoring node is implemented using the HackRF~One SDR
+receiver. The classification reflects the limitations imposed by the
+8-bit ADC (effective $\approx$7~bits, $\approx$42~dB dynamic range),
+$\pm20$~ppm uncalibrated frequency reference, front-end linearity, and
+noise floor characteristics described in
+Section~\ref{sec:measurement-capability-matrix}.
+
+% [PATCH-C01] Reclassification and MCC definition
+Within that optional future framework, the classification is a \emph{baseline}. A node reaches
+Compliance-Grade for a given measurand only when:
+
+\begin{enumerate}
+	\item every mandatory precondition listed for that measurand in
+	Table~\ref{tab:measurement-capability-matrix} has been
+	implemented;
+	\item each precondition has been independently validated by a
+	competent party other than the implementer; and
+	\item a current \emph{Measurand Capability Certificate} (MCC)
+	covering that measurand has been issued and stored in the
+	evidence layer.
+\end{enumerate}
+
+For a measurand whose baseline capability classification is not
+Unsupported, the absence of a valid MCC shall place the measurand in
+Screening-Grade for regulatory-purpose use. A measurand whose baseline
+classification is Unsupported shall remain Unsupported until that baseline
+classification has been formally revised after the stated reclassification
+criteria have been satisfied.
+
+The MCC shall be issued by one of the following:
+\begin{itemize}
+	\item an accredited calibration laboratory whose scope covers the
+	applicable measurand and frequency band; or
+	\item an internal competence role whose competence criteria are
+	documented in the quality-management system and whose
+	independence from the deployment team is demonstrated.
+\end{itemize}
+
+An internal competence role is acceptable only when its competence
+criteria are documented in the deploying organization's quality
+manual, the quality manual is referenced by number and revision in
+the MCC, and the role is organisationally separated from the
+deployment and operations teams. Internal-role MCCs shall be
+co-signed by a technical reviewer who is independent of the issuing
+role.
+
+Each MCC shall record at minimum:
+
+\begin{itemize}
+	\item node identifier and hardware configuration;
+	\item the measurand and the capability class being attested;
+	\item the list of preconditions satisfied, each with a
+	reference to the validation evidence;
+	\item the uncertainty value associated with the measurand under
+	the current calibration state;
+	\item the issuing party, the date of issue, and the validity
+	period;
+	\item the conditions that trigger early renewal.
+\end{itemize}
+
+MCC validity is time-bounded. The default validity period is
+twelve months. The twelve-month default is provisional and shall be
+justified in the MCC with reference to the frequency-reference
+holdover characteristics, the front-end drift characteristics, and
+the applicable regulatory framework's calibration interval. Where
+any of these is stricter, the stricter interval shall apply. Early
+renewal is mandatory whenever: a Tier~1 or Tier~2 calibration is
+performed; a hardware component of the receive chain is changed; a
+software change affects a stage that contributes to the measurand;
+or a site condition changes in a way that affects a Type~B
+uncertainty contributor. The MCC identifier shall be recorded in the
+metadata of every measurement record produced under that certificate.
+Expiry or revocation of an MCC reverts the affected measurand to
+Screening-Grade.
+
+Issued certificates shall be recorded in a controlled registry
+maintained by the issuing party. The registry shall provide a query
+interface that the monitoring system can use to verify the validity
+of a certificate identifier before relying on it. The registry shall
+be append-only and shall record issue, renewal, revocation, and
+expiry events with timestamps. Certificates whose identifiers are
+not present in the registry, or whose validity period has lapsed,
+shall be treated as invalid.
+
+An optional future MCC template, not required for current screening, is provided in Annex~\ref{annex:mcc-template}.
+
+For Unsupported measurands, the listed factors are hardware-imposed
+disqualifying limitations that cannot be resolved by calibration or
+software alone; the required platform capability is stated to guide
+upgrade decisions. For Screening-Grade measurands, the listed items are
+mandatory qualifications that must be satisfied before the measurand
+output is used for any monitoring purpose.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Measurement Capability Matrix for HackRF~One--Based
+		Monitoring Node. Classifications are baseline values;
+		see paragraph above for reclassification conditions.}
+	\label{tab:measurement-capability-matrix}
+	\small
+	\begin{threeparttable}
+		\begin{tabular}{@{} p{2.9cm}
+				>{\centering\arraybackslash}p{3.0cm}
+				p{8.5cm} @{}}
+			\toprule
+			\textbf{Measurand}
+			& \textbf{Capability Class}
+			& \textbf{Qualification, Preconditions, or Limiting
+				Factors\tnote{a}} \\
+			\midrule
+			
+			Carrier Frequency Error
+			& \textbf{Screening-Grade}
+			& External GPSDO required as the sole path to
+			compliance-grade; post-hoc calibration alone is
+			insufficient to correct in-situ thermal drift.
+			Tier~1 calibration of frequency reference mandatory.
+			Residual uncertainty shall be characterised and
+			reported. Measurements acquired without a locked
+			GPSDO shall be flagged
+			\texttt{UNCALIBRATED\_REFERENCE} and treated as
+			screening-grade regardless of other
+			configuration.\tnote{b} \\
+			\addlinespace
+			
+			Calibrated Received Power
+			& \textbf{Screening-Grade}
+			& The active receiver gain state and amplifier state shall be
+			recorded for the acquisition. If AGC is admitted and enabled,
+			its state shall additionally be recorded and timestamped for
+			every sample block; measurements acquired with AGC enabled
+			but without this metadata shall not be used for power reporting.
+			Tier~1 and Tier~2 calibration of gain chain
+			mandatory. Absolute power accuracy limited by gain
+			quantisation (${\pm}2$--$8$~dB steps) and
+			front-end uncertainty. Valid only when hard clipping is
+			absent, measured ADC headroom is at least 6~dB, and gain
+			state is recorded. Within the current scope, release of calibrated received power follows the Admitted-Output Validity Matrix of \texttt{z1} (\texttt{ADC\_CLIP} invalidating, \texttt{HEADROOM\_LOW} qualifying). \\ % [G5]
+			\addlinespace
+			
+			Field Strength
+			& \textbf{Unsupported}
+			& Disqualifying limitations: (i)~dynamic range of
+			35--45~dB is insufficient for weak-signal monitoring
+			in the presence of strong co-channel or adjacent
+			interference; (ii)~no factory antenna-factor
+			characterisation is available for the HackRF~One
+			receive chain. Reclassification requires a platform
+			with $\geq$12-bit ADC, full end-to-end Tier~1
+			calibration including antenna factor, feedline loss,
+			and environmental correction, and a validated
+			site-specific antenna pattern. \\
+			\addlinespace
+			
+			Occupied Bandwidth
+			& \textbf{Conditional Compliance-Grade}
+			& Mandatory preconditions --- all must be satisfied
+			and attested by calibration certificate:
+			(1)~FFT size, window function, and percentile method
+			documented and version-controlled.
+			(2)~Frequency-response flatness validated by Tier~3
+			calibration across the full analysis span, with
+			residual ripple ${<}\,0.5$~dB.
+			(3)~RBW equivalent characterised and recorded in
+			measurement metadata.
+			(4)~Interference control within analysis span
+			verified against a defined co-channel rejection
+			criterion.
+			(5)~I/Q imbalance correction residual verified
+			${<}{-}40$~dBc at the target channel frequency and
+			recorded as \texttt{VERIFIED\_PASS}; results exceeding
+			this threshold shall trigger \texttt{IQ\_RESIDUAL}, and
+			missing or stale verification shall trigger
+			\texttt{IQ\_RESIDUAL\_UNVERIFIED}. Either status shall
+			invalidate compliance-purpose bandwidth estimates.\tnote{c}
+			(6)~Cross-validation against reference
+			instrumentation (minimum one traceable signal
+			generator sweep) completed and archived prior to
+			first compliance-use deployment. \\
+			\addlinespace
+			
+			Adjacent-Channel / Out-of-Band Emission
+			& \textbf{Unsupported}
+			& Disqualifying limitations: SFDR of 50--55~dBc is
+			insufficient for regulatory emission masks requiring
+			${>}70$~dB attenuation; the gap cannot be closed by
+			calibration. Reclassification requires an external
+			preselector or SAW filter \emph{and} a 14--16~bit
+			ADC front-end; both are required, not optional. \\
+			\addlinespace
+			
+			Peak Deviation / Multiplex Power
+			& \textbf{Screening-Grade}
+			& FM demodulator linearity and deviation calibration
+			required. Multiplex-power estimation valid only when
+			baseband conditioning (de-emphasis, pilot extraction)
+			is validated against a reference modulation analyser.
+			Pilot and RDS sub-carrier magnitudes shall be
+			verified independently. \\
+			\addlinespace
+			
+			Channel Occupancy Over Time
+			& \textbf{Conditional Compliance-Grade}
+			& Mandatory preconditions --- all must be satisfied
+			and attested by calibration certificate:
+			(1)~Detection threshold shall be a site-calibrated
+			offset above the locally verified noise floor; the
+			Stage~4 default margin of 8~dB shall not be used
+			for compliance reporting prior to Tier~2
+			noise-floor verification.\tnote{d}
+			(2)~Tier~2 noise-floor verification completed and
+			recorded at each deployment site before
+			compliance-use declaration.
+			(3)~False-alarm rate and missed-detection
+			probability characterised under site noise
+			conditions and recorded in the measurement
+			procedure.
+			(4)~Temporal resolution, revisit interval, and
+			hysteresis parameters fixed in the processing
+			configuration and version-controlled.
+			(5)~Stage~4 harmonic rejection function implemented
+			and validated before compliance-use declaration at
+			any site where intermodulation products from
+			co-channel or adjacent FM stations may produce
+			spurious candidates.\tnote{e}
+			(6)~Decision rule, including threshold derivation
+			method, recorded in metadata for every reported
+			occupancy value. \\
+			
+			\bottomrule
+		\end{tabular}
+		
+		\begin{tablenotes}
+			\footnotesize
+			\item[a] For Compliance-Grade and Conditional
+			Compliance-Grade measurands, entries are mandatory
+			preconditions. For Screening-Grade measurands, entries
+			are mandatory qualifications. For Unsupported measurands,
+			entries describe disqualifying hardware limitations and
+			the minimum platform capability required for
+			reclassification. Every suppressed measurand shall be
+			logged with the capability class \texttt{UNSUPPORTED}
+			in the metadata record. The suppression is mandatory
+			and does not require operator confirmation.
+			\item[b] See Section~\ref{sec:measurement-capability-matrix}
+			for the full GPSDO requirement and
+			\texttt{UNCALIBRATED\_REFERENCE} flag specification.
+			\item[c] See Section~\ref{sec:measurement-capability-matrix}
+			for the I/Q imbalance frequency-dependence constraint and
+			re-calibration rule when the target channel is more than
+			5~MHz from the calibration tone.
+			\item[d] See Section~\ref{sec:measurement-capability-matrix}
+			for the Stage~4 detection margin calibration requirement.
+			\item[e] See Section~\ref{sec:measurement-capability-matrix}
+			for the harmonic rejection deployment constraint and
+			site-assessment procedure.
+		\end{tablenotes}
+	\end{threeparttable}
+\end{table}
+
+\paragraph*{Capability State Machine.}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\label{par:capability-state-machine}
+
+The capability classification in
+Table~\ref{tab:measurement-capability-matrix} is a \emph{baseline
+eligibility ceiling}, not the instantaneous regulatory-use state of a
+deployed measurand. The runtime capability state shall be determined
+from the applicable baseline eligibility ceiling, the current MCC, and
+the current satisfaction of the MCC's mandatory preconditions.
+
+For each measurand, capability state shall be interpreted as follows:
+
+\begin{description}
+	\item[Unsupported.]
+	A measurand whose baseline eligibility ceiling is Unsupported for the active
+	hardware/configuration shall remain Unsupported and shall not enter the MCC
+	capability-state transitions below. A controlled reclassification of the
+	baseline eligibility ceiling, after the applicable platform and validation
+	criteria have been satisfied, is required before a runtime Screening-Grade,
+	Conditional Compliance-Grade, or Compliance-Grade state can be assigned.
+
+	\item[Screening-Grade.]
+	No current valid MCC exists for the measurand, the validation evidence
+	supporting the MCC has been invalidated, or a mandatory precondition
+	for regulatory-purpose use is not satisfied and the MCC does not
+	explicitly authorize continued conditional use under that condition.
+	A Screening-Grade measurand shall not support a regulatory-purpose
+	compliance determination.
+
+	\item[Conditional Compliance-Grade.]
+	A current valid MCC exists and explicitly attests Conditional
+	Compliance-Grade capability for the measurand, or explicitly permits
+	continued restricted use of a measurand whose normal state is
+	Compliance-Grade while a declared operational precondition is
+	temporarily degraded. Every condition and restriction stated in the
+	MCC shall remain satisfied. Conditional Compliance-Grade shall never
+	be entered without a current valid MCC.
+
+	\item[Compliance-Grade.]
+	A current valid MCC exists, the MCC explicitly attests
+	Compliance-Grade capability for the measurand, and every mandatory
+	precondition for that measurand is currently satisfied and
+	demonstrable.
+\end{description}
+
+For a measurand whose baseline eligibility ceiling is not Unsupported,
+the absence, expiry, revocation, registry failure, or invalidity of the
+applicable MCC shall place the affected measurand in Screening-Grade for
+regulatory-purpose use. An Unsupported measurand remains Unsupported until
+its baseline eligibility ceiling is formally revised.
+
+The capability state of each measurand shall follow
+Table~\ref{tab:capability-state-machine}. All transitions shall be
+logged with the triggering condition, timestamp, active MCC identifier
+when applicable, and --- where a transition is manual --- the identity
+of the authorising reviewer. The log shall be retained in the evidence
+layer for the lifetime of the node.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Capability State Machine for a Single Measurand}
+	\label{tab:capability-state-machine}
+	\small
+	\begin{tabular}{@{}p{3.2cm}p{3.6cm}p{7.2cm}@{}}
+		\toprule
+		\textbf{From} & \textbf{To} & \textbf{Trigger} \\
+		\midrule
+		Screening-Grade & Conditional Compliance-Grade &
+		All mandatory preconditions are implemented and independently
+		validated; a current MCC is present and registry-valid; and that
+		MCC explicitly attests Conditional Compliance-Grade capability
+		for the measurand. \\
+		\addlinespace
+		Screening-Grade & Compliance-Grade &
+		All mandatory preconditions are implemented and independently
+		validated; a current MCC is present and registry-valid; and that
+		MCC explicitly attests Compliance-Grade capability for the
+		measurand. \\
+		\addlinespace
+		Compliance-Grade & Conditional Compliance-Grade &
+		A mandatory operational precondition temporarily degrades while
+		the MCC remains current and valid, \emph{and} the MCC explicitly
+		permits continued restricted use under that degraded condition.
+		If the MCC does not permit such continued use, the transition
+		shall instead be to Screening-Grade. \\
+		\addlinespace
+		Conditional Compliance-Grade & Compliance-Grade &
+		The applicable MCC attests Compliance-Grade capability, every
+		mandatory precondition has been restored and independently
+		verified, and the MCC remains current and registry-valid. \\
+		\addlinespace
+		Conditional Compliance-Grade & Screening-Grade &
+		The MCC expires, is revoked, is absent from the registry, is found
+		invalid, a mandatory condition for conditional use is no longer
+		satisfied, or the supporting validation evidence is invalidated. \\
+		\addlinespace
+		Compliance-Grade & Screening-Grade &
+		The MCC expires, is revoked, is absent from the registry, is found
+		invalid, or a hardware, software, calibration, or site change
+		invalidates the supporting validation evidence. \\
+		\addlinespace
+		Any non-Unsupported state & Screening-Grade &
+		A hardware, software, calibration, or site condition change
+		invalidates the current validation evidence. Change detection shall
+		be implemented at least at the following points:
+		(i)~hardware configuration serial numbers and firmware versions are
+		recorded at each acquisition and compared against the MCC;
+		(ii)~software version hashes are compared against the version
+		recorded in the MCC; and
+		(iii)~site metadata (antenna, feedline, LNA, filter, environmental)
+		is compared against the MCC at each scheduled verification. A
+		mismatch shall trigger the transition unless the MCC explicitly
+		identifies that change as non-invalidating. \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+A transition to a lower capability state shall be automatic when its
+trigger is detected and shall not require operator confirmation.
+Restoration to Conditional Compliance-Grade or Compliance-Grade shall
+require a documented reviewer confirmation that the applicable MCC is
+current and registry-valid and that all state-specific preconditions
+have been satisfied. A measurand in Screening-Grade shall not be
+reported in regulatory-purpose outputs.
+
+\paragraph*{Upgrade Paths and Hybrid Architectures}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\noindent Deployments that require compliance-grade measurement of
+measurands currently classified as Screening-Grade or Unsupported in
+Table~\ref{tab:measurement-capability-matrix} shall implement one of
+the following strategies. The strategies differ in scope: Strategy~1
+achieves compliance-grade coverage across all primary measurands;
+Strategy~2 achieves compliance-grade determination through array-level
+corroboration while retaining HackRF~One screening nodes; Strategy~3
+supports progression of a defined subset of measurands toward higher
+validated capability states on the HackRF~One platform through hardware
+augmentation and validation; any Compliance-Grade or Conditional
+Compliance-Grade status remains subject to the applicable preconditions
+and the optional future qualification and certification framework. In all cases, measurands
+classified as Conditional Compliance-Grade remain subject to the
+preconditions specified in Table~\ref{tab:measurement-capability-matrix},
+regardless of which strategy is adopted.
+
+\begin{enumerate}
+	
+	\item \textbf{Hardware Upgrade.} Replace the HackRF~One with a
+	higher-performance SDR platform offering 12--16~bit ADC resolution,
+	lower phase noise, improved SFDR, and a factory-calibrated or
+	externally disciplined frequency reference. Candidate platforms
+	include the Ettus Research USRP~B200/B210 and the Airspy~R2 or
+	Airspy~Mini (24--1800~MHz); equivalent instrumentation-grade
+	receivers operating across the VHF-II band (87.5--108~MHz) are
+	also acceptable. Full Tier~1 calibration of the replacement
+	platform is mandatory prior to compliance-use declaration.
+	Measurands classified as Conditional Compliance-Grade in
+	Table~\ref{tab:measurement-capability-matrix} remain subject to
+	their precondition lists even after a hardware upgrade.
+	
+	\item \textbf{Hybrid Screening and Validation Architecture.} Deploy
+	HackRF~One nodes for wide-area screening and event detection
+	(Screening-Grade), supported by a smaller number of
+	compliance-grade validation nodes equipped with higher-capability
+	instrumentation at strategic locations. When a screening node
+	triggers an alert, the event shall be corroborated by a
+	compliance-grade node before any formal regulatory determination
+	is issued. Corroboration shall follow the array-level fusion rules
+	defined in Section~5, including eligibility criteria, inter-node
+	calibration verification, timing alignment, and consistency checks.
+	A single-node screening alert that cannot be corroborated within
+	the defined time window and uncertainty bounds shall be retained
+	as a provisional alert and escalated to operator review; it shall
+	not constitute a standalone compliance determination.
+	
+	\item \textbf{External Reference and Filtering Augmentation.}
+	Retain the HackRF~One platform and augment each node with the
+	following, all of which are mandatory for compliance-use
+	declaration of the affected measurands:
+	\begin{itemize}
+		\item External GPSDO providing a traceable 10~MHz reference
+		and 1~PPS timing signal (required for carrier frequency error);
+		\item External preselector or tunable bandpass filter to
+		improve dynamic range for adjacent-channel measurements;
+		\item Documented LNA with characterised gain and noise figure,
+		inserted and calibrated as part of the Tier~1 receive-chain
+		calibration;
+		\item Automated AGC state logging and gain-step calibration,
+		with per-block metadata recording as specified in
+		Section~\ref{sec:measurement-capability-matrix};
+		\item Implementation and validation of the Stage~4 harmonic
+		rejection function prior to compliance-use declaration in any
+		environment where intermodulation products from co-channel or
+		adjacent FM stations may produce spurious candidates.
+	\end{itemize}
+	This approach improves the technical capability of carrier frequency
+	error and channel occupancy without by itself assigning either measurand
+	a higher capability class, and may support occupied bandwidth progressing
+	toward Conditional Compliance-Grade, subject to completion of all
+	preconditions listed in Table~\ref{tab:measurement-capability-matrix},
+	documented uncertainty characterisation under the GUM framework, and the
+	applicable optional future qualification and certification requirements. Field
+	strength and adjacent-channel emission remain Unsupported under
+	this strategy; compliance-grade assessment of these measurands
+	requires Strategy~1.
+	
+\end{enumerate}
+
+\newpage
+\subsection*{Reference Requirements for Full Compliance-Grade Deployments}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\label{sec:reference-requirements}
+
+\noindent The following requirements apply to each measurand when
+compliance-grade or Conditional Compliance-Grade reporting is sought.
+Requirements for measurands classified as Unsupported on the baseline
+HackRF~One platform (field strength, ACLR) are scoped to upgraded or
+augmented platforms as defined in the Upgrade Paths section; they do
+not imply that these measurands are achievable on the unaugmented
+HackRF~One. All requirements are in addition to, not in substitution
+for, the preconditions listed in
+Table~\ref{tab:measurement-capability-matrix}.
+
+\begin{description}
+	
+	\item[Carrier Frequency Error and Stability.]
+	
+	\begin{itemize}
+		\item \textit{Reference clock traceability.} The SDR master
+		clock shall be disciplined by a GPS-Disciplined Oscillator
+		(GPSDO) or equivalent traceable reference providing a
+		fractional frequency accuracy of $\pm1\times10^{-9}$ or
+		better. An external Rubidium oscillator is acceptable only
+		when it is itself GPS-steered or carries a current calibration
+		certificate traceable to a national frequency standard;
+		a free-running Rubidium standard does not satisfy this
+		requirement.
+		
+		\item \textit{Estimation algorithm.} Carrier centre frequency
+		shall be estimated using the Stage~5 pipeline specified in the
+		Estimation Pipeline section (parabolic interpolation primary,
+		power centroid and edge midpoint as supporting estimators).
+		The power-weighted centroid may be used as the primary
+		estimator only when the peak-parabolic method is flagged
+		invalid by the Stage~5 validity logic.
+		
+		\item \textit{Carrier-frequency tolerance selection and guard-band
+			decision logic.}
+		
+		Let $T_f$ denote the maximum permitted absolute departure of the
+		measured carrier or centre frequency from the assigned frequency.
+		Before a carrier-frequency compliance decision is made, $T_f$ shall
+		be resolved from the applicable controlled regulatory profile.
+		
+		The regulatory profile shall identify, at minimum:
+		\begin{itemize}
+			\item jurisdiction and competent authority;
+			\item regulatory instrument and specific provision;
+			\item applicable service and station class;
+			\item any condition governing applicability of the tolerance;
+			\item the numerical value of $T_f$ and its unit; and
+			\item the revision or effective date of the regulatory source.
+		\end{itemize}
+		
+		For United States FM broadcast stations subject to
+		47~CFR~\S73.1545(b), the tolerance shall be selected according to
+		authorized transmitter output power:
+		\[
+		T_f =
+		\begin{cases}
+			2000~\mathrm{Hz},
+			& P_{\mathrm{TPO}} > 10~\mathrm{W},\\[2mm]
+			3000~\mathrm{Hz},
+			& P_{\mathrm{TPO}} \leq 10~\mathrm{W}.
+		\end{cases}
+		\]
+		
+		For another jurisdiction, $T_f$ shall be the corresponding
+		carrier-frequency tolerance specified by the applicable controlled
+		regulatory profile. The FCC values above shall not be used as
+		defaults outside their stated applicability.
+		
+		If the applicable tolerance cannot be uniquely resolved from the
+		regulatory profile, no carrier-frequency compliance determination
+		shall be issued and the result shall be reported as
+		\texttt{UNABLE\_TO\_CONCLUDE} pending resolution of the governing
+		criterion.
+		
+		Once $T_f$ has been resolved, the Guard-Band
+		rule~\eqref{eq:guard-band-rule} shall be applied as
+		
+		\[
+		|f_\mathrm{cal}-f_\mathrm{target}| + U \leq T_f
+		\quad\Longrightarrow\quad
+		\texttt{COMPLIANT},
+		\]
+		
+		\[
+		|f_\mathrm{cal}-f_\mathrm{target}| - U > T_f
+		\quad\Longrightarrow\quad
+		\texttt{NON\mbox{-}COMPLIANT},
+		\]
+		
+		with all remaining cases classified as
+		\texttt{UNCERTAIN} and handled according to the escalation
+		procedure in Table~\ref{tab:measurand-decision-rules}.
+		
+		\item \textit{Uncertainty-driven escalation.} As specified in
+		Table~\ref{tab:measurand-decision-rules}, results in the
+		uncertain zone shall trigger a repeated measurement cycle
+		with $4\times$ extended averaging. If the result remains
+		uncertain after three attempts, it shall be logged as
+		\texttt{UNRESOLVED} and escalated to operator review.
+		
+		\item \textit{Reference drift monitoring.} The GPSDO lock
+		state and 1~PPS timing validity shall be recorded continuously.
+		Any measurement acquired during a GPSDO unlock event shall be
+		flagged \texttt{UNCALIBRATED\_REFERENCE} and classified as
+		screening-grade. Temperature of the SDR front-end shall be
+		logged as a diagnostic field; if the node operates without
+		a disciplined reference (e.g., during holdover), the
+		estimated frequency drift based on the TCXO drift profile
+		shall be recorded as an additional Type~B uncertainty
+		contribution.
+	\end{itemize}
+	
+	\item[Calibrated Received Power.]
+	
+	\begin{itemize}
+		\item \textit{Reference plane traceability.} The receive chain
+		shall undergo Tier~1 laboratory calibration establishing
+		absolute gain accuracy at the defined reference plane (antenna
+		port or SDR input bulkhead). Tier~2 field verification shall
+		confirm that the node has not drifted beyond acceptable limits
+		relative to the Tier~1 state; Tier~2 alone does not establish
+		absolute traceability.
+		
+		% [PATCH-C04] Symbolic reference
+		\item \textit{Shared-risk decision logic.} Expanded uncertainty
+		$U$ ($k=2$) shall be computed in real time. Values falling
+		within the $U$-interval of the applicable ERP or received-power
+		limit shall be flagged for verification using a calibrated
+		mobile unit or a compliance-grade co-located node, per
+		Table~\ref{tab:measurand-decision-rules}.
+		
+		\item \textit{Integration method.} Calibrated received power
+		shall be computed as the RMS-weighted PSD integral over the
+		defined analysis bandwidth 		defined analysis bandwidth $B$ (nominally 200~kHz for FM
+		broadcast), after gain-state and frequency-response correction.
+	\end{itemize}
+	
+	\item[Field Strength (upgraded or augmented platforms only).]
+	
+	\begin{itemize}
+		\item \textit{Scope.} Field strength is classified Unsupported
+		on the baseline HackRF~One. The following requirements apply
+		only to platforms satisfying the reclassification criteria
+		stated in Table~\ref{tab:measurement-capability-matrix}
+		(Field Strength row).
+		
+		\item \textit{Antenna factor application.} Frequency-dependent
+		antenna factors (AF) shall be applied to convert calibrated
+		terminal power to field strength in
+		$\mathrm{dB\mu V/m}$. The AF table shall be derived from a
+		Tier~1 antenna calibration and shall cover the full operating
+		bandwidth at the deployment site.
+		
+		\item \textit{Reference plane.} The field-strength reference
+		plane is the antenna terminals. All feedline losses and
+		connector corrections shall be characterised and applied as
+		part of the Tier~1 calibration.
+	\end{itemize}
+	
+	\item[Occupied Bandwidth.]
+	
+	\begin{itemize}
+		\item \textit{Windowing.} Blackman-Harris windowing shall be
+		used for all occupied bandwidth measurements, consistent with
+		the Stage~3 spectral estimation pipeline. Flat-top windowing
+		shall not be used; its non-zero passband ripple introduces
+		systematic bias in the power integration used for the
+		$\beta\%$ boundary determination.
+		
+		\item \textit{RBW/ENBW treatment.} The equivalent-noise-
+		bandwidth effect of the analysis window shall be accounted for
+		before the $\beta\%$ power boundary is computed. For the Stage~3
+		PSD estimator defined in this document, the normalization by
+		\(f_s\sum_n |w[n]|^2\) produces spectral density in
+		\(\mathrm{W/Hz}\) (subsequently expressed in \(\mathrm{dBm/Hz}\));
+		therefore no additional ENBW multiplier shall be applied in the
+		Stage~4 99\% integration. Any alternative estimator that returns
+		RBW-integrated bin power shall be normalized to the same
+		\(\mathrm{W/Hz}\) interface before the boundary calculation.
+		
+		\item \textit{Adaptive resolution.} If the $\beta\%$ (99\%)
+		boundary falls within 5~kHz of the regulatory mask limit,
+		the system shall increase the FFT size to achieve finer bin
+		resolution. Any change to the FFT size shall be logged in
+		the measurement metadata and treated as a processing
+		configuration change subject to version control, consistent
+		with the Conditional Compliance precondition~(1) in
+		Table~\ref{tab:measurement-capability-matrix}.
+		
+		\item \textit{I/Q residual gate.} Before reporting a
+		compliance-purpose occupied-bandwidth result, the system shall
+		verify that \texttt{iq\_residual\_status} is
+		\texttt{VERIFIED\_PASS}. A \texttt{VERIFIED\_FAIL} result shall
+		assert \texttt{IQ\_RESIDUAL}; an absent, stale, or otherwise
+		inapplicable verification shall assert
+		\texttt{IQ\_RESIDUAL\_UNVERIFIED}. Either condition shall
+		invalidate the occupied-bandwidth result per
+		Table~\ref{tab:measurement-capability-matrix} precondition~(5).
+	\end{itemize}
+	
+	\item[Adjacent-Channel and Out-of-Band Emission
+	(upgraded platforms only).]
+	
+	\begin{itemize}
+		\item \textit{Scope.} ACLR is classified Unsupported on the
+		baseline HackRF~One. The following requirements apply only to
+		platforms satisfying the reclassification criteria stated in
+		Table~\ref{tab:measurement-capability-matrix} (ACLR row).
+		
+		\item \textit{SFDR margin gate.} Before any ACLR measurement
+		is reported, the system shall verify that the platform's
+		in-situ SFDR exceeds the applicable regulatory mask limit by
+		at least 15~dB. If this condition is not met, the measurement
+		shall be suppressed and flagged \texttt{UNSUPPORTED}.
+		
+		\item \textit{Integration bandwidth.} The integration window
+		shall be defined as 200~kHz centred on the adjacent or
+		alternate channel carrier, consistent with the FM channel
+		plan.
+		
+		\item \textit{Uncertain results.} Uncertain ACLR results shall
+		not support a non-compliance determination. Escalation shall
+		follow the array-level coordination procedure in Section~5
+		using a higher-dynamic-range validation node where available.
+	\end{itemize}
+	
+	\item[Peak Deviation and Multiplex Power.]
+	
+	\begin{itemize}
+		\item \textit{Demodulation bandwidth.} FM demodulation shall
+		use a minimum IF bandwidth of 400~kHz to capture high-order
+		sidebands. This requirement is consistent with the
+		measurement method defined in ITU-R~BS.412 for the applicable
+		deviation and multiplex power indicators.
+		
+		\item \textit{MPX power reference.} Integration of the
+		multiplex signal power shall be reported in dBr relative to
+		the 0~dBr reference level, defined as the power of the
+		composite MPX signal at 75~kHz peak deviation of a
+		1~kHz sine tone, with the 19~kHz stereo pilot present at its
+		nominal level. This definition shall be recorded in the
+		measurement procedure.
+		
+		\item \textit{Sub-carrier verification.} The 19~kHz pilot
+		tone and 57~kHz RDS sub-carrier shall be independently
+		verified in magnitude. Results shall be reported relative to
+		the main carrier level and stored as supporting evidence.
+	\end{itemize}
+	
+	\item[Channel Occupancy.]
+	
+	\begin{itemize}
+		\item \textit{Detection threshold.} The occupancy threshold
+		shall be a site-calibrated offset above the locally verified
+		noise floor, derived from the Tier~2 noise-floor verification
+		required by Table~\ref{tab:measurement-capability-matrix}
+		precondition~(2). A fixed default offset shall not be used
+		for Conditional Compliance-Grade reporting.
+		
+		\item \textit{Statistical reporting.} Occupancy shall be
+		reported as the fraction of observation windows in which the
+		channel is declared occupied under the documented detection
+		rule, together with a confidence interval derived from the
+		characterised false-alarm and missed-detection probabilities.
+		The reporting model shall be consistent with the statistical
+		probability framework required by
+		Table~\ref{tab:measurement-capability-matrix}
+		precondition~(3).
+		
+		\item \textit{Hysteresis and dwell.} Temporal hysteresis shall
+		be applied to prevent false occupancy triggers from
+		intermittent burst signals. The hysteresis parameters shall
+		be fixed in the version-controlled processing configuration
+		per Table~\ref{tab:measurement-capability-matrix}
+		precondition~(4).
+	\end{itemize}
+	
+\end{description}
+
+\subsection*{Estimation Pipeline of Measurands}
+
+The estimation methods and acquisition/validity controls below are retained as screening/support guidance within the Problem Baseline scope. Any references to final compliance eligibility, MCCs, or certification prerequisites apply only to the optional future assurance proposal. Numerical estimates or validation results do not establish formal compliance or non-compliance.
+
+\paragraph*{Current Required Screening Outputs.}
+For the current Requirements Baseline, the only required measurement outputs are
+channel occupancy and calibrated received power. Their screening computations
+shall not depend on capability classes, MCCs, or formal compliance-decision
+states.
+
+% [G2][G4][G5] The admitted outputs reference their owner.
+The admitted outputs are produced from the wideband capture plan of \texttt{00\_sdr\_sensor\_design}, not from the single-target acquisition of the reference carrier-frequency procedure below. Calibrated received power is the canonical per-bin estimator defined there,
+\[
+P_c=10\log_{10}\!\Bigl(\sum_{k\in\mathcal{K}_c}\widehat{S}_{xx}(k)\,10^{C_{\mathrm{cal}}(f_k,g)/10}\,\Delta f\Bigr)\quad\mathrm{dBm};
+\]
+the record shall retain \(B\), the reference plane, the gain/amplifier state, and the amplitude-calibration record identifier.
+
+Channel occupancy is the released state \(s_c\in\{\text{Occupied},\text{Free},\text{Uncertain}\}\) produced by the detector and release rule defined there. Over a declared reporting interval,
+\[
+O_T(c)=\frac{N_{\mathrm{Occ}}(c)}{N_{\mathrm{Occ}}(c)+N_{\mathrm{Free}}(c)},
+\]
+reported together with the fraction of Uncertain windows. The record shall retain the window counts, the observation-window duration, the revisit interval, and the identifier and version of the active detector configuration and validity matrix. Release of either output follows the Admitted-Output Validity Matrix of \texttt{z1\_SpectrumSensingFM0}.
+% ==================================================================
+\paragraph*{Reference Carrier-Frequency Estimation Procedure.}
+
+The processing pipeline is specified for estimating the carrier centre
+frequency of an FM broadcast signal from complex baseband samples acquired
+with a HackRF~One software-defined radio receiver. The implementation is
+organised as six sequential stages. The pipeline is explicitly designed to
+retain intermediate quantities so that spectral estimates, candidate
+selection, carrier estimates, and confidence scores remain auditable and can
+be reinterpreted if calibration metadata are updated.
+
+\begin{description}
+	
+	\item[Stage~1: Acquisition Configuration.]
+	The acquisition stage constructs a validated hardware configuration for one
+	HackRF capture session. In the notebook implementation, the receiver is
+	configured with
+	\[
+	f_{\mathrm{LO}} = f_{\mathrm{target}} + f_{\mathrm{off}},
+	\qquad
+	f_{\mathrm{off}} = \frac{f_s}{4},
+	\]
+	so the observed FM channel is offset from the DC bin by one quarter of the
+	sample rate. The configuration validator additionally requires
+	\[
+	|f_{\mathrm{off}}| \ge 300\,\text{kHz},
+	\qquad
+	|f_{\mathrm{off}}| + 150\,\text{kHz} < \frac{f_s}{2},
+	\]
+	so that the target FM allocation remains well separated from the DC region
+	and inside the usable complex baseband span.
+	
+	The user-facing HackRF receive controls are:
+	\begin{itemize}
+		\item RF amplifier state \texttt{amp\_enable} (internal \(+14\) dB front-end amplifier),
+		\item IF gain \texttt{if\_gain\_db} in 8 dB steps over \(0\) to \(40\) dB,
+		\item baseband gain \texttt{baseband\_gain\_db} in 2 dB steps over \(0\) to \(62\) dB.
+	\end{itemize}
+	For compatibility with older naming, legacy fields
+	\texttt{lna\_gain\_db} and \texttt{vga\_gain\_db} are accepted and mapped to
+	IF gain and baseband gain respectively. The configuration records
+	\[
+	f_{\mathrm{target}},\quad f_{\mathrm{off}},\quad f_{\mathrm{LO}},\quad f_s,
+	\]
+	together with the individual gain settings and the total receiver gain
+	\[
+	G_{\mathrm{RX}} = G_{\mathrm{IF}} + G_{\mathrm{BB}}
+	+ \begin{cases}
+		14\,\text{dB}, & \text{if RF amp is enabled},\\
+		0, & \text{otherwise}.
+	\end{cases}
+	\]
+	A warning is emitted when the total gain exceeds the notebook warning level
+	of \(32\) dB, but clipping prevention is not enforced analytically at this
+	stage.
+	
+	During capture, the HackRF is configured in the sequence
+	sample-rate \(\rightarrow\) frequency \(\rightarrow\) gain chain. A short tuning
+	settling pause is inserted after setting the LO. Raw interleaved
+	\texttt{int8} I/Q data are collected, converted to complex baseband as
+	\[
+	x[n] = \frac{I[n] + jQ[n]}{128},
+	\]
+	and a warm-up segment of \(131{,}072\) complex samples is discarded before the
+	final retained block is formed. Clipping is detected directly from the raw
+	ADC stream by checking whether any sample equals \(127\) or \(-128\), and this
+	boolean clipping outcome is propagated to later stages.
+
+	% [PATCH-F05] Explicit ADC-headroom gate
+	In addition to hard-clipping detection, Stage~1 shall calculate the minimum
+	retained-block ADC headroom before conversion to complex floating-point
+	samples. Define
+	\[
+	a_{\mathrm{pk}}
+	=
+	\max_n\left\{\frac{|I[n]|}{128},\frac{|Q[n]|}{128}\right\},
+	\]
+	and
+	\[
+	H_{\mathrm{ADC}}=-20\log_{10}(a_{\mathrm{pk}})\quad\text{dB},
+	\]
+	with \(H_{\mathrm{ADC}}=+\infty\) when \(a_{\mathrm{pk}}=0\).
+	The acquisition stage shall produce two independent validity fields:
+	\[
+	\texttt{ADC\_CLIP}=\texttt{true}
+	\quad\text{if any retained raw sample equals }127\text{ or }-128,
+	\]
+	and
+	\[
+	\texttt{HEADROOM\_LOW}=\texttt{true}
+	\quad\text{if }H_{\mathrm{ADC}}<6~\mathrm{dB}.
+	\]
+	Compliance-purpose acquisition validity requires
+	\[
+	\neg\texttt{ADC\_CLIP}\;\land\;H_{\mathrm{ADC}}\geq6~\mathrm{dB}.
+	\]
+	The measured value of \(H_{\mathrm{ADC}}\), not only the Boolean flag,
+	shall be retained in the acquisition metadata. If
+	\texttt{HEADROOM\_LOW} or \texttt{ADC\_CLIP} is asserted, any measurand
+	for which receive-chain linearity is a mandatory precondition shall not
+	support a final compliance determination from that acquisition. This gate belongs to the optional future framework; for the admitted outputs, the consequences of \texttt{ADC\_CLIP} and \texttt{HEADROOM\_LOW} are those of the Admitted-Output Validity Matrix of \texttt{z1}. % [G5]
+	
+	\item[Stage~2: Preprocessing.]
+	The preprocessing stage operates on the retained complex baseband sequence
+	and performs three sub-stages in fixed order: DC-spike mitigation, I/Q
+	imbalance correction, and relative noise-floor estimation.
+	
+	\begin{enumerate}[label=2\alph*.]
+		
+		\item \textsl{DC-spike mitigation.}
+		The notebook removes residual DC contamination by processing the signal in
+		non-overlapping FFT blocks of length \(N_{\mathrm{DC}}=4096\) by default. For
+		each complete block, the spectrum is FFT-shifted, a symmetric guard region
+		centred on the DC bin is identified, and the guarded samples are replaced by
+		interpolated amplitude and phase derived from the adjacent non-guard context
+		bins. With guard width \(N_{\mathrm{guard}}=5\) and interpolation context
+		\(N_{\mathrm{ctx}}=4\), the guarded frequency span recorded in metadata is
+		\[
+		W_{\mathrm{DC}} =
+		\frac{(2N_{\mathrm{guard}}+1)f_s}{N_{\mathrm{DC}}}.
+		\]
+		The implementation stores the mean pre-correction DC-bin power across the
+		processed blocks as a diagnostic field. Any trailing remainder shorter than
+		one FFT block is passed through unchanged.
+		
+		\item \textsl{I/Q imbalance correction.}
+		The corrected complex sequence is then passed through a \(2\times 2\)
+		widely-linear correction matrix derived from the current
+		\texttt{IQCalibration} object:
+		\[
+		\tilde{\mathbf{x}}[n]
+		=
+		\mathbf{C}\,\mathbf{x}[n],
+		\qquad
+		\mathbf{C}
+		=
+		\begin{bmatrix}
+			1 & 0\\
+			-\sin\phi & \cos\phi/g
+		\end{bmatrix},
+		\]
+		where \(g\) is the amplitude-imbalance factor and \(\phi\) is the phase
+		error in radians. The notebook also provides an
+		\texttt{estimate\_iq\_calibration()} helper that estimates \(g\) and \(\phi\)
+		from a reference tone, but the correction stage itself simply applies the
+		supplied calibration.
+		
+		% [PATCH-F03] Three-state I/Q residual verification
+		Mirror-rejection validity shall be represented explicitly by
+		\[
+		\texttt{iq\_residual\_status}
+		\in
+		\{\texttt{VERIFIED\_PASS},\texttt{VERIFIED\_FAIL},\texttt{UNVERIFIED}\}.
+		\]
+		When an explicit evaluation-tone offset is supplied, the notebook shall
+		measure corrected mirror rejection and assign
+		\texttt{VERIFIED\_PASS} when
+		\[
+		P_{\mathrm{mirror}}-P_{\mathrm{wanted}}< -40~\mathrm{dBc},
+		\]
+		and \texttt{VERIFIED\_FAIL} otherwise.
+
+		When no evaluation tone is supplied, the system may reuse a previously
+		recorded I/Q-residual verification only when that verification
+		(1)~references the active \texttt{IQCalibration} identifier,
+		(2)~applies to the current hardware and software configuration,
+		(3)~remains inside its declared validity interval, and
+		(4)~is traceable to the current MCC or its supporting evidence.
+		If these conditions are not all satisfied,
+		\texttt{iq\_residual\_status} shall be \texttt{UNVERIFIED}.
+		Missing diagnostic information shall never be interpreted as a passing
+		residual test.
+
+		The compatibility flags shall be assigned as
+		\[
+		\texttt{IQ\_RESIDUAL}
+		\iff
+		\texttt{iq\_residual\_status}=\texttt{VERIFIED\_FAIL},
+		\]
+		and
+		\[
+		\texttt{IQ\_RESIDUAL\_UNVERIFIED}
+		\iff
+		\texttt{iq\_residual\_status}=\texttt{UNVERIFIED}.
+		\]
+		A compliance-purpose occupied-bandwidth result shall require
+		\texttt{iq\_residual\_status}=\texttt{VERIFIED\_PASS}. Both
+		\texttt{VERIFIED\_FAIL} and \texttt{UNVERIFIED} shall suppress that
+		regulatory-purpose result.
+		
+		\item \textsl{Relative noise-floor estimation.}
+		The final preprocessing sub-stage estimates a \emph{relative}, pre-calibration
+		noise baseline. The corrected sequence is partitioned into up to
+		\(K=16\) complete, non-overlapping frames of length \(N_{\mathrm{noise}}=4096\)
+		by default. Each frame is windowed by a Blackman--Harris window normalized
+		to unit RMS and transformed to the frequency domain. The frame power spectra
+		\(\{P_m(k)\}\) are accumulated, and the provisional baseline is formed from
+		the per-bin percentile, with default percentile \(p=10\):
+		\[
+		N_{\mathrm{prov}}(k)
+		=
+		\operatorname{percentile}_{10}
+		\{P_m(k)\}_{m=1}^{K}.
+		\]
+		
+		The notebook then protects the baseline against signal occupancy. It forms
+		the mean spectrum across the same frames, converts both the provisional
+		percentile baseline and the mean spectrum to dB, and marks as occupied any
+		bins where the mean exceeds the provisional baseline by more than
+		\(6\) dB. That occupied mask is dilated by \(12\) bins on each side, the
+		masked baseline is linearly interpolated across the remaining unmasked bins,
+		and the result is smoothed by a reflected moving-average filter of width
+		\(33\) bins. If the protected mask would leave fewer than \(10\%\) of bins
+		unmasked, the notebook falls back to a smoothed version of the provisional
+		baseline instead of interpolating through the mask.
+
+		% [G2] Percentile bias correction and scope of this baseline.
+		For noise alone, each per-frame periodogram bin is exponentially distributed, so the per-bin \(p\)-th percentile underestimates the mean noise density by the factor \(-\ln(1-p)\); for \(p=10\) the provisional baseline lies about 9.8~dB below the noise mean. The provisional baseline shall therefore be divided by \(-\ln(1-p)\) before the occupancy-protection comparison and before it is used as a noise floor. Without this correction, noise-only bins exceed the uncorrected baseline by about 9.8~dB on average and are masked as occupied by the 6~dB rule. A time percentile also cannot remove a continuously transmitting FM station, so this baseline is a supporting estimate for the carrier pipeline; the admitted occupancy output uses the receiver noise-response template and cross-channel floor of \texttt{00\_sdr\_sensor\_design}.
+		
+		The Stage~2 output therefore contains:
+		\begin{itemize}
+			\item the DC-corrected and I/Q-corrected sample stream,
+			\item the inclusive DC guard-band width,
+			\item I/Q imbalance diagnostics,
+			\item a \emph{relative} frequency-dependent noise-floor estimate
+			\texttt{noise\_floor\_relative\_db},
+		\end{itemize}
+		not yet a calibrated \(\mathrm{dBm/Hz}\) baseline.
+		
+	\end{enumerate}
+	
+	\item[Stage~3: Spectral Estimation.]
+	Stage~3 computes the calibrated wideband power spectral density used by the
+	downstream detector and carrier estimator. The implementation requires
+	\[
+	N_{\mathrm{FFT}} \ge 8192,
+	\qquad
+	N_{\mathrm{FFT}} \text{ power-of-two},
+	\qquad
+	M \ge 4
+	\]
+	complete non-overlapping averaging frames. The default configuration is
+	\(N_{\mathrm{FFT}}=8192\), \(M=16\), and a Blackman--Harris analysis window.
+	A boxcar window is explicitly rejected because the notebook treats its
+	sidelobe suppression as inadequate for FM monitoring.
+	
+	For each complete frame \(m\), the PSD estimate is computed as
+	\[
+	\hat{P}_m(k)
+	=
+	\frac{\left|
+		\sum_{n=0}^{N_{\mathrm{FFT}}-1}
+		x_m[n]\,w[n]\,e^{-j2\pi kn/N_{\mathrm{FFT}}}
+		\right|^2}
+	{f_s\sum_{n=0}^{N_{\mathrm{FFT}}-1}|w[n]|^2},
+	\]
+	and Welch averaging yields
+	\[
+	\hat{P}(k)=\frac{1}{M}\sum_{m=1}^{M}\hat{P}_m(k).
+	\]
+	The resulting average is first represented in \(\mathrm{dBFS/Hz}\), then
+	converted to calibrated \(\mathrm{dBm/Hz}\) using the active amplitude-
+	calibration record for the recorded receiver-gain state, amplifier state,
+	frequency, and defined measurement reference plane:
+	\[
+	\widehat{P}_{\mathrm{cal}}(k)
+	=
+	\widehat{P}_{\mathrm{dBFS/Hz}}(k)
+	+
+	C_{\mathrm{amp}}\!\left(
+	f_k,\,
+	G_{\mathrm{IF}},\,
+	G_{\mathrm{BB}},\,
+	\texttt{amp\_enable},\,
+	\texttt{calibration\_id}
+	\right).
+	\]
+	The correction \(C_{\mathrm{amp}}\) shall be obtained from a valid calibration
+	record applicable to that configuration and reference plane; it shall not be
+	inferred solely from nominal configured gain values or from a fixed nominal
+	source level. Any scalar and per-bin frequency-response corrections used by
+	the calibration record shall be applied consistently, and the calibration
+	record identifier and reference plane shall be retained with the result.
+	
+	The Stage~3 RF frequency axis is constructed as
+	\[
+	f_k
+	=
+	f_{\mathrm{baseband},k}
+	+
+	f_{\mathrm{LO}}.
+	\]
+	The retained I/Q samples remain referenced to \(f_{\mathrm{LO}}\); no digital
+	frequency translation by \(f_{\mathrm{off}}\) is applied in Stages~1--2.
+	Therefore \(f_{\mathrm{off}}\) shall not be subtracted again when mapping the
+	baseband FFT grid to RF frequency. This RF frequency axis is used by both
+	Stage~4 and Stage~5.
+	
+	The Stage~2 relative noise floor is then resampled from the Stage~2 FFT grid
+	to the Stage~3 FFT grid by frequency interpolation. The calibrated Stage~3
+	noise floor is formed by applying the Stage~2 density offset
+	\[
+	-10\log_{10}(f_s\,N_{\mathrm{noise}})
+	\]
+	and the same active amplitude-calibration correction
+	\(C_{\mathrm{amp}}(f_k,\ldots)\) used for the Stage~3 PSD at each frequency
+	bin, yielding the stored field
+	\texttt{noise\_floor\_calibrated\_dbm\_hz}. The notebook also retains the
+	resampled relative baseline separately as
+	\texttt{noise\_floor\_relative\_db}. Shape and finiteness checks are applied
+	to both arrays before Stage~3 returns.
+	
+	\item[Stage~4: Channel Candidate Detection.]
+	Stage~4 does not search for isolated spectral lines. Instead, it detects
+	occupied above-threshold regions in the calibrated PSD. A smoothed baseline
+	threshold is formed from the calibrated noise floor:
+	\[
+	T(k)=\widetilde{N}_{\mathrm{cal}}(k)+\Delta_{\mathrm{det}}.
+	\]
+	For current occupancy screening, \(\Delta_{\mathrm{det}}\) shall be supplied
+	by the active validated occupancy procedure from the locally verified noise
+	floor. The notebook value
+	\[
+	\Delta_{\mathrm{det}} = 8\,\text{dB}
+	\]
+	and the \(6\)--\(20\) dB configuration bounds are provisional
+	commissioning/configuration guidance only; they shall not be treated as a
+	validated current-baseline threshold unless the active occupancy procedure
+	explicitly validates and adopts them. In the admitted occupancy detector of \texttt{00\_sdr\_sensor\_design}, the per-bin threshold built with \(\Delta_{\mathrm{det}}\) serves only noise-reference protection and artefact attribution; the occupancy decision is the cross-channel test on the normalized channel excess \(E_c\). % [G2] The threshold itself is smoothed by a
+	reflected moving-average filter of width \(9\) bins.
+	
+	The occupied-mask rule is
+	\[
+	\hat{P}_{\mathrm{cal}}(k) > T(k).
+	\]
+	Short gaps in that mask are closed when their width does not exceed the
+	equivalent of \(15\) kHz. Regions shorter than the equivalent of \(40\) kHz
+	are discarded.
+	
+	For each surviving region \([k_s,k_e]\), the notebook computes:
+	\begin{itemize}
+		\item peak bin and peak power inside the region;
+		\item median calibrated noise floor over the region;
+		\item region SNR \(\mathrm{SNR}_{\mathrm{peak}}\), defined as peak power minus regional median noise floor;
+		\item threshold-region width
+		\[
+		W_{\mathrm{region}} = f[k_e]-f[k_s];
+		\]
+		\item edge midpoint
+		\[
+		f_{\mathrm{edge}} = \tfrac12\bigl(f[k_s]+f[k_e]\bigr);
+		\]
+		\item power centroid obtained from the positive linear-power excess
+		above the calibrated noise floor across the region;
+		\item shoulder power, defined as the maximum PSD in the left or right
+		outer shoulder windows extending up to \(\pm 400\) kHz beyond the
+		region;
+		\item region prominence
+		\[
+		\Pi = P_{\mathrm{peak}} - P_{\mathrm{shoulder}}.
+		\]
+	\end{itemize}
+
+	\paragraph*{99\% Occupied-Bandwidth Estimation.}
+	The Stage~4 threshold-region width \(W_{\mathrm{region}}\) is a
+	candidate-detection quantity and shall not be used as the regulatory
+	occupied-bandwidth measurand.
+
+	For every candidate accepted for occupied-bandwidth evaluation, define an
+	analysis-bin set \(\mathcal{K}\) containing the detected candidate region and
+	its existing left and right Stage~4 shoulder intervals. Let
+	\[
+	\Delta f_{\mathrm{bin}}=\frac{f_s}{N_{\mathrm{FFT}}}.
+	\]
+	Because Stage~3 returns power spectral density in \(\mathrm{dBm/Hz}\),
+	convert the calibrated PSD and calibrated noise floor to linear spectral-
+	density units:
+	\[
+	P_k=10^{(\widehat{P}_{\mathrm{cal}}(k)-30)/10},
+	\qquad
+	N_k=10^{(N_{\mathrm{cal}}(k)-30)/10}
+	\quad[\mathrm{W/Hz}].
+	\]
+	Define the non-negative signal spectral density and integrated bin power as
+	\[
+	S_k=\max(P_k-N_k,0),
+	\qquad
+	q_k=S_k\,\Delta f_{\mathrm{bin}}.
+	\]
+	For the Stage~3 PSD normalization used in this document, no additional ENBW
+	multiplier shall be applied at this point. If an alternative spectral
+	estimator returns RBW-integrated bin power rather than power spectral density,
+	that estimator shall first be normalized to the same \(\mathrm{W/Hz}\)
+	interface.
+
+	Let
+	\[
+	Q=\sum_{k\in\mathcal{K}}q_k,
+	\qquad
+	C_j=\sum_{\substack{k\in\mathcal{K}\\k\le j}}q_k.
+	\]
+	The lower and upper occupied-bandwidth boundaries shall be obtained by
+	frequency interpolation at the cumulative-power levels
+	\[
+	C(f_L)=0.005Q,
+	\qquad
+	C(f_H)=0.995Q,
+	\]
+	and the 99\% occupied bandwidth shall be
+	\[
+	B_{99}=f_H-f_L.
+	\]
+	If \(Q\le0\), either boundary cannot be determined, or either boundary
+	falls at the outer limit of the analysis interval, the result shall be
+	invalid. The system shall assert \texttt{OBW\_WINDOW\_TRUNCATED} when the
+	analysis interval is insufficient, or an applicable computation-error flag
+	when the failure has another cause.
+
+	The quantities
+	\[
+	W_{\mathrm{region}},\qquad B_{99},\qquad f_L,\qquad f_H
+	\]
+	shall be retained separately. Only \(B_{99}\) shall be propagated as the
+	regulatory-purpose occupied-bandwidth measurand.
+	
+	The Stage~4 candidate centre frequency stored in the candidate object is
+	\emph{the edge midpoint}, not the peak-bin frequency and not the centroid.
+	A bandwidth-out-of-range flag is raised when
+	\[
+	W_{\mathrm{region}} \notin [40\,\text{kHz},\,400\,\text{kHz}].
+	\]
+	A candidate is considered a valid carrier only when it is not marked as an
+	artifact, is not in DC proximity, is not width-rejected, and has
+	\[
+	\Pi \ge 10\,\text{dB}.
+	\]
+	
+	The notebook includes three artefact checks:
+	\begin{enumerate}[label=(\roman*)]
+		\item \textsl{DC proximity:} on the RF frequency axis defined by
+		Stage~3, the zero-baseband-frequency artifact is centred at
+		\(f_{\mathrm{LO}}\), not at \(f_{\mathrm{target}}\). Stage~4 shall therefore
+		evaluate DC proximity about \(f_{\mathrm{LO}}\) using the Stage~2-derived
+		DC guard width \(W_{\mathrm{DC}}\) (or an explicitly equivalent recorded
+		guard). A test centred on \(f_{\mathrm{target}}\) shall not be used for an
+		offset-tuned acquisition.
+		\item \textsl{Mirror-image test:} I/Q mirror candidates shall be compared
+		about the LO reflection axis
+		\[
+		f_{\mathrm{refl}} = f_{\mathrm{LO}},
+		\qquad
+		f_{\mathrm{mirror}} = 2f_{\mathrm{LO}}-f.
+		\]
+		A candidate is marked as a mirror only when its paired reflected candidate
+		lies within \(5\) kHz of the expected mirror location, differs in peak
+		power by at least \(6\) dB, and has sufficiently similar bandwidth
+		(minimum width ratio \(0.5\)).
+		
+		\item \textsl{Harmonic test:} the harmonic-rejection test shall
+		identify candidate regions that are integer-multiple replicas of a
+		stronger in-band candidate when that test is required by the active
+		measurand or site-validation procedure. In that case, the candidate shall
+		carry \texttt{HARMONIC\_UNVERIFIED} until the test has been implemented
+		and validated for the site. For the two current occupancy/power screening
+		outputs, Stage~4 shall not set \texttt{HARMONIC\_UNVERIFIED} solely because
+		the optional harmonic test is absent; the flag applies to a current output
+		only when its active validated procedure explicitly requires harmonic
+		rejection.
+	\end{enumerate}
+	
+	Each candidate is ranked by the notebook score
+	\[
+	S
+	=
+	0.45\,S_{\mathrm{prox}}
+	+
+	0.25\,S_{\mathrm{snr}}
+	+
+	0.20\,S_{\mathrm{width}}
+	+
+	0.10\,S_{\mathrm{prom}},
+	\]
+	where
+	\[
+	S_{\mathrm{prox}}
+	=
+	\exp\!\left(
+	-\frac{|f_c-f_{\mathrm{target}}|}{150\,\text{kHz}}
+	\right),
+	\]
+	\[
+	S_{\mathrm{snr}} = \operatorname{clip}\!\left(\frac{\mathrm{SNR}}{25},0,1\right),
+	\qquad
+	S_{\mathrm{width}} =
+	\begin{cases}
+		1, & W_{\mathrm{region}} \in [100,250]\,\text{kHz},\\
+		0, & \text{otherwise},
+	\end{cases}
+	\]
+	and
+	\[
+	S_{\mathrm{prom}}=\operatorname{clip}\!\left(\frac{\Pi}{20\,\text{dB}},0,1\right).
+	\]
+	Candidates closer than \(100\) kHz are deduplicated by keeping the
+	higher-scored candidate. The return list is ordered as all valid carriers in
+	descending score, followed by invalid candidates in descending score, and is
+	truncated to at most \(8\) entries.
+	
+	\item[Stage~5: Carrier-Frequency Estimation.]
+	Stage~5 estimates the carrier frequency from the primary valid candidate
+	returned by Stage~4 unless a different candidate is explicitly supplied.
+	
+	\begin{description}[style=nextline]
+		
+		\item[Primary estimator: peak-centric parabolic interpolation.]
+		The primary estimator is a three-point parabolic interpolation around the
+		peak bin inside the selected occupied region. The notebook accepts the Stage~4
+		threshold array only for shape validation and API compatibility; it is
+		\emph{not} used as a Stage~5 peak-validity gate. The validity logic is purely
+		geometric and local.
+		
+		Let \(k^\star\) be the maximum-PSD bin inside the region. The estimator first
+		requires that \(k^\star\) is not on the global spectral boundary and that the
+		peak is a local maximum in the dB domain:
+		\[
+		y_0 \ge y_{-1},
+		\qquad
+		y_0 \ge y_{+1},
+		\]
+		with local prominence
+		\[
+		y_0 - \max(y_{-1},y_{+1}) \ge 0.5\,\text{dB}.
+		\]
+		The quadratic refinement is then carried out in \emph{linear power}:
+		\[
+		p_{-1}=10^{y_{-1}/10},\qquad
+		p_0=10^{y_0/10},\qquad
+		p_{+1}=10^{y_{+1}/10},
+		\]
+		\[
+		d = p_{-1} - 2p_0 + p_{+1},
+		\qquad
+		\delta = \frac{1}{2}\frac{p_{-1}-p_{+1}}{d}.
+		\]
+		The curvature must be finite, non-degenerate, and concave
+		(\(d<0\)). The raw sub-bin offset must satisfy
+		\[
+		|\delta| \le 1.
+		\]
+		If so, it is clipped conservatively into
+		\[
+		\delta \in [-0.5,\,+0.5]
+		\]
+		before the refined frequency is reported:
+		\[
+		\hat{f}_{\mathrm{peak}}
+		=
+		f[k^\star] + \delta\,\Delta f_{\mathrm{bin}}.
+		\]
+		If any of the above checks fails, the peak-parabolic method is marked
+		invalid and Stage~5 falls back to a supporting estimator.
+		
+		\item[Supporting estimators.]
+		Two supporting estimators are always computed on the calibrated spectral
+		arrays:
+		\begin{itemize}
+			\item \textsl{Edge midpoint:} Stage~5 recomputes the left and right
+			threshold crossings using the calibrated PSD and the calibrated
+			Stage~4 threshold, linearly interpolates both crossings, and reports
+			the midpoint frequency and interpolated edge bandwidth.
+			\item \textsl{Power centroid:} Stage~5 computes a power centroid using
+			the positive linear-power excess above the \emph{calibrated} noise floor
+			within the selected region.
+		\end{itemize}
+		
+		\item[Optional phase-domain refinement.]
+		The notebook preserves API switches for MUSIC and Pisarenko refinement but
+		intentionally leaves phase-domain refinement disabled in the compliance-tuned
+		Stage~5 path. The corresponding return field is therefore \texttt{None}.
+		
+		\item[WBFM-aware repeatability diagnostic.]
+		Legacy per-frame instantaneous frequency statistics are intentionally
+		disabled in the current notebook because they are not physically meaningful
+		for WBFM carrier-centre estimation. The fields
+		\texttt{frame\_frequency\_estimates\_hz}, \texttt{frame\_std\_hz},
+		\texttt{frame\_mean\_hz}, and \texttt{frame\_inconsistency\_flag} are
+		retained for compatibility but are set to
+		\[
+		[\ ],\quad 0,\quad \hat{f}_{\mathrm{primary\_fallback}},\quad \texttt{False},
+		\]
+		respectively, where \(\hat{f}_{\mathrm{primary\_fallback}}\) equals the
+		peak-parabolic estimate when that estimate is valid, and otherwise equals
+		the centroid estimate.
+		
+		Instead, repeatability is measured across repeated \emph{averaged} PSD
+		estimates built from non-overlapping blocks of the Stage~3 frame spectra.
+		The block count defaults to \(4\), limited by however many frame spectra are
+		available. Within each block, the stored per-frame PSDs are converted from dB
+		to linear power, averaged, converted back to dB, and re-estimated by the
+		same Stage~5 method cascade:
+		peak-parabolic \(\rightarrow\) centroid \(\rightarrow\) edge midpoint
+		\(\rightarrow\) fallback frequency. The resulting list
+		\(\{\hat{f}_{\mathrm{block},i}\}\) yields
+		\[
+		\sigma_{\mathrm{block}} = \operatorname{std}\{\hat{f}_{\mathrm{block},i}\},
+		\qquad
+		\mu_{\mathrm{block}} = \operatorname{mean}\{\hat{f}_{\mathrm{block},i}\}.
+		\]
+		A block-repeatability warning flag is raised when
+		\[
+		\sigma_{\mathrm{block}} > 1000\,\text{Hz}.
+		\]
+		
+		To ensure consistency with the stored Stage~3 frame spectra, the block
+		repeatability estimator converts the calibrated Stage~3 noise floor and
+		threshold back to the frame-relative domain by subtracting the same active
+		amplitude-calibration correction \(C_{\mathrm{amp}}(f_k,\ldots)\)
+		elementwise before applying the repeated-estimation cascade.
+		
+		\item[Final estimator selection.]
+		The notebook selects the final raw estimate as follows:
+		\begin{enumerate}[label=(\roman*)]
+			\item use the peak-parabolic estimate if valid;
+			\item otherwise use the centroid if finite;
+			\item otherwise use the edge midpoint.
+		\end{enumerate}
+		A fallback flag and a fallback-reason string are emitted whenever the
+		peak-parabolic estimate is invalid.
+		
+		\item[Frequency correction and deviation.]
+		The final calibrated estimate is
+		\[
+		\hat{f}_{\mathrm{cal}}
+		=
+		\hat{f}_{\mathrm{raw}} + \varepsilon_{\mathrm{cal}},
+		\]
+		where \(\varepsilon_{\mathrm{cal}}\) is the residual frequency-calibration
+		correction supplied through \texttt{FrequencyCalibration}. No additional
+		offset-tuning subtraction is applied in Stage~5 because the Stage~3 axis is
+		already expressed in RF frequency by adding \(f_{\mathrm{LO}}\) to the
+		baseband frequency grid.
+		
+		The reported carrier deviation from the assigned frequency is
+		\[
+		\Delta f = \hat{f}_{\mathrm{cal}} - f_{\mathrm{target}}.
+		\]
+		
+		\item[Uncertainty estimate.]
+		The Stage~5 residual-frequency uncertainty is a conservative maximum of:
+		\begin{itemize}
+			\item a minimum interpolation residual equal to \(5\%\) of the FFT bin spacing,
+			\item the supplied calibration uncertainty,
+			\item the block-repeatability standard deviation,
+			\item pairwise disagreement terms between the available Stage~5 methods.
+		\end{itemize}
+		Formally, the notebook returns
+		\[
+		u_f
+		=
+		\max\!\Bigl(
+		0.05\,\Delta f_{\mathrm{bin}},
+		\ u_{\mathrm{cal}},
+		\ \sigma_{\mathrm{block}},
+		\ |\hat{f}_{\mathrm{peak}}-\hat{f}_{\mathrm{cent}}|,
+		\ |\hat{f}_{\mathrm{peak}}-\hat{f}_{\mathrm{edge}}|,
+		\ |\hat{f}_{\mathrm{edge}}-\hat{f}_{\mathrm{cent}}|
+		\Bigr),
+		\]
+		with the peak-related terms included only when the peak-parabolic estimate is
+		valid.
+
+		% [PATCH-F09A] Stage-5 uncertainty interface
+		The quantity \(u_f\) returned by this estimator is a provisional
+		estimator-disagreement diagnostic. It shall not be interpreted as the
+		combined standard uncertainty \(u_c\), expanded uncertainty \(U\), or a
+		substitute for a complete uncertainty budget.
+
+		Stage~5 shall additionally emit the uncertainty evidence required by the
+		uncertainty-budget engine. For carrier-frequency estimation this shall
+		include, where applicable: calibration standard uncertainty and its source
+		record; block-repeatability statistics and the number of independent
+		observations; FFT-bin spacing and interpolation-resolution information;
+		estimator-disagreement diagnostics; reference-source uncertainty; and any
+		environmental or drift contribution required by the active MCC. Each emitted
+		item shall identify its evidence source and whether it is intended for
+		Type~A evaluation, Type~B evaluation, or diagnostic use only. A diagnostic
+		term shall not enter \(u_c\) unless the uncertainty-budget procedure defines
+		and justifies it as an uncertainty contribution.
+		
+	\end{description}
+	
+	\item[Stage~6 --- Confidence Scoring and Result Assembly.]
+	The notebook computes a composite confidence scalar
+	\[
+	C\in[0,1]
+	\]
+	from six normalized sub-scores:
+	\[
+	C
+	=
+	0.25\,c_{\mathrm{agree}}
+	+
+	0.25\,c_{\mathrm{block}}
+	+
+	0.15\,c_{\mathrm{geom}}
+	+
+	0.15\,c_{\mathrm{region}}
+	+
+	0.10\,c_{\mathrm{margin}}
+	+
+	0.10\,c_{\mathrm{cal}}.
+	\]
+	
+	The six sub-scores are defined exactly as follows.
+	
+	\begin{description}[style=nextline]
+		
+		\item[Agreement score \(c_{\mathrm{agree}}\).]
+		The notebook computes the method spread as the range of the finite values
+		among
+		\[
+		\hat{f}_{\mathrm{peak}},\quad
+		\hat{f}_{\mathrm{cent}},\quad
+		\hat{f}_{\mathrm{edge}},
+		\]
+		and then sets
+		\[
+		c_{\mathrm{agree}}
+		=
+		\exp\!\left(
+		-\left(
+		\frac{\Delta f_{\mathrm{spread}}}{1500\,\text{Hz}}
+		\right)^2
+		\right).
+		\]
+		
+		\item[Block-repeatability score \(c_{\mathrm{block}}\).]
+		Using the Stage~5 block-repeatability standard deviation,
+		\[
+		c_{\mathrm{block}}
+		=
+		\exp\!\left(
+		-\left(
+		\frac{\sigma_{\mathrm{block}}}{500\,\text{Hz}}
+		\right)^2
+		\right).
+		\]
+		
+		\item[Peak-geometry score \(c_{\mathrm{geom}}\).]
+		This score combines the local parabolic-peak prominence and the absolute
+		sub-bin offset:
+		\[
+		c_{\mathrm{geom}}
+		=
+		\operatorname{clip}\!\left(
+		\frac{\Pi_{\mathrm{local}}}{2\,\text{dB}},\,0,\,1
+		\right)
+		\cdot
+		\exp\!\left(
+		-\left(
+		\frac{|\delta|}{0.7}
+		\right)^4
+		\right).
+		\]
+		
+		\item[Region-definition score \(c_{\mathrm{region}}\).]
+		The score starts at \(1\) and is multiplied by
+		\(0.7\) for each missing edge, multiplied by another \(0.7\) if the threshold-region
+		width \(W_{\mathrm{region}}\) lies outside the notebook ideal interval
+		\[
+		[80\,\text{kHz},\,250\,\text{kHz}],
+		\]
+		and finally multiplied by the asymmetry penalty
+		\[
+		\exp\!\left(
+		-\left(
+		\frac{|\,\hat{f}_{\mathrm{edge}}-\hat{f}_{\mathrm{cent}}\,|}
+		{5000\,\text{Hz}}
+		\right)^2
+		\right).
+		\]
+		
+		\item[Baseline-margin score \(c_{\mathrm{margin}}\).]
+		The Stage~5 peak-above-baseline margin is mapped as
+		\[
+		c_{\mathrm{margin}}
+		=
+		\operatorname{clip}\!\left(
+		\frac{\Pi_{\mathrm{baseline}} - 6\,\text{dB}}{10\,\text{dB}},
+		0,1
+		\right).
+		\]
+		
+		\item[Calibration score \(c_{\mathrm{cal}}\).]
+		The calibration-quality term is
+		\[
+		c_{\mathrm{cal}}
+		=
+		\exp\!\left(
+		-\left(
+		\frac{u_{\mathrm{cal}}}{1000\,\text{Hz}}
+		\right)^2
+		\right).
+		\]
+		
+	\end{description}
+	
+	The Stage~6 quality-flag word is assembled from the carrier estimate, the
+	preprocessing result, and the acquisition result. The notebook may set:
+	\begin{itemize}
+		\item \texttt{DC\_PROXIMITY},
+		\item \texttt{IQ\_RESIDUAL},
+		\item \texttt{IQ\_RESIDUAL\_UNVERIFIED},
+		\item \texttt{LOW\_SNR} when the peak-referenced \(\mathrm{SNR}_{\mathrm{peak}}<10\) dB (diagnostic; not a release criterion),
+		\item \texttt{GAIN\_SATURATION} when raw-sample clipping was detected (alias of the canonical \texttt{ADC\_CLIP}),
+		\item \texttt{HEADROOM\_LOW} when \(H_{\mathrm{ADC}}<6\)~dB,
+		\item \texttt{BLOCK\_REPEATABILITY},
+		\item \texttt{METHOD\_DISAGREEMENT},
+		\item \texttt{FALLBACK\_ESTIMATOR\_USED},
+		% [PATCH-C06] AGC metadata flag
+		\item \texttt{AGC\_STATE\_MISSING},
+		% [PATCH-C02] Harmonic rejection flag
+		\item \texttt{HARMONIC\_UNVERIFIED},
+		\item \texttt{UNCALIBRATED\_REFERENCE}.
+	\end{itemize}
+	A reference is treated as uncalibrated when the reference-source field is
+	empty or one of
+	\{\texttt{uncalibrated}, \texttt{unknown}, \texttt{none}\}, or
+	when the calibration-state identifier is empty or one of
+	\{\texttt{default}, \texttt{unknown}, \texttt{none}\}.
+	
+	When more than one flag that is independently suppressive under the active
+	measurand contract is set on the same measurement record, the record shall
+	log all set flags. The reason field shall list those flags in the following
+	order of precedence:
+	\texttt{GAIN\_SATURATION}, \texttt{HEADROOM\_LOW},
+	\texttt{AGC\_STATE\_MISSING}, \texttt{LOW\_SNR}. This ordering selects the
+	primary reported reason; it does not by itself make a diagnostic flag a
+	suppression criterion. For the current occupancy/power baseline, suppression shall follow the Admitted-Output Validity Matrix of \texttt{z1\_SpectrumSensingFM0}. % [G1] In particular, the notebook
+	\(6\)~dB headroom diagnostic shall not become a universal current-baseline
+	rejection threshold solely by appearing in this flag list. For current FM occupancy release, \texttt{LOW\_SNR} is informational only. % [G3]
+	Release of the Free state is governed by OCC-002 as defined in \texttt{00\_sdr\_sensor\_design}: Free requires a valid observation with no detection, a release margin \(M_c=P_{\mathrm{req},c}-P_{nf,c}\ge 10\)~dB computed from the channel-integrated noise level, and a detection threshold not above \(P_{\mathrm{req},c}\). That document holds the single statement of the ANE basis for the 10~dB value; this document does not restate it. The peak-referenced \(\mathrm{SNR}_{\mathrm{peak}}\) of Stage~4 is not interchangeable with the channel-integrated quantities used there.
+	
+	When \texttt{HARMONIC\_UNVERIFIED} is applicable under the active
+	measurand or site-validation procedure, the affected output shall be
+	suppressed and the suppression shall be recorded with the flag and the
+	governing deployment-site assessment. The flag shall not by itself suppress
+	the two current occupancy/power screening outputs unless their active
+	validated procedure explicitly requires harmonic rejection. Under the
+	optional future framework, regulatory-purpose outputs whose qualification
+	requires the harmonic test remain suppressed until that test has been
+	implemented and validated for the site and the site assessment has been
+	archived.
+	
+	The flag may be cleared only when the harmonic test has been
+	implemented and validated against a synthetic intermodulation case,
+	and the validation record has been archived under the site's evidence
+	retention policy. The validation record shall state the test vector,
+	the expected outcome, and the observed outcome.
+	
+	A measurement record carrying the \texttt{AGC\_STATE\_MISSING} flag
+	shall not be used for calibrated received power reporting. The
+	suppression shall be recorded in the measurement record together with
+	the flag, and the underlying acquisition shall be retained as
+	evidence under the applicable retention policy. The
+	\texttt{AGC\_STATE\_MISSING} flag shall be set automatically by the
+	acquisition stage whenever AGC is enabled and the AGC state has not
+	been recorded and timestamped for every sample block.
+	
+	The capability-class gate in this paragraph applies only when the optional
+	future capability-classification framework has been activated by the
+	documented scope change required by the Authoritative Project Boundary. It
+	shall not be a current record-finalization condition for the two admitted
+	occupancy/power screening outputs, whose release is governed by the Current
+	Practical Capability Baseline and their active validated procedures.
+
+	Within the optional future framework, the declared capability class of each
+	measurand (Compliance-Grade, Conditional Compliance-Grade, Screening-Grade,
+	or Unsupported) shall be recorded in the measurement metadata. A measurand
+	whose runtime state is \texttt{Screening-Grade} may be retained in the
+	measurement record as screening evidence, but it shall be suppressed from
+	formal regulatory-purpose decision outputs and shall not produce a compliance
+	determination. A measurand whose declared class is \texttt{Unsupported} shall
+	be suppressed from the applicable result output and logged with the value
+	\texttt{UNSUPPORTED} and the reason. A Conditional Compliance-Grade
+	measurand may be propagated to the future formal-decision path only when its
+	current MCC is registry-valid and every condition and restriction stated by
+	that MCC for conditional use is satisfied. Suppressed measurands shall not be
+	propagated to that formal-decision path and shall not produce a compliance
+	determination.
+	
+	Within the optional future capability-classification framework, when a
+	measurand is suppressed by the capability-class gate and the suppression
+	affects an active compliance case or an open alert, the system shall
+	generate a state-change notification to the responsible operator. The notification shall record the measurand, the node, the
+	affected case or alert identifier, the reason for suppression, and
+	the timestamp. Suppression without notification is not permitted for
+	any measurand that is currently referenced by an open case or alert.
+	
+	Before a current screening result leaves Stage~6, the result assembly shall
+	attach the uncertainty or quality evidence required by its active validated
+	procedure together with the applicable calibration, reference-source, and
+	validity metadata. Capability-state and MCC-linked metadata are required only
+	when the optional future capability-classification framework is active.
+
+	Stage~6 shall not assign the authoritative combined standard
+	uncertainty \(u_c\), effective degrees of freedom
+	\(\nu_\mathrm{eff}\), coverage factor \(k\), expanded uncertainty
+	\(U\), or final uncertainty-budget status.
+
+	The Stage~6 output is a measurement-and-evidence record. Current-project
+	records may proceed to screening reporting and personnel review without a
+	\texttt{COMPLETE} formal-decision \texttt{UncertaintyBudget}, subject to the
+	uncertainty/quality characterization required by their active screening
+	procedure. Propagation to the optional future compliance-decision layer
+	requires the uncertainty-budget procedure in
+	Section~\ref{sec:uncertainty-budget} to have produced a
+	\texttt{COMPLETE} controlled \texttt{UncertaintyBudget} for the
+	measurand.
+
+	The final Stage~6 result package described below belongs to this reference
+	carrier-frequency/support pipeline. It does not redefine the two required
+	current-project outputs established by the Current Practical Capability
+	Baseline. Fields associated with non-admitted measurands are candidate or
+	supporting outputs unless later admitted through the versioned Requirements
+	Baseline.
+	\begin{itemize}
+		\item the calibrated carrier estimate and its deviation from target,
+		\item SNR, threshold-region width \(W_{\mathrm{region}}\), 99\%
+		occupied bandwidth \(B_{99}\), occupied-bandwidth boundaries \(f_L,f_H\),
+		edge bandwidth, and noise-floor-at-peak,
+		\item the full confidence breakdown,
+		\item DC and I/Q diagnostics,
+		\item Stage~5 estimator details and disagreement fields,
+		\item FFT and averaging metadata,
+		\item calibration metadata and reference source,
+		\item measured ADC headroom \(H_{\mathrm{ADC}}\) and the
+		\texttt{ADC\_CLIP}/\texttt{HEADROOM\_LOW} validity state,
+		\item the uncertainty-evidence bundle required by
+		Section~\ref{sec:uncertainty-budget},
+		\item the capability class, when the optional future classification
+		framework is active, and any applicable suppression flags,
+		\item an observation-window duration.
+	\end{itemize}
+	When Stage~6 is supplied with explicit Stage~3 FFT size and averaging-frame
+	count, the observation window is computed as
+	\[
+	T_{\mathrm{obs}}
+	=
+	\frac{N_{\mathrm{FFT}}\,M}{f_s};
+	\]
+	otherwise it defaults to the retained acquisition length divided by the
+	sample rate.
+	
+\end{description}
+
+\newpage
+
+\subsection*{Uncertainty Budget and Reporting}
+
+Uncertainty evaluation, calibration traceability, evidence completeness, and re-evaluation remain screening/support guidance. The detailed Compliance-Grade budget contract, MCC dependencies, and formal-decision handoff below are optional future assurance provisions, not mandatory screening certification. Missing or unreliable uncertainty shall remain visible and shall limit screening claims appropriately.
+\label{sec:uncertainty-budget}
+
+\paragraph*{Uncertainty Classification.}
+
+Measurement uncertainty shall be evaluated and reported in accordance
+with the \textit{Guide to the Expression of Uncertainty in Measurement}
+(GUM, JCGM~100:2008). Every reported compliance measurand shall be
+accompanied by a documented, itemised uncertainty budget that identifies
+all contributing sources, their type, their standard uncertainty value,
+and the calibration tier from which they are derived. The budget shall
+be archived with the measurement record and shall be traceable to the
+calibration certificate of the node that produced the result.
+
+Uncertainty contributions are classified as follows.
+
+\begin{description}
+	
+	\item[Type~A uncertainty ($u_A$).] Evaluated by statistical
+	analysis of repeated observations under repeatability conditions.
+	Type~A contributions include thermal noise, digitisation jitter,
+	environmental fluctuations, and algorithmic repeatability. The
+	standard uncertainty is the experimental standard deviation of the
+	mean of $n$ repeated observations:
+	\begin{equation}
+		\label{eq:type-a}
+		u_A = \frac{s}{\sqrt{n}},
+		\quad
+		s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2}.
+	\end{equation}
+	The number of observations $n$ shall be sufficient to make the
+	Type~A contribution statistically meaningful; a minimum of $n=10$
+	independent estimates is recommended for compliance-grade
+	measurands.
+	
+	\item[Type~B uncertainty ($u_B$).] Evaluated by means other than
+	statistical analysis, including calibration certificates,
+	manufacturer specifications, prior measurement data, engineering
+	judgement, and physical modelling. Type~B contributions include
+	calibration residuals, reference-standard uncertainty, gain
+	non-linearity, frequency-response flatness, and temperature drift.
+	The standard uncertainty for a Type~B contributor with stated
+	limits $\pm a$ and assumed distribution $p$ is:
+	\begin{equation}
+		\label{eq:type-b}
+		u_B =
+		\begin{cases}
+			a / \sqrt{3}, & \text{rectangular distribution,} \\
+			a / \sqrt{6}, & \text{triangular distribution,} \\
+			a / 2, & \text{normal distribution at } k=2.
+		\end{cases}
+	\end{equation}
+	The assumed distribution shall be stated and justified in the
+	uncertainty budget for each contributor.
+	
+\end{description}
+
+When a finite effective number of degrees of freedom is required for
+coverage-factor selection, the Welch--Satterthwaite relationship shall
+be applied to mutually independent standard-uncertainty contributions
+\(v_i=c_i u_i\), where \(u_i\) is the standard uncertainty of the
+corresponding input quantity and \(c_i\) is its sensitivity coefficient:
+\[
+\nu_\mathrm{eff}
+=
+\frac{u_c^4}
+{\displaystyle\sum_i \frac{v_i^4}{\nu_i}},
+\]
+where \(u_c^2=\sum_i v_i^2\) for the independent case. Contributions
+having \(\nu_i=\infty\) contribute zero to the denominator. When
+material correlations are present, the covariance model defined below
+shall be used and the simple independent-component
+Welch--Satterthwaite expression shall not be applied without a
+documented correlation treatment.
+
+For a Type~A standard uncertainty obtained from \(n\) independent
+observations using the sample standard deviation,
+\[
+\nu_i=n-1.
+\]
+
+For a Type~B standard uncertainty, \(\nu_i\) shall not be assigned from
+the assumed probability-distribution shape alone. The following rules
+shall apply:
+
+\begin{enumerate}
+	\item If the source calibration or reference record provides an
+	applicable number of degrees of freedom, that value shall be used and
+	its source recorded.
+
+	\item If the evaluator assigns a documented relative uncertainty
+	\(r_i\) to the evaluated standard uncertainty itself,
+	\[
+	r_i=\frac{\Delta u_i}{u_i},
+	\]
+	then the associated degrees of freedom may be estimated as
+	\[
+	\nu_i\approx\frac{1}{2r_i^2}.
+	\]
+	The basis for \(r_i\) shall be recorded in the uncertainty budget.
+
+	\item When a Type~B standard uncertainty obtained from an assumed
+	distribution and fixed bounds is treated as exactly known for the
+	purpose of the uncertainty model,
+	\[
+	\nu_i=\infty.
+	\]
+
+	\item If neither a source value nor a defensible estimate of
+	\(\nu_i\) is available, the system shall not invent an arbitrary
+	degrees-of-freedom value. The uncertainty budget shall instead be
+	flagged \texttt{INCOMPLETE} until the treatment is documented.
+\end{enumerate}
+
+The previous fixed fallback value \(\nu_i=3\) shall not be used unless
+that value is explicitly supported by the source calibration record or
+by a documented uncertainty evaluation.
+
+\paragraph*{Combined and Expanded Uncertainty.}
+
+The combined standard uncertainty $u_c$ is obtained by combining all
+Type~A and Type~B standard uncertainty components. When all
+contributions are mutually independent, the combination reduces to a
+root-sum-square:
+\begin{equation}
+	\label{eq:combined-uncertainty}
+	u_c = \sqrt{\sum_{i} (c_{A,i}u_{A,i})^2 + \sum_{j} (c_{B,j}u_{B,j})^2}.
+\end{equation}
+
+\noindent When two or more Type~B contributors share a common physical
+cause --- for example, gain non-linearity and frequency-response
+flatness both arising from the same front-end hardware --- the
+independence assumption is not valid. In such cases the full GUM
+covariance form shall be used:
+\begin{equation}
+	\label{eq:combined-uncertainty-covariance}
+	u_c^2 = \sum_{i} (c_i u_i)^2
+	+ 2\sum_{i}\sum_{j>i} r(u_i, u_j)\,c_i c_j\,u_i\,u_j,
+\end{equation}
+\noindent where $c_i$ and $c_j$ are the applicable sensitivity
+coefficients and $r(u_i, u_j)$ is the estimated correlation coefficient
+between contributions $u_i$ and $u_j$. The presence and magnitude of
+significant correlations shall be assessed and documented in the
+uncertainty budget. If correlations are unknown, they shall be assumed
+to be zero with a documented justification; this assumption shall be
+flagged as a limitation in the associated compliance record.
+
+The expanded uncertainty $U$ is obtained by multiplying the combined
+standard uncertainty by a coverage factor $k$:
+\begin{equation}
+	\label{eq:expanded-uncertainty}
+	U = k \cdot u_c.
+\end{equation}
+
+For regulatory reporting, $k = 2$ shall be used as the default,
+corresponding to an approximately 95\% confidence interval under a
+normal distribution. When a finite effective number of degrees of freedom is required,
+$\nu_\mathrm{eff}$ shall be evaluated using the independent-component
+Welch--Satterthwaite expression above, or a documented covariance-aware
+extension when material correlations are present. The coverage factor
+$k$ shall then be selected from the $t$-distribution at the 95.45\%
+level for $\nu_\mathrm{eff}$ degrees of freedom. Where the applicable
+Type~B contributors are treated as having $\nu_i=\infty$, their terms
+vanish from the Welch--Satterthwaite denominator. The value of $k$
+actually used shall be recorded in every compliance report alongside
+$U$.
+
+\paragraph*{Authoritative Uncertainty-Budget Construction.}
+
+The uncertainty-budget procedure shall consume the Stage~6
+measurement-and-evidence record and construct one controlled
+\texttt{UncertaintyBudget} for each measurand.
+
+The budget shall contain, at minimum:
+
+\begin{itemize}
+	\item measurand identifier and measured value \(x\);
+	\item component identifier for every uncertainty contribution;
+	\item standard uncertainty \(u_i\) and its units;
+	\item Type~A or Type~B classification;
+	\item assumed distribution where applicable;
+	\item sensitivity coefficient \(c_i\);
+	\item degrees of freedom \(\nu_i\), including
+	      \(\nu_i=\infty\) where justified;
+	\item correlation or covariance information;
+	\item evidence or calibration-record reference;
+	\item combined standard uncertainty \(u_c\);
+	\item effective degrees of freedom
+	      \(\nu_\mathrm{eff}\), where finite;
+	\item coverage factor \(k\);
+	\item expanded uncertainty
+	      \[
+	      U=k\,u_c;
+	      \]
+	\item budget identifier and status.
+\end{itemize}
+
+The budget status shall be exactly one of
+
+\[
+\{
+\texttt{COMPLETE},
+\texttt{INCOMPLETE},
+\texttt{INVALID}
+\}.
+\]
+
+\texttt{INCOMPLETE} denotes missing mandatory evidence or an
+unresolved uncertainty treatment. \texttt{INVALID} denotes an
+internally inconsistent, failed, or otherwise unusable budget.
+
+A final regulatory-purpose compliance determination shall require
+
+\[
+\texttt{budget\_status}=\texttt{COMPLETE}.
+\]
+
+If a mandatory uncertainty contribution, sensitivity coefficient,
+degrees-of-freedom treatment, correlation treatment, or source record
+is unavailable, the measurement may be retained as evidence but shall
+not be propagated as a final compliance determination.
+
+The completed uncertainty budget shall be attached to the Stage~6
+measurement-and-evidence record to form the decision-ready
+measurement record.
+
+The value of \(U\) propagated to the decision layer shall be the
+expanded uncertainty stored in that same controlled budget snapshot.
+A Stage~5 diagnostic such as \(u_f\) shall not be substituted for
+\(U\).
+
+\paragraph*{Periodic Re-Evaluation.}
+
+The uncertainty budget for each deployed node and each reported
+measurand shall be re-evaluated whenever any of the following
+conditions occurs:
+
+\begin{itemize}
+	\item A Tier~1 or Tier~2 calibration is performed or a
+	calibration certificate is renewed;
+	\item A hardware change is made to any component of the receive
+	chain, including antenna, feedline, LNA, filter, or SDR unit;
+	\item A software or firmware update affects any stage of the
+	processing pipeline that contributes to the measurand estimate;
+	\item Tier~2 field verification reveals a drift exceeding the
+	defined warning limit;
+	\item Environmental conditions at the deployment site change in
+	a way that may affect any Type~B contributor (e.g., seasonal
+	temperature range, installation of nearby transmitters).
+\end{itemize}
+
+\noindent Re-evaluation results shall be archived with a timestamp,
+the triggering condition, and the revised uncertainty budget. If the
+revised expanded uncertainty $U$ exceeds the guard-band width for
+any compliance-grade measurand, the affected measurand shall be
+downgraded to Screening-Grade until the uncertainty is reduced to an
+acceptable level or the decision rule is revised under documented
+authority.
+
+Table~\ref{tab:uncertainty-budget-template} provides the normative
+summary view for the uncertainty budget of any compliance-grade
+measurand. All displayed entries shall be populated for measurands
+classified as Compliance-Grade or Conditional Compliance-Grade. The
+controlled \texttt{UncertaintyBudget} record defined in this
+subsection is the authoritative budget artifact and shall additionally retain, for each
+component, the assumed distribution where applicable, degrees of freedom,
+correlation/covariance treatment, units, and evidence reference, together
+with the budget identifier and status. The absence of those fields from
+the compact display table does not waive the controlled-budget
+requirements defined above.
+Screening-grade measurands may report a simplified qualitative assessment,
+provided it is clearly marked as such.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Uncertainty Budget Template for Compliance Measurands}
+	\label{tab:uncertainty-budget-template}
+	\small
+	\begin{tabular}{@{}llccl@{}}
+		\toprule
+		\textbf{Uncertainty Source} & \textbf{Type} &
+		\textbf{Standard Uncertainty} & \textbf{Sensitivity Coeff.} &
+		\textbf{Contribution to $u_c$} \\
+		\midrule
+		Measurement repeatability & A & $u_{\text{repeat}}$ & 1 &
+		$u_{\text{repeat}}$ \\
+		Thermal noise & A & $u_{\text{noise}}$ & 1 &
+		$u_{\text{noise}}$ \\
+		Calibration uncertainty & B & $u_{\text{cal}}$ & 1 &
+		$u_{\text{cal}}$ \\
+		Frequency reference drift & B & $u_{\text{ref}}$ & 1 &
+		$u_{\text{ref}}$ \\
+		Gain quantization & B & $u_{\text{gain}}$ &
+		$c_{\text{gain}}$ &
+		$c_{\text{gain}} \cdot u_{\text{gain}}$ \\
+		Temperature effect & B & $u_{\text{temp}}$ &
+		$c_{\text{temp}}$ &
+		$c_{\text{temp}} \cdot u_{\text{temp}}$ \\
+		Algorithm resolution & B & $u_{\text{algo}}$ & 1 &
+		$u_{\text{algo}}$ \\
+		\midrule
+		\multicolumn{4}{r}{\textbf{Combined standard uncertainty
+				$u_c$:}} & Eqs.~\eqref{eq:combined-uncertainty}--\eqref{eq:combined-uncertainty-covariance} \\
+		\multicolumn{4}{r}{\textbf{Effective degrees of freedom
+				$\nu_\mathrm{eff}$:}} & Welch-Satterthwaite \\
+		\multicolumn{4}{r}{\textbf{Coverage factor $k$:}} &
+		$t$-distribution at 95.45\% \\
+		\multicolumn{4}{r}{\textbf{Expanded uncertainty $U$
+				(95.45\%):}} & $k \cdot u_c$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+For each Type~B contributor, the assumed probability distribution
+(rectangular, triangular, or normal) shall be stated and justified in
+the budget. The value of $k$ actually used shall be recorded alongside
+$U$ in every compliance report, together with $\nu_\mathrm{eff}$ when
+the Welch-Satterthwaite formula is applied.
+
+\paragraph*{Worked Example: Carrier-Frequency Error Uncertainty.}
+\label{par:cf-uncertainty-example}
+
+The numeric values in this example are illustrative only. They are
+not defaults and shall not be adopted without node-specific
+characterisation. Every compliance-grade uncertainty budget shall use
+the values from the applicable MCC and shall cite the corresponding
+Tier~1 and Tier~2 calibration records.
+
+For the carrier-frequency measurand on a GPSDO-disciplined node with
+$f_s = 2$~MHz and $N_{\mathrm{FFT}} = 8192$ (bin spacing
+$\Delta f_{\mathrm{bin}} = 244$~Hz), the following budget applies.
+
+\begin{center}
+	\begin{tabular}{@{}llcc@{}}
+		\toprule
+		\textbf{Source} & \textbf{Type} & \textbf{Value (Hz)} &
+		\textbf{Contribution (Hz)} \\
+		\midrule
+		Block repeatability ($u_{\text{block}}$) & A & 500 & 500 \\
+		Thermal noise at SNR $>$ 20~dB ($u_{\text{noise}}$) & A & 200 & 200 \\
+		Frequency reference (GPSDO) ($u_{\text{ref}}$) & B & 10 & 10 \\
+		Calibration residual ($u_{\text{cal}}$) & B & 100 & 100 \\
+		Interpolation resolution ($u_{\text{interp}}$) & B &
+		$0.05 \cdot 244 \approx 12$ & 12 \\
+		Environmental drift ($u_{\text{drift}}$) & B & 50 & 50 \\
+		\midrule
+		\multicolumn{3}{r}{Combined standard uncertainty $u_c$:} &
+		$\sqrt{\sum u_i^2} \approx 550$ \\
+		\multicolumn{3}{r}{Coverage factor $k$:} & 2 \\
+		\multicolumn{3}{r}{Expanded uncertainty $U$:} &
+		$2 \cdot 550 \approx 1100$ \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+The carrier-frequency error shall be reported as, for example,
+$\Delta f_c = +2.3$~kHz, $U = 1.1$~kHz (coverage factor $k = 2$,
+approximately 95\% confidence level). Metadata shall include the
+individual uncertainty components, the calibration-state identifier,
+the reference source, the observation timestamp, and the
+processing-software version.
+
+\paragraph*{Handoff to Compliance Decision Logic.}
+
+This handoff is part of the optional future proposal only. Current-project records go to screening comparison and personnel review, never to an independent formal regulatory determination.
+
+Once the controlled \texttt{UncertaintyBudget} is
+\texttt{COMPLETE}, the decision-ready measurement record shall be
+passed to Section~\ref{sec:decision-logic}.
+
+No compliance decision shall be made within the uncertainty-budget
+procedure itself. Selection and application of the Simple Threshold,
+Guard-Band, or Shared-Risk decision rule belongs exclusively to
+Section~\ref{sec:decision-logic}.
+
+\subsection*{Compliance Decision Logic and Uncertainty Handling}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\label{sec:decision-logic}
+
+The decision engine shall consume only measurement records carrying the
+same controlled uncertainty-budget snapshot used to derive the reported
+expanded uncertainty \(U\). A final regulatory-purpose compliance
+determination shall require \texttt{budget\_status}=\texttt{COMPLETE}.
+The value of \(U\) used by any uncertainty-aware rule shall be the
+expanded uncertainty stored in that measurement record; a Stage~5
+provisional uncertainty diagnostic shall not be substituted for \(U\).
+
+\noindent Three decision frameworks are supported. The applicable rule
+for each primary measurand is specified in
+Table~\ref{tab:measurand-decision-rules}. The rule shall be selected
+before measurement begins, documented in the compliance procedure, and
+shall not be changed between measurement cycles for the same station
+and measurand pair without a configuration change record.
+
+\begin{description}
+	
+	\item[Simple Threshold Rule (zero guard band).]
+	\begin{equation}
+		\label{eq:simple-threshold}
+		\mathrm{Decision} =
+		\begin{cases}
+			\texttt{COMPLIANT}, & |x - x_{\mathrm{ref}}| \leq T, \\
+			\texttt{NON\text{-}COMPLIANT}, & |x - x_{\mathrm{ref}}| > T,
+		\end{cases}
+	\end{equation}
+	where $x_{\mathrm{ref}}$ is the regulatory reference point
+	(e.g., assigned carrier frequency, 0~dBm reference level) and
+	$T$ is the applicable regulatory threshold. This rule does
+	\textbf{not} account for measurement uncertainty and shall be
+	used only when:
+	\begin{itemize}
+		\item $U < 0.1\,T$, so that uncertainty is negligible
+		relative to the threshold, or
+		\item the regulatory framework explicitly requires an
+		uncertainty-blind comparison.
+	\end{itemize}
+	It shall not be applied when $U \geq 0.1\,T$ without documented
+	justification and explicit authority from the responsible
+	regulatory body.
+	
+	\item[Conservative Guard-Band Rule (ISO~14253-1).]
+	\begin{equation}
+		\label{eq:guard-band-rule}
+		\mathrm{Decision} =
+		\begin{cases}
+			\texttt{COMPLIANT},
+			& |x - x_{\mathrm{ref}}| + U \leq T, \\
+			\texttt{NON\text{-}COMPLIANT},
+			& |x - x_{\mathrm{ref}}| - U > T, \\
+			\texttt{UNCERTAIN},
+			& \text{otherwise.}
+		\end{cases}
+	\end{equation}
+	This rule minimises the risk of false compliance by requiring
+	the worst-case bound $|x - x_{\mathrm{ref}}| + U$ to remain
+	within the limit. Results falling in the uncertain zone
+	$[T - U,\; T + U]$ shall be handled per
+	Table~\ref{tab:measurand-decision-rules}.
+	
+	\item[Shared-Risk Rule (equal false-accept and false-reject
+	risk).]
+	Define:
+	\begin{align*}
+		A &= \bigl[x_{\mathrm{ref}} - (T-U),\;
+		x_{\mathrm{ref}} + (T-U)\bigr], \\
+		R &= \bigl(-\infty,\; x_{\mathrm{ref}} - (T+U)\bigr]
+		\cup
+		\bigl[x_{\mathrm{ref}} + (T+U),\; \infty\bigr).
+	\end{align*}
+	\begin{equation}
+		\label{eq:shared-risk-rule}
+		\mathrm{Decision} =
+		\begin{cases}
+			\texttt{COMPLIANT},
+			& x \in A, \\
+			\texttt{NON\text{-}COMPLIANT},
+			& x \in R, \\
+			\texttt{UNCERTAIN},
+			& x \notin A \cup R.
+		\end{cases}
+	\end{equation}
+	The uncertain zone is the symmetric annular region
+	$(T-U) < |x - x_{\mathrm{ref}}| \leq (T+U)$; points on the
+	boundary $|x - x_{\mathrm{ref}}| = T + U$ are assigned to
+	\texttt{NON-COMPLIANT}. This rule is appropriate when the
+	economic or operational consequences of false acceptance and
+	false rejection are comparable.
+	
+\end{description}
+
+\paragraph*{Measurand-Specific Decision Rules.}
+
+The formal decision labels and normative defaults below are confined to the optional future framework. If these comparison methods inform current screening, outputs must be labelled as within-limit, outside-limit, or uncertain screening observations, not COMPLIANT or NON-COMPLIANT regulatory findings.
+\label{sec:measurand-decision-rules}
+
+Table~\ref{tab:measurand-decision-rules} specifies the default
+decision rule and the handling procedure for uncertain outcomes for
+each primary compliance measurand. The table is normative; deviations
+require documented authority.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Measurand-Specific Compliance Decision Rules}
+	\label{tab:measurand-decision-rules}
+	\small
+	\begin{threeparttable}
+		\begin{tabular}{@{}p{3.2cm} p{2.8cm} p{7.2cm}@{}}
+			\toprule
+			\textbf{Measurand}
+			& \textbf{Default rule}
+			& \textbf{Handling of \texttt{UNCERTAIN} result} \\
+			\midrule
+			
+			Carrier Frequency Error
+			& Guard-Band
+			& Trigger repeated measurement with $4\times$ extended
+			averaging. If uncertain after 3~attempts, log as
+			\texttt{UNRESOLVED} and escalate to operator. \\
+			\addlinespace
+			
+			Calibrated Received Power
+			& Shared-Risk
+			& Flag for field-strength verification using a
+			calibrated mobile unit or compliance-grade
+			co-located node. Do not issue a violation notice
+			based solely on an uncertain received-power
+			result. \\
+			\addlinespace
+			
+			Field Strength
+			& N/A --- Unsupported\tnote{a}
+			& No compliance determination is made. Result shall
+			be suppressed and flagged \texttt{UNSUPPORTED} in
+			all reports. \\
+			\addlinespace
+			
+			Occupied Bandwidth
+			& Guard-Band
+			& Repeat the measurement using doubled FFT size and
+			recompute the 99\% occupied bandwidth $B_{99}$, its
+			complete uncertainty budget, and expanded uncertainty
+			$U$. Reapply Equation~\eqref{eq:guard-band-rule} to the
+			repeated result. If the repeated result is
+			\texttt{COMPLIANT} or \texttt{NON-COMPLIANT}, report
+			that decision with the revised FFT and uncertainty
+			metadata. If it remains \texttt{UNCERTAIN}, record
+			\texttt{UNRESOLVED} and escalate under
+			Section~\ref{sec:policy-escalation}. The quantity $2U$
+			may be retained as a resolution diagnostic but shall not,
+			by itself, convert an \texttt{UNCERTAIN} result to
+			\texttt{COMPLIANT}.\tnote{b} \\
+			\addlinespace
+			
+			Adjacent-Channel Leakage
+			& Guard-Band
+			& Uncertain ACLR results shall not support a
+			non-compliance determination. Escalate per the
+			array-level coordination procedure in Section~5
+			using a higher-dynamic-range validation node. \\
+			\addlinespace
+			
+			Peak Deviation / Multiplex Power
+			& Guard-Band
+			& Repeat measurement with extended demodulation
+			window. If uncertain after 3~attempts, escalate
+			to operator. Do not issue violation notice on
+			uncertain result alone. \\
+			\addlinespace
+			
+			Channel Occupancy
+			& Guard-Band\tnote{c}
+			& Report occupancy as a statistical estimate
+			$P_{\mathrm{occ}}$ with a 95\% confidence
+			interval derived from the characterised
+			false-alarm and missed-detection probabilities.
+			Uncertain results below the confidence threshold
+			shall not support a non-compliance
+			determination. \\
+			
+			\bottomrule
+		\end{tabular}
+		\begin{tablenotes}
+			\footnotesize
+			\item[a] Field Strength is Unsupported on the baseline
+			HackRF~One platform (Table~\ref{tab:measurement-capability-matrix}).
+			This row applies to upgraded platforms meeting the
+			reclassification criteria.
+			\item[b] Any change to FFT size shall be logged as a
+			processing configuration change and is subject to
+			version control per
+			Table~\ref{tab:measurement-capability-matrix}
+			precondition~(1) for occupied bandwidth.
+			\item[c] Channel Occupancy is inherently statistical.
+			The Guard-Band rule is applied to the estimated
+			occupancy fraction $O_T$ against the policy-defined
+			occupancy threshold, with $U$ derived from the
+			characterised false-alarm and missed-detection
+			probabilities. The Simple Threshold rule shall not
+			be used for Conditional Compliance-Grade occupancy
+			reporting.
+		\end{tablenotes}
+	\end{threeparttable}
+\end{table}
+
+No measurand-specific handling procedure shall override the mathematical
+outcome of its selected decision rule by converting \texttt{UNCERTAIN}
+directly to \texttt{COMPLIANT}. A repeated measurement may change the
+decision only after the measurand value and its applicable expanded
+uncertainty have been recomputed and the selected decision rule has been
+re-evaluated. A diagnostic resolution criterion may determine whether a
+repeat measurement is useful, but it shall not act as an independent
+acceptance criterion.
+
+\paragraph*{Policy Override and Escalation.}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\label{sec:policy-escalation}
+
+When a measurand result remains in the uncertain zone after all
+handling procedures in Table~\ref{tab:measurand-decision-rules} have
+been exhausted, the system shall execute the following escalation
+sequence:
+
+\begin{enumerate}
+	\item Record the result with \texttt{UNRESOLVED} status,
+	including the measurand value, expanded uncertainty $U$,
+	decision rule applied, number of repeated attempts, and
+	the reason the uncertain zone could not be resolved.
+	
+	\item Generate an escalation alert containing all supporting
+	evidence: the bounded raw I/Q excerpt associated with the
+	triggering acquisition window, the calibrated PSD estimate,
+	the itemised uncertainty budget, and the current calibration
+	state of the node.
+	
+	\item Suspend automated compliance determination for the
+	affected station and measurand pair. The suspension shall be
+	time-bounded: if operator review or validation instrumentation
+	deployment has not resolved the result within the interval
+	defined in the system operating procedure (default: 72~hours),
+	the result shall be automatically escalated to the responsible
+	regulatory authority with \texttt{UNRESOLVED} status.
+	
+	\item Where resolution requires deployment of a higher-capability
+	validation node, the deployment and corroboration procedure
+	shall follow the array-level fusion rules defined in Section~5,
+	including eligibility criteria, inter-node calibration
+	verification, and consistency checks.
+	
+	\item Continue monitoring and archiving all other measurands
+	for the affected station throughout the suspension period.
+\end{enumerate}
+
+The escalation workflow, time bounds, notification recipients, and
+authority for manual override shall be documented in the system
+operating procedure and access-control policy. Any manual override
+of an \texttt{UNRESOLVED} result shall be recorded with the
+identity of the authorising operator, the justification, and any
+supporting evidence, and shall be retained in the audit archive.
+
+\newpage
+\subsection*{Annex A --- Measurand Capability Certificate (MCC) Template}
+
+\noindent\textbf{Optional future assurance proposal --- outside current scope.}
+The certification and formal-decision provisions in this passage are retained as a future design proposal only. Their use of ``shall'', ``mandatory'', ``normative'', or eligibility conditions specifies the proposed framework, not current project obligations. Adoption requires the documented stakeholder-approved scope change stated in the Authoritative Project Boundary; calibration or validation alone does not activate that framework.
+
+\label{annex:mcc-template}
+
+\noindent The following template is normative only within the optional future certification proposal; it is not a current project requirement. Each field shall be
+completed for every issued MCC. Fields marked (C) are the minimum
+required for the certificate to be considered valid.
+
+\begin{center}
+	\begin{tabular}{@{}p{5.0cm}p{8.5cm}@{}}
+		\toprule
+		\textbf{Field} & \textbf{Content} \\
+		\midrule
+		MCC identifier (C) & Unique string assigned by the issuer \\
+		Issuing party (C) & Laboratory name or internal role, with
+		accreditation or competence reference \\
+		Issue date (C) & ISO 8601 date \\
+		Validity period (C) & Start and end date; default 12 months \\
+		Node identifier (C) & Serial number or asset tag \\
+		Hardware configuration (C) & SDR model, ADC resolution, antenna,
+		feedline, LNA, filter, frequency reference \\
+		Measurand (C) & Name as defined in Section~3 \\
+		Capability class attested (C) & Compliance-Grade or Conditional
+		Compliance-Grade \\
+		Preconditions satisfied (C) & Enumerated list, each with a reference
+		to its validation evidence \\
+		Uncertainty value (C) & Expanded uncertainty $U$ with coverage
+		factor $k$ and reported measurand units \\
+		Calibration state (C) & Tier 1 record identifier; Tier 2 most recent
+		verification date and result; Tier 3 baseline
+		identifier \\
+		Reference source & Frequency-reference type and lock state at time of
+		issue \\
+		Triggering conditions for renewal (C) & Enumerated list \\
+		Issuer signature (C) & Name, role, signature \\
+		Independent reviewer signature (C if internal issuer) & Name, role,
+		signature, independence declaration \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+A certificate missing any field marked (C) shall be treated as
+invalid, and the affected measurand shall revert to Screening-Grade.
+
+\end{document}

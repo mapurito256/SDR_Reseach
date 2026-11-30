@@ -1,0 +1,2485 @@
+\documentclass[12pt]{report}
+\input{../Figures/Format}
+\input{../Figures/Format_tikz}
+
+\begin{document}
+% =========================================================================
+% PATCH LOG (supporting-document audit, second pass, findings 1--5)
+%   [G1] Admitted-output validity owned by the Admitted-Output Validity
+%        Matrix (z1); definition ownership stated in the preamble.
+%   [G2] Occupancy: per-bin normalization + cross-channel MAD (00).
+%   [G3] SNR quantities separated; single statement of the ANE basis (00).
+%   [G4] Wideband capture-plan rules for DC and I/Q image (00).
+%   [G5] Single calibrated-power estimator (00); headroom via the matrix.
+% =========================================================================
+
+
+\paragraph*{Authoritative Project Boundary --- Current Scope.}
+The project is limited to calibrated screening and technical support to compliance assessment. The system may provide calibrated measurements, monitoring records, quality indicators, uncertainty information, alerts, and other technical evidence to support review by the responsible regulatory personnel. It shall not independently establish formal regulatory compliance or non-compliance.
+
+The complete Compliance-Grade / Conditional Compliance-Grade / MQR / MCC qualification framework is not required by the current project scope and shall not be incorporated as a system requirement. References to that framework in supporting technical sources shall be treated as design or assurance proposals outside the current Requirements Baseline unless a future documented stakeholder-approved scope change explicitly introduces formal compliance-grade measurement certification.
+
+Calibration, traceability, uncertainty or quality characterization, acquisition integrity, measurement-validity checks, hardware limitations, and reviewable technical evidence remain applicable where source-supported and necessary for screening/support. This boundary does not establish any new operational facts or approve additional measurands.
+
+\noindent\textbf{Source role and interpretation.}
+This document supplies supporting technical evidence within the Problem Baseline scope; it cannot expand that scope. Throughout this document, Compliance-Grade, Conditional Compliance-Grade, Measurand Qualification Register (MQR), Measurand Capability Certificate (MCC), and all associated certification, registry, validity, renewal, revocation, independent qualification, and formal-decision eligibility provisions are optional future assurance proposals, not current mandatory system requirements. References to formal regulatory decisions or certification-based state transitions describe that future proposal only, even where mandatory wording is retained. No local procedure, certificate, operator override, or validation result supersedes this boundary.
+
+Compatible technical constraints and qualification evidence remain screening/support guidance, subject to source-supported requirements admission. Calibration certificates and calibration records provide measurement traceability; they do not imply MCC issuance or compliance-grade certification. Broader measurand lists, acquisition products, and reference configurations do not independently expand the current Problem Baseline scope.
+
+\paragraph*{Current Requirements-Admission Interpretation.}
+For the current project, only FM channel occupancy and calibrated received power are admitted as required measurement outputs. Alternative acquisition settings, gain strategies, calibration hierarchies, hardware-capability classifications, and additional measurands described in this document remain candidate implementation or validation evidence unless explicitly admitted into the versioned Requirements Baseline. The current operational baseline uses a deployment-validated sample rate, declared fixed receiver gain with acquisition-integrity checks, and only the minimum calibration/verification necessary for occupancy and calibrated received-power screening. AGC, additional measurands, and certification machinery remain non-baseline unless separately validated and explicitly admitted.
+
+% [G1] Definition ownership.
+\noindent\textbf{Definition ownership.} The acquisition capture plan, estimators, occupancy detector, calibration model, and release rule of the two admitted outputs are defined in \texttt{00\_sdr\_sensor\_design}; their validity framework is the Admitted-Output Validity Matrix in this document. Where this document's carrier-frequency procedure or operational provisions differ, those definitions prevail for the admitted outputs.
+
+
+
+	
+	%======================================================================
+	\section*{Controlled Measurement and Compliance Assessment Support Lifecycle}
+	%======================================================================
+	%Measurement→Validation→Deployment→Evidence→Assessment→Verification/Revalidation.
+	%======================================================================
+	\subsection*{Estimation Pipeline of Measurands}
+	%======================================================================
+	
+	\noindent
+	A measurand-estimation procedure instantiates the Measurement Processing
+	Engine for a specifically defined quantity. Each procedure shall identify its
+	measurand, required inputs, processing stages, calibration dependencies,
+	validity conditions, quality indicators, uncertainty treatment, and retained
+	evidence.
+	
+	The procedure defined below provides a candidate/supporting reference implementation for estimating the carrier centre frequency of an FM broadcast signal. Carrier centre frequency is not a current required measurement output; this procedure does not expand the present occupancy/received-power Requirements Baseline and becomes normative only if that measurand is later explicitly admitted. The HackRF~One is used as the reference acquisition platform; consequently, HackRF-specific settings and numerical defaults in this subsection describe only that reference implementation and shall not be interpreted as current baseline requirements unless independently admitted as acceptance criteria.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Measurand Definition.}
+	%----------------------------------------------------------------------
+	
+	Within this candidate procedure, the primary estimated quantity is the RF carrier centre frequency
+	
+	 \[
+	\hat{f}_{c}.
+	 \]
+	
+	When an assigned or nominal channel frequency \(f_{\mathrm{assigned}}\) is
+	available, the corresponding frequency deviation is
+	
+	 \[
+	\Delta f_c
+	=
+	\hat{f}_{c}
+	-
+	f_{\mathrm{assigned}}.
+	 \]
+	
+	The measurement record shall distinguish the estimated frequency,
+	frequency-reference correction, estimator-quality indicators, and any
+	subsequent comparison against an applicable frequency tolerance.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Procedure Inputs.}
+	%----------------------------------------------------------------------
+	
+	The minimum inputs to the procedure are:
+	
+	\begin{itemize}
+		\item retained complex baseband samples \(x[n]\);
+		\item SDR local-oscillator frequency \(f_{\mathrm{LO}}\);
+		\item sampling frequency \(f_s\);
+		\item receiver gain and hardware configuration;
+		\item observation start time and acquisition duration;
+		\item assigned or expected channel frequency, when available;
+		\item frequency-reference calibration state and correction;
+		\item applicable acquisition-integrity indicators.
+	\end{itemize}
+	
+	Absolute power calibration is not required solely to estimate carrier centre
+	frequency. When calibrated power or power spectral density is reported as an
+	additional measurand, a separately validated amplitude-calibration model shall
+	be applied.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Reference Processing Sequence.}
+	%----------------------------------------------------------------------
+	
+	The reference carrier-frequency procedure is organized into six stages:
+	
+	 \[
+	\boxed{
+		\text{Acquisition}
+		\rightarrow
+		\text{Preprocessing}
+		\rightarrow
+		\text{Spectral Estimation}
+		\rightarrow
+		\text{Candidate Detection}
+		\rightarrow
+		\text{Frequency Estimation}
+		\rightarrow
+		\text{Validation and Result Assembly}
+	}
+	 \]
+	
+	Each stage shall expose its relevant inputs, outputs, parameter values, and
+	quality states so that the final result remains traceable to the retained
+	observation.
+	
+	\begin{description}
+		
+		%----------------------------------------------------------------------
+		\item[Stage~1: Acquisition Configuration and Integrity Validation.]
+		%----------------------------------------------------------------------
+		
+		The acquisition stage constructs and records the SDR configuration used for one observation. The sampling frequency shall be a declared deployment parameter validated for sustained operation on the actual SDR/host configuration; a nominal hardware maximum rate alone is not evidence of acceptable sustained acquisition.
+		
+		For the HackRF~One reference implementation, offset tuning may be used to move
+		the expected FM signal away from the receiver DC region:
+		
+		 \[
+		f_{\mathrm{LO}}
+		=
+		f_{\mathrm{target}}
+		+
+		f_{\mathrm{off}}.
+		 \]
+		
+		A reference default is
+		
+		 \[
+		f_{\mathrm{off}}
+		=
+		\frac{f_s}{4},
+		 \]
+		
+		subject to validation that the complete analysis region remains inside the
+		usable complex-baseband span.
+		
+		The acquisition record shall contain, at minimum,
+		
+		 \[
+		f_{\mathrm{target}},
+		\qquad
+		f_{\mathrm{off}},
+		\qquad
+		f_{\mathrm{LO}},
+		\qquad
+		f_s,
+		 \]
+		
+		together with individual gain settings, amplifier state, hardware identity, frequency-reference state, capture duration, and calibration identifiers. For the current occupancy/power baseline, the reference gain mode is declared fixed gain. AGC is non-baseline and may be used only after separate validation and explicit requirements admission; a fixed gain setting does not replace the clipping and acquisition-integrity checks below.
+		
+		Raw interleaved I/Q samples are converted to normalized complex samples
+		according to the receiver representation. For signed 8-bit HackRF samples,
+		
+		 \[
+		x[n]
+		=
+		\frac{I[n]+jQ[n]}{128}.
+		 \]
+		
+		A configurable settling or warm-up interval may be discarded after tuning,
+		but its duration shall be recorded as an implementation parameter rather than
+		embedded as a regulatory requirement.
+		
+		Acquisition validation shall detect and propagate at least:
+		
+		\begin{itemize}
+			\item ADC or sample clipping;
+			\item sample loss or host-buffer overrun, when detectable;
+			\item invalid receiver configuration;
+			\item unavailable or invalid frequency-reference state.
+		\end{itemize}
+		
+		A fixed receiver-gain value shall not by itself be treated as evidence that
+		clipping cannot occur. Actual acquisition-integrity indicators shall control
+		the corresponding validity state.
+		
+		%----------------------------------------------------------------------
+		\item[Stage~2: Preprocessing and Receiver-Impairment Control.]
+		%----------------------------------------------------------------------
+		
+		Preprocessing prepares the retained I/Q sequence for spectral analysis while
+		preserving the original acquisition as evidence when required by the evidence
+		retention policy.
+		
+		The reference implementation comprises three operations:
+		
+		\begin{enumerate}[label=2\alph*.]
+			\item \textsl{DC-region mitigation.}
+			
+			Residual receiver DC contamination may be suppressed when it can interfere
+			with subsequent detection. For an FFT-based implementation, a narrow region
+			around zero baseband frequency may be identified and reconstructed from
+			adjacent spectral information.
+			
+			The correction bandwidth, FFT length, interpolation rule, and affected
+			frequency bins shall be retained as processing metadata.
+			
+			DC correction shall never alter the definition of the RF frequency axis, and
+			the uncorrected acquisition shall remain distinguishable from the corrected
+			processing stream.
+			
+			\item \textsl{I/Q imbalance correction.}
+			
+			When a valid I/Q calibration is available, a correction may be applied to the
+			complex samples. For the matrix correction, define the real I/Q vector
+			representation
+			
+			\[
+			\mathbf{x}_{\mathrm{IQ}}[n]
+			=
+			\begin{bmatrix}
+				\Re\{x[n]\}\\
+				\Im\{x[n]\}
+			\end{bmatrix},
+			\qquad
+			\widetilde{\mathbf{x}}_{\mathrm{IQ}}[n]
+			=
+			\mathbf{C}\mathbf{x}_{\mathrm{IQ}}[n],
+			\qquad
+			\mathbf{C}
+			=
+			\begin{bmatrix}
+				1 & 0\\
+				-\sin\phi & \cos\phi/g
+			\end{bmatrix}.
+			\]
+			
+			Writing
+			\(
+			\widetilde{\mathbf{x}}_{\mathrm{IQ}}[n]
+			=
+			[\widetilde{x}_{I}[n],\widetilde{x}_{Q}[n]]^{\mathsf T}
+			\), the corrected complex sample passed to downstream processing is
+			\(
+			\widetilde{x}[n]
+			=
+			\widetilde{x}_{I}[n]+j\widetilde{x}_{Q}[n]
+			\).
+			
+			where \(g\) represents amplitude imbalance and \(\phi\) represents phase
+			error.
+			
+			The calibration source and calibration-state identifier shall accompany the
+			correction. Mirror-suppression measurements may be retained as diagnostics but
+			shall not be interpreted as valid when no suitable evaluation reference is
+			available.
+			
+			\item \textsl{Relative spectral-baseline estimation.}
+			
+			A frequency-dependent relative baseline may be estimated from multiple
+			windowed FFT frames:
+			
+			\[
+			N_{\mathrm{rel}}(k)
+			=
+			\operatorname{percentile}_{p}
+			\{P_m(k)\}_{m=1}^{K}.
+			\]
+			
+			The percentile \(p\), number of frames \(K\), FFT length, window, smoothing
+			operation, and occupancy-protection rule constitute procedure parameters.
+			
+			Signal-containing bins should be excluded or down-weighted before the
+			baseline is used for detection.
+			 
+			
+		\end{enumerate}
+		
+		The Stage~2 output consists of the corrected processing stream, the relative
+		spectral baseline, the preprocessing configuration, and all applicable
+		receiver-impairment diagnostics.
+		
+		%----------------------------------------------------------------------
+		\item[Stage~3: Spectral Estimation and RF Frequency Mapping.]
+		%----------------------------------------------------------------------
+		
+		For \(M\) complete frames of length \(N_{\mathrm{FFT}}\), a window-normalized
+		power spectral-density estimate is
+		
+		 \[
+		\hat{P}_m(k)
+		=
+		\frac{
+			\left|
+			\sum_{n=0}^{N_{\mathrm{FFT}}-1}
+			x_m[n]w[n]e^{-j2\pi kn/N_{\mathrm{FFT}}}
+			\right|^2
+		}{
+			f_s\sum_{n=0}^{N_{\mathrm{FFT}}-1}|w[n]|^2
+		},
+		 \]
+		
+		with averaged estimate
+		
+		 \[
+		\hat{P}(k)
+		=
+		\frac{1}{M}
+		\sum_{m=1}^{M}
+		\hat{P}_m(k).
+		 \]
+		
+		The selected FFT size, averaging count, window function, frequency resolution,
+		and effective observation duration shall be recorded.
+		
+		For an unshifted complex-baseband acquisition, the RF frequency corresponding
+		to baseband bin \(k\) is
+		
+		 \[
+		f_{\mathrm{RF},k}
+		=
+		f_{\mathrm{LO}}
+		+
+		f_{\mathrm{BB},k}.
+		 \]
+		
+		If an explicit digital frequency translation is subsequently applied, its
+		translation frequency shall be included exactly once in the frequency-axis
+		transformation.
+		
+		Offset tuning shall not be subtracted a second time merely because
+		\(f_{\mathrm{LO}}\) was originally derived from
+		\(f_{\mathrm{target}}+f_{\mathrm{off}}\).
+		
+		For carrier-frequency estimation, spectral amplitudes may remain in relative
+		units provided that detection and estimator definitions remain internally
+		consistent.
+		
+		When absolute spectral level is required, a validated calibration model may
+		be represented generically as
+		
+		 \[
+		P_{\mathrm{cal}}(f)
+		=
+		P_{\mathrm{rel}}(f)
+		+
+		C_{\mathrm{amp}}(f),
+		 \]
+		
+		where \(C_{\mathrm{amp}}(f)\) contains the applicable calibrated receiver and
+		RF-path corrections.
+		
+		%----------------------------------------------------------------------
+		\item[Stage~4: Signal-Region Detection and Candidate Validation.]
+		%----------------------------------------------------------------------
+		
+		Stage~4 identifies occupied spectral regions rather than isolated spectral
+		lines.
+		
+		A frequency-dependent threshold may be constructed as
+		
+		 \[
+		T(k)
+		=
+		\widetilde{N}(k)
+		+
+		\Delta_{\mathrm{det}},
+		 \]
+		
+		with initial occupancy rule
+		
+		 \[
+		\hat{P}(k)>T(k).
+		 \]
+		
+		For each connected candidate region \([k_s,k_e]\), the procedure may derive:
+		
+		\begin{itemize}
+			\item peak frequency and spectral level;
+			\item local baseline level;
+			\item signal-to-baseline or SNR estimate;
+			\item occupied-region width
+			\(
+			W_{\mathrm{occ}}
+			=
+			f[k_e]-f[k_s];
+			\)
+			\item edge midpoint
+			\(
+			f_{\mathrm{edge}}
+			=
+			\frac{f[k_s]+f[k_e]}{2};
+			\)
+			\item excess-power centroid \(f_{\mathrm{cent}}\);
+			\item regional prominence;
+			\item DC-proximity, mirror, clipping, or other artefact indicators.
+		\end{itemize}
+		
+		Gap-closing widths, minimum-region widths, candidate-width ranges, detection
+		margins, prominence thresholds, and deduplication distances are procedure
+		parameters. Their numerical values shall be established through validation.
+		
+		Any candidate-ranking score is an algorithm-selection mechanism and shall
+		remain distinct from measurement validity or regulatory confidence.
+		
+		Placeholder checks that do not execute a defined test shall be identified
+		explicitly as unimplemented and shall not contribute to a validity decision.
+		
+		%----------------------------------------------------------------------
+		\item[Stage~5: Carrier Centre-Frequency Estimation.]
+		%----------------------------------------------------------------------
+		
+		Stage~5 estimates the centre frequency of the selected signal region using
+		multiple complementary estimators.
+		
+		\paragraph*{Peak-interpolation estimate.}
+		
+		Let \(k^\star\) denote the selected local maximum and define the three
+		linear spectral ordinates from the Stage~3 PSD estimate as
+		
+		 \[
+		p_{-1}=\hat{P}(k^\star-1),
+		\qquad
+		p_0=\hat{P}(k^\star),
+		\qquad
+		p_{+1}=\hat{P}(k^\star+1).
+		 \]
+		
+		Then
+		
+		 \[
+		d
+		=
+		p_{-1}
+		-
+		2p_0
+		+
+		p_{+1},
+		 \]
+		
+		 \[
+		\delta
+		=
+		\frac{1}{2}
+		\frac{p_{-1}-p_{+1}}{d},
+		 \]
+		
+		and, when the estimator validity conditions are satisfied,
+		
+		 \[
+		\hat{f}_{\mathrm{peak}}
+		=
+		f[k^\star]
+		+
+		\delta\Delta f_{\mathrm{bin}}.
+		 \]
+		
+		\paragraph*{Edge-midpoint estimate.}
+		
+		 \[
+		\hat{f}_{\mathrm{edge}}
+		=
+		\frac{
+			f_{\mathrm{left}}
+			+
+			f_{\mathrm{right}}
+		}{2}.
+		 \]
+		
+		\paragraph*{Excess-power centroid.}
+		
+		 \[
+		\hat{f}_{\mathrm{cent}}
+		=
+		\frac{
+			\sum_{k\in\mathcal{R}}
+			f_kP_{\mathrm{excess}}(k)
+		}{
+			\sum_{k\in\mathcal{R}}
+			P_{\mathrm{excess}}(k)
+		}.
+		 \]
+		
+		\paragraph*{Estimator-Selection Contract.}
+		
+		Estimator selection and fallback order shall be justified by validation over
+		the expected modulation, SNR, receiver, and interference conditions and shall
+		be implemented through a controlled, versioned estimator-selection contract
+		
+		 \[
+		\mathcal{S}_{\mathrm{est}}.
+		 \]
+		
+		For each validated operating domain, the contract shall define:
+		
+		\begin{itemize}
+			\item the designated primary estimator;
+			\item the ordered list of authorized fallback estimators;
+			\item the validity conditions applicable to each estimator;
+			\item the rule for handling disagreement among simultaneously valid estimators;
+			\item the condition under which no estimator is accepted; and
+			\item the estimator-selection rule identifier and revision.
+		\end{itemize}
+		
+		The authorized estimator set for the reference implementation is
+		
+		 \[
+		\mathcal{E}
+		=
+		\{
+		\hat f_{\mathrm{peak}},
+		\hat f_{\mathrm{edge}},
+		\hat f_{\mathrm{cent}}
+		\}.
+		 \]
+		
+		For observation \(i\), let
+		
+		 \[
+		V_j(i)\in\{\mathrm{True},\mathrm{False}\}
+		 \]
+		
+		denote satisfaction of the validated conditions for estimator \(j\).
+		Selection shall proceed according to the ordered estimator list stored in
+		\(\mathcal{S}_{\mathrm{est}}\). The first estimator in that list for which
+		\(V_j(i)=\mathrm{True}\) shall be selected.
+		
+		If no authorized estimator satisfies its validity conditions, the carrier-
+		frequency estimate shall be marked unavailable and the measurement shall
+		proceed to the measurement-validity logic with an estimator-failure condition.
+		
+		Whenever a non-primary estimator is selected, the measurement record shall
+		contain:
+		
+		\begin{itemize}
+			\item the selected estimator;
+			\item the primary-estimator rejection reason;
+			\item the fallback reason; and
+			\item the active estimator-selection contract revision.
+		\end{itemize}
+		
+		No implementation-default estimator order shall be used when a validated
+		estimator-selection contract is absent. If the applicable validated contract
+		is absent or cannot be resolved for the active operating domain, no estimator
+		shall be selected and the carrier-frequency estimate shall be marked
+		unavailable.
+
+		Let \(j^\star\) denote the estimator selected by the active contract. When an
+		estimator is accepted, the uncorrected carrier estimate used by the downstream
+		frequency-reference correction shall be defined as
+		
+		 \[
+		\hat f_{\mathrm{raw}}
+		=
+		\hat f_{j^\star}.
+		 \]
+		
+		If no estimator is accepted, \(\hat f_{\mathrm{raw}}\) shall remain
+		undefined and no corrected carrier estimate shall be formed.
+		
+		\paragraph*{Frequency-reference correction.}
+		
+		 \[
+		\hat{f}_{c}
+		=
+		\hat{f}_{\mathrm{raw}}
+		+
+		\varepsilon_{\mathrm{ref}},
+		 \]
+		
+		where \(\varepsilon_{\mathrm{ref}}\) is obtained from the current
+		frequency-reference calibration state.
+		
+		The measured deviation from the assigned frequency is
+		
+		 \[
+		\Delta f_c
+		=
+		\hat{f}_{c}
+		-
+		f_{\mathrm{assigned}}.
+		 \]
+		
+		\paragraph*{Repeatability assessment.}
+		
+		For block or repeated-observation estimates
+		\(\{\hat{f}_{c,i}\}\),
+		
+		 \[
+		\overline{f}_{c}
+		=
+		\operatorname{mean}
+		\{
+		\hat{f}_{c,i}
+		\},
+		 \]
+		
+		 \[
+		s_{\mathrm{rep}}
+		=
+		\operatorname{std}
+		\{
+		\hat{f}_{c,i}
+		\}.
+		 \]
+		
+		The block construction rule, number of blocks, and minimum usable block count
+		shall be declared as procedure parameters.
+		
+		\paragraph*{Measurement-uncertainty treatment.}
+		
+		The record shall distinguish validated measurement uncertainty from heuristic
+		estimator-consistency indicators.
+		
+		A regulatory uncertainty value shall be reported only when supported by an
+		established uncertainty model containing the relevant contributions and their
+		method of combination.
+		
+		%----------------------------------------------------------------------
+		\item[Stage~6: Measurement Validation, Quality Indicators, and Result Assembly.]
+		%----------------------------------------------------------------------
+		
+		Stage~6 combines the acquisition, preprocessing, detection, estimation, and
+		calibration states into one traceable measurement record.
+		
+		Three output domains shall remain separate:
+		
+		\begin{enumerate}
+			\item the measurement result;
+			\item the measurement-validity state;
+			\item diagnostic quality indicators.
+		\end{enumerate}
+		
+		Reference quality flags may include:
+		
+		\begin{itemize}
+			\item \texttt{DC\_PROXIMITY};
+			\item \texttt{IQ\_RESIDUAL};
+			\item \texttt{LOW\_SIGNAL\_QUALITY};
+			\item \texttt{GAIN\_SATURATION};
+			\item \texttt{SAMPLE\_LOSS};
+			\item \texttt{BLOCK\_REPEATABILITY};
+			\item \texttt{METHOD\_DISAGREEMENT};
+			\item \texttt{FALLBACK\_ESTIMATOR\_USED};
+			\item \texttt{UNCALIBRATED\_REFERENCE}.
+		\end{itemize}
+		
+		Each flag shall be classified as informational, measurement-qualifying, or
+		measurement-invalidating.
+		
+		A composite score may be retained as a diagnostic confidence index
+		
+		 \[
+		C_{\mathrm{diag}}\in[0,1],
+		 \]
+		
+		but shall not replace measurement uncertainty, override calibration validity,
+		or be interpreted as a probability of regulatory compliance.
+		
+		The final record shall contain, at minimum:
+		
+		\begin{itemize}
+			\item acquisition identifier;
+			\item assigned or expected frequency;
+			\item estimated carrier centre frequency;
+			\item deviation from assigned frequency;
+			\item selected estimator and fallback state;
+			\item candidate-region limits;
+			\item occupied-region width;
+			\item signal-quality indicator;
+			\item repeatability statistic;
+			\item validated uncertainty, when available;
+			\item estimator-disagreement diagnostics;
+			\item acquisition-integrity flags;
+			\item calibration identifier and state;
+			\item FFT, window, averaging, and observation metadata;
+			\item software and procedure versions;
+			\item measurement-validity state.
+		\end{itemize}
+		
+		For \(M\) non-overlapping FFT frames,
+		
+		 \[
+		T_{\mathrm{PSD}}
+		=
+		\frac{
+			M N_{\mathrm{FFT}}
+		}{
+			f_s
+		}.
+		 \]
+		
+		Total acquisition duration and effective measurement duration shall be
+		reported separately when they differ.
+		
+	\end{description}
+		%======================================================================
+	\subsection*{Reference-Implementation Parameters and Acceptance Specification}
+	%======================================================================
+	
+	\noindent
+	The reference implementation shall distinguish:
+	
+	\begin{enumerate}
+		\item externally imposed requirements;
+		\item platform constraints;
+		\item validated criteria;
+		\item implementation defaults;
+		\item diagnostic thresholds.
+	\end{enumerate}
+	
+	Every parameter shall belong to exactly one authority class. Implementation
+	status is orthogonal to authority class; \texttt{UNIMPLEMENTED} shall not be
+	used as an authority class.
+	
+	\begin{description}
+		
+		
+		\item[\texttt{EXTERNAL\_REQUIREMENT}:]
+		Imposed by an identified external regulatory or measurement source.
+		
+		\item[\texttt{PLATFORM\_CONSTRAINT}:]
+		Determined by hardware, firmware, driver, or device interface.
+		
+		\item[\texttt{VALIDATED\_CRITERION}:]
+		Established through documented validation and used in measurement-validity
+		logic.
+		
+		\item[\texttt{REFERENCE\_DEFAULT}:]
+		Nominal setting for the reference implementation.
+		
+		\item[\texttt{DIAGNOSTIC\_THRESHOLD}:]
+		Used for warnings, ranking, or diagnostic interpretation.
+		
+		\item[Implementation status \texttt{UNIMPLEMENTED}:]
+		Tracked separately from authority class when a mechanism is represented in
+		the design or interface but is not active as a validated measurement
+		mechanism. This status may accompany any applicable authority class.
+		
+		
+	\end{description}
+	
+	Each controlled parameter shall identify:
+	
+	 \[
+	\boxed{
+		\text{identifier}
+		+
+		\text{value}
+		+
+		\text{units}
+		+
+		\text{authority class}
+		+
+		\text{range}
+		+
+		\text{source/validation}
+		+
+		\text{version}
+	}
+	 \]
+	
+	Reference parameters may include:
+	
+	\begin{itemize}
+		\item offset-tuning rule;
+		\item DC separation;
+		\item receiver gain limits;
+		\item warm-up duration;
+		\item FFT lengths;
+		\item averaging counts;
+		\item spectral-window selection;
+		\item baseline percentile;
+		\item baseline smoothing;
+		\item detection margin;
+		\item region-width limits;
+		\item prominence threshold;
+		\item mirror-test tolerance;
+		\item candidate-ranking weights;
+		\item interpolation-validity thresholds;
+		\item repeatability warning limits;
+		\item diagnostic confidence parameters.
+	\end{itemize}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Measurement-Acceptance Gates.}
+	%----------------------------------------------------------------------
+	
+	The procedure shall evaluate deterministic gates before a measurement is
+	released for regulatory assessment.
+	
+	\begin{description}
+		
+		
+		\item[Gate~A1 --- Configuration Validity:]
+		Supported receiver configuration, valid frequency span, and complete
+		configuration metadata are required.
+		
+		\item[Gate~A2 --- Acquisition Integrity:]
+		Clipping, sample loss, buffer overrun, or corrupted acquisition shall be
+		classified according to the active validated measurement-validity matrix. No
+		acquisition-integrity condition shall be assigned a qualifying or invalidating
+		consequence solely by implementation default.
+		
+		\item[Gate~A3 --- Calibration Validity:]
+		A valid frequency-reference state is required for screening carrier-frequency
+		comparison.
+		
+		\item[Gate~A4 --- Spectral-Estimate Validity:]
+		Sufficient samples, complete FFT frames, finite spectral values, valid
+		frequency mapping, and processing metadata are required.
+		
+		\item[Gate~A5 --- Candidate Validity:]
+		At least one signal region shall satisfy the active candidate-validation
+		criteria.
+		
+		\item[Gate~A6 --- Estimator Validity:]
+		A finite estimate satisfying the selected estimator's validity conditions is
+		required.
+		
+		\item[Gate~A7 --- Evidence Completeness:]
+		The mandatory evidence defined by the active operational monitoring profile
+		shall be available.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Measurement-Validity States.}
+	%----------------------------------------------------------------------
+	
+	The measurement procedure shall assign one of:
+	
+	\begin{description}
+		
+		
+		\item[\texttt{VALID}:]
+		All mandatory measurement gates are satisfied.
+		
+		\item[\texttt{QUALIFIED}:]
+		The measurement remains usable but one or more non-invalidating conditions
+		shall accompany the result.
+		
+		\item[\texttt{INVALID}:]
+		A configuration, acquisition, processing, or integrity failure prevents the
+		result from being treated as a valid measurement.
+		
+		\item[\texttt{NOT\_EVALUABLE}:]
+		The declared measurand or required calibration cannot be established
+		adequately.
+		
+		
+	\end{description}
+	
+	The precedence is
+	
+	 \[
+	\boxed{
+		\texttt{INVALID}
+		>
+		\texttt{NOT\_EVALUABLE}
+		>
+		\texttt{QUALIFIED}
+		>
+		\texttt{VALID}
+	}
+	 \]
+	
+	where ``\(>\)'' denotes control precedence.
+	
+	A diagnostic confidence score shall not alter this precedence.
+
+	%----------------------------------------------------------------------
+	\paragraph*{Measurement-Validity Transition Contract.}
+	%----------------------------------------------------------------------
+	
+	Measurement-validity state shall be determined by a controlled transition
+	function
+	
+	 \[
+	S_{\mathrm{meas}}
+	=
+	\Phi_{\mathrm{valid}}
+	(
+	G_{A1},\ldots,G_{A7},
+	F_1,\ldots,F_q
+	),
+	 \]
+	
+	where \(G_{Ai}\) are measurement-acceptance-gate results and \(F_j\) are
+	active quality conditions or flags.
+	
+	Each evaluated gate outcome and active flag condition shall resolve to exactly
+	one control class under the active validated validity matrix. The applicable
+	class may depend on validated triggering thresholds or severity conditions:
+	
+	 \[
+	\{
+	\texttt{INFORMATIONAL},
+	\texttt{QUALIFYING},
+	\texttt{INVALIDATING},
+	\texttt{NOT\_EVALUABLE}
+	\}.
+	 \]
+	
+	The controlled validity matrix shall define, for every gate or flag:
+	
+	\begin{itemize}
+		\item triggering condition;
+		\item control class;
+		\item affected measurand or processing stage;
+		\item resulting minimum measurement-validity state;
+		\item clearing or recovery condition; and
+		\item validation source or criterion identifier.
+	\end{itemize}
+	
+	The state shall then be assigned using the following precedence:
+	
+	 \[
+	\texttt{INVALID}
+	>
+	\texttt{NOT\_EVALUABLE}
+	>
+	\texttt{QUALIFIED}
+	>
+	\texttt{VALID}.
+	 \]
+	
+	Accordingly:
+	
+	\begin{itemize}
+		\item any active \texttt{INVALIDATING} condition shall produce
+		\texttt{INVALID};
+		\item in the absence of an invalidating condition, any active
+		\texttt{NOT\_EVALUABLE} condition shall produce
+		\texttt{NOT\_EVALUABLE};
+		\item in the absence of the above, any active \texttt{QUALIFYING}
+		condition shall produce \texttt{QUALIFIED};
+		\item otherwise the measurement shall be \texttt{VALID}.
+	\end{itemize}
+	
+	Informational conditions shall not alter the measurement-validity state.
+	The classification of a quality flag shall not be inferred from its name; it
+	shall be taken only from the active validated validity matrix. If the applicable
+	validated validity matrix is absent, inactive, or cannot resolve an active gate
+	or flag condition, the measurement shall not be released for regulatory
+	assessment and shall be assigned \texttt{NOT\_EVALUABLE}. The measurement
+	record shall retain the validity-matrix identifier and revision used to obtain
+	the state.
+	
+	%======================================================================
+	%======================================================================
+	\subsection*{Admitted-Output Validity Matrix}
+	%======================================================================
+	% [G1] Canonical validity model for occupancy and calibrated received power.
+
+	\noindent
+	The measurement-validity states, their precedence, and the transition contract defined above apply to the two admitted outputs. Each output is evaluated separately for every channel and full-band scan. This subsection is the controlled validity matrix those definitions require; its identifier and revision shall be stored with every record as \texttt{validity\_matrix\_rev}.
+
+	For the admitted outputs, this matrix replaces the suppression dispositions of \texttt{z0\_SpectrumSensingFM0}, the release conditions and flag precedence of \texttt{z2\_SpectrumSensingFM0}, and any implementation default. Gates A5 and A6 (candidate and estimator validity) do not apply to them. Gate A3 covers both the amplitude-calibration record and the receiver noise-response template used by the occupancy detector.
+
+	\begin{table}[htbp]
+		\centering
+		\footnotesize
+		\caption{Admitted-Output Validity Matrix (revision AOVM-1). INV: \texttt{INVALIDATING}; NE: \texttt{NOT\_EVALUABLE}; Q: \texttt{QUALIFYING}; I: \texttt{INFORMATIONAL}.}
+		\label{tab:aovm}
+		\begin{tabular}{@{}p{3.1cm}p{1.9cm}p{4.4cm}ccp{2.1cm}@{}}
+			\toprule
+			\textbf{Canonical flag (aliases)} & \textbf{Producer} & \textbf{Trigger} & \textbf{Occ.} & \textbf{Power} & \textbf{Basis} \\
+			\midrule
+			\texttt{RX\_OVERFLOW} (\texttt{SAMPLE\_LOSS}) & Driver stack, writer & Receive overflow during the scan & INV & INV & \texttt{00} writer \\
+			\texttt{FRAME\_DROPPED} & Writer & Sequence gap in published frames & INV & INV & \texttt{00} writer \\
+			\texttt{ADC\_CLIP} (\texttt{GAIN\_SATURATION}) & Acquisition & A retained raw sample equals 127 or $-128$ & INV & INV & \texttt{00} gain chain \\
+			\texttt{HEADROOM\_LOW} & Acquisition & $H_{\mathrm{ADC}}<6$~dB without clipping & I & Q & Proposal \\
+			\texttt{GAIN\_STATE\_MISSING} & Acquisition & Gain or amplifier state absent from the record & INV & INV & \texttt{00} gain chain \\
+			\texttt{CONFIG\_INVALID} & Gate A1 & Unsupported configuration, incomplete metadata, or AGC enabled while non-baseline & INV & INV & Gate A1 \\
+			\texttt{CAL\_INVALID} & Calibration supervision & No active valid calibration record (amplitude correction and noise-response template) for the frequency, gain state, and reference plane & NE & NE & \texttt{00} power calibration \\
+			\texttt{DC\_GUARD} & Capture plan & Channel allocation intersects the capture's DC guard & INV & INV & \texttt{00} capture-plan rules \\
+			\texttt{IMAGE\_SUSPECT} & Capture plan & Expected image residual exceeds $P_{nf,c}-\Delta_{\mathrm{img}}$ & INV & Q & \texttt{00} capture-plan rules \\
+			\texttt{VACANT\_SET\_INSUFFICIENT} & Detector & $|\mathcal{V}_j|<V_{\min}$ in the capture & NE & I & \texttt{00} detector \\
+			\texttt{LOW\_SNR} & \texttt{z2} Stage~4 & $\mathrm{SNR}_{\mathrm{peak}}<10$~dB & I & I & Diagnostic \\
+			\texttt{HARMONIC\_UNVERIFIED} & \texttt{z2} Stage~4 & Harmonic test required but not validated & I & I & \texttt{z2}, unless the active procedure requires the test \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	The occupancy release input $v_c$ of \texttt{00\_sdr\_sensor\_design} equals 1 exactly when the occupancy validity state is \texttt{VALID} or \texttt{QUALIFIED}. A calibrated-power value is released for screening only when the power validity state is \texttt{VALID} or \texttt{QUALIFIED}, with its qualifying flags carried in the record; an \texttt{IMAGE\_SUSPECT} power value also records the image residual as an uncertainty contributor. \texttt{INVALID} and \texttt{NOT\_EVALUABLE} records are retained as evidence and are not released. Flags raised in a capture that does not serve a channel do not apply to values taken from a capture that serves it.
+
+	Classes marked as proposals are open items in the deferred-item register until validated. Until then they apply as declared here, so that no admitted-output flag is left unresolved and none receives a consequence by implementation default.
+
+	For the admitted outputs, the remaining parts of this document (the carrier-frequency procedure, the validation programme V1--V10, commissioning, the Verification Profile, operational eligibility, evidence integrity, and the assessment states) are candidate guidance until admitted. The periodic-verification obligation for the admitted outputs is stated in \texttt{00\_sdr\_sensor\_design}.
+
+	\subsection*{Validation and Performance Characterization of the Measurement Procedure}
+	%======================================================================
+	
+	\noindent
+	The carrier-centre-frequency procedure shall be validated before its outputs
+	are used as technical support to compliance assessment.
+	
+	Validation applies to a defined configuration baseline
+	
+	 \[
+	\mathcal{B}_{\mathrm{meas}}
+	=
+	\{
+	B_{\mathrm{HW}},
+	B_{\mathrm{FW}},
+	B_{\mathrm{SW}},
+	B_{\mathrm{PROC}},
+	B_{\mathrm{PARAM}},
+	B_{\mathrm{CAL}}
+	\}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Validation Objectives.}
+	%----------------------------------------------------------------------
+	
+	Validation shall determine whether the procedure:
+	
+	\begin{enumerate}
+		\item produces acceptable carrier-frequency error;
+		\item provides adequate repeatability;
+		\item correctly detects and selects the intended signal;
+		\item identifies invalid or qualified measurement conditions;
+		\item behaves predictably when fallback estimators are required;
+		\item preserves measurement traceability;
+		\item supports an adequate uncertainty model;
+		\item rejects or qualifies observations outside the validated domain.
+	\end{enumerate}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Declared Validation Domain.}
+	%----------------------------------------------------------------------
+	
+	The validation domain shall specify at least:
+	
+	\begin{itemize}
+		\item RF frequency;
+		\item input power;
+		\item SNR;
+		\item sample rate;
+		\item receiver gain;
+		\item modulation condition;
+		\item observation duration;
+		\item frequency-reference state;
+		\item tuning offset;
+		\item adjacent-channel and interference conditions.
+	\end{itemize}
+	
+	It may be represented as a Cartesian product over the declared validation
+	dimensions:
+	
+	 \[
+	\mathcal{D}_{\mathrm{val}}
+	=
+	\prod_{q\in\mathcal{Q}_{\mathrm{val}}}\mathcal{X}_q,
+	 \]
+	
+	where \(\mathcal{Q}_{\mathrm{val}}\) indexes every validation dimension
+	listed above and \(\mathcal{X}_q\) is its declared set of tested values or
+	conditions. No listed dimension shall be omitted from the domain representation.
+	
+	Operational measurements outside this domain shall not automatically inherit
+	the validated performance claim.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Reference Measurement Chain.}
+	%----------------------------------------------------------------------
+	
+	Validation shall identify:
+	
+	\begin{itemize}
+		\item reference signal source;
+		\item reference frequency source;
+		\item calibration identifiers;
+		\item reference uncertainty;
+		\item RF interconnection path;
+		\item intermediate RF components;
+		\item environmental conditions where relevant.
+	\end{itemize}
+	
+	Let the reference frequency be
+	
+	 \[
+	f_{\mathrm{ref}}
+	 \]
+	
+	with standard uncertainty
+	
+	 \[
+	u_{\mathrm{ref}}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Validation Test Classes.}
+	%----------------------------------------------------------------------
+	
+	The minimum validation programme shall include:
+	
+	\begin{description}
+		
+		
+		\item[V1 --- Frequency-Accuracy Characterization:]
+		For observation \(i\),
+		
+		\[
+		e_i
+		=
+		\hat{f}_{c,i}
+		-
+		f_{\mathrm{ref},i}.
+		\]
+		
+		Characterize mean error, standard deviation, and maximum absolute error.
+		
+		\item[V2 --- Repeatability:]
+		Use repeated independent acquisitions under nominally unchanged conditions.
+		
+		\item[V3 --- SNR and Input-Level Sensitivity:]
+		Measure candidate detection, measurement availability, frequency error,
+		fallback rate, and invalidating conditions over the declared signal domain.
+		
+		\item[V4 --- Receiver-Gain Robustness:]
+		Identify inadequate-sensitivity, usable-gain, and overload regions.
+		
+		\item[V5 --- Offset-Tuning and Frequency-Axis Validation:]
+		Verify invariance of the reconstructed RF frequency under permitted tuning
+		offsets and detect sign, indexing, or double-offset errors.
+		
+		\item[V6 --- Modulation-Condition Robustness:]
+		Compare estimator behaviour under representative FM modulation conditions.
+		
+		\item[V7 --- Adjacent-Signal and Interference Robustness:]
+		Evaluate incorrect candidate selection, merging, carrier bias, edge bias, and
+		centroid displacement.
+		
+		\item[V8 --- DC and I/Q Artefact Validation:]
+		Characterize artefact-detection effectiveness and false rejection.
+		
+		\item[V9 --- Acquisition-Failure Detection:]
+		Verify controlled clipping, sample-loss, or related integrity failures.
+		
+		\item[V10 --- Fallback-Estimator Validation:]
+		Establish the permitted operating domain, error, repeatability, and failure
+		modes of every authorized fallback estimator.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Performance Metrics.}
+	%----------------------------------------------------------------------
+	
+	For condition \(d\),
+	
+	 \[
+	P_{\mathrm{det}}(d)
+	=
+	\frac{
+		N_{\mathrm{candidate\ detected}}
+	}{
+		N_{\mathrm{trials}}
+	},
+	 \]
+	
+	 \[
+	P_{\mathrm{meas}}(d)
+	=
+	\frac{
+		N_{\mathrm{VALID}}
+		+
+		N_{\mathrm{QUALIFIED}}
+	}{
+		N_{\mathrm{trials}}
+	},
+	 \]
+	
+	and
+	
+	 \[
+	P_{\mathrm{invalid}}(d)
+	=
+	\frac{
+		N_{\mathrm{INVALID}}
+	}{
+		N_{\mathrm{trials}}
+	}.
+	 \]
+	
+	Where false selection is possible,
+	
+	 \[
+	P_{\mathrm{false\ select}}(d)
+	=
+	\frac{
+		N_{\mathrm{incorrect\ candidate}}
+	}{
+		N_{\mathrm{trials}}
+	}.
+	 \]
+	
+	\texttt{NOT\_EVALUABLE} observations shall not be silently removed from
+	performance reporting.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Measurement-Uncertainty Evaluation.}
+	%----------------------------------------------------------------------
+	
+	A generic model may be expressed as
+	
+	 \[
+	\hat{f}_{c}
+	=
+	f_{\mathrm{obs}}
+	+
+	\delta_{\mathrm{ref}}
+	+
+	\delta_{\mathrm{proc}}
+	+
+	\delta_{\mathrm{bias}}.
+	 \]
+	
+	Where justified, a combined standard uncertainty may be written as
+	
+	 \[
+	u_c
+	=
+	\sqrt{
+		u_{\mathrm{ref}}^2
+		+
+		u_{\mathrm{repeat}}^2
+		+
+		u_{\mathrm{resolution}}^2
+		+
+		u_{\mathrm{bias}}^2
+		+
+		u_{\mathrm{other}}^2
+	}.
+	 \]
+	
+	Covariance terms shall be included when contributions are correlated.
+	
+	Expanded uncertainty may be expressed as
+	
+	 \[
+	U=ku_c,
+	 \]
+	
+	with the coverage factor \(k\) reported explicitly.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Validation States.}
+	%----------------------------------------------------------------------
+	
+	Criterion-level states are
+	
+	 \[
+	\{
+	\texttt{SATISFIED},
+	\texttt{NOT\_SATISFIED},
+	\texttt{NOT\_TESTED}
+	\}.
+	 \]
+	
+	Procedure-level states are:
+	
+	\begin{description}
+		
+		
+		\item[\texttt{VALIDATED}:]
+		All mandatory criteria are satisfied throughout the declared validation
+		domain.
+		
+		\item[\texttt{CONDITIONALLY\_VALIDATED}:]
+		All mandatory criteria are satisfied only within an explicitly documented
+		restricted subset of the declared validation domain or under additional
+		recorded operating restrictions.
+		
+		\item[\texttt{NOT\_VALIDATED}:]
+		One or more mandatory criteria are not satisfied.
+		
+		\item[\texttt{VALIDATION\_INCOMPLETE}:]
+		One or more mandatory criteria remain untested.
+		
+		
+	\end{description}
+	
+	A missing test shall not be interpreted as successful validation.
+	
+	%======================================================================
+	\subsection*{Operational Monitoring Profile and Deployment Controls}
+	%======================================================================
+	
+	\noindent
+	The operational monitoring profile defines how a validated monitoring node is
+	configured, commissioned, operated, supervised, maintained, and withdrawn from
+	service.
+	
+	Each deployment shall operate under an identified profile
+	
+	 \[
+	\mathcal{P}_{\mathrm{mon}}.
+	 \]
+	
+	The profile shall define:
+	
+	\begin{itemize}
+		\item monitoring purpose and jurisdiction;
+		\item service and frequency range;
+		\item applicable measurands;
+		\item approved hardware;
+		\item software and parameter baseline;
+		\item acquisition policy;
+		\item calibration requirements;
+		\item evidence-retention profile;
+		\item communication and health requirements;
+		\item applicable assessment rules.
+	\end{itemize}
+
+	%----------------------------------------------------------------------
+	\paragraph*{Verification Profile.}
+	%----------------------------------------------------------------------
+	
+	Each operational monitoring profile shall reference a controlled Verification
+	Profile
+	
+	 \[
+	\mathcal{P}_{\mathrm{ver}}.
+	 \]
+	
+	For every measurement capability permitted to enter the routine regulatory-
+	assessment path, \(\mathcal{P}_{\mathrm{ver}}\) shall define:
+	
+	\begin{itemize}
+		\item verification class;
+		\item verification method;
+		\item required reference source;
+		\item verification interval;
+		\item warning interval or warning condition, when applicable;
+		\item mandatory acceptance criteria;
+		\item warning criteria;
+		\item minimum number of valid verification observations;
+		\item treatment of inconclusive verification;
+		\item action required after verification failure;
+		\item action required after verification expiry; and
+		\item Verification Profile identifier and revision.
+	\end{itemize}
+	
+	The interval shall be measured from the latest accepted verification event
+	applicable to the active operational baseline. Let
+	
+	 \[
+	t_{\mathrm{last\_verify}}
+	 \]
+	
+	denote the time of the latest accepted verification and let
+	
+	 \[
+	\Delta t_{\mathrm{ver}}
+	 \]
+	
+	denote the required interval in the active Verification Profile. The
+	verification becomes overdue when
+	
+	 \[
+	t_{\mathrm{now}}-t_{\mathrm{last\_verify}}>\Delta t_{\mathrm{ver}}.
+	 \]
+	
+	A value of \(\Delta t_{\mathrm{ver}}\) shall not be supplied by an
+	implementation default unless that value is explicitly authorized by the active
+	Verification Profile. If no applicable active Verification Profile can be
+	resolved, the verification state shall be \texttt{VERIFICATION\_INCONCLUSIVE}
+	and the affected capability shall not enter the routine regulatory-assessment
+	path.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Operational Baseline.}
+	%----------------------------------------------------------------------
+	
+	 \[
+	\mathcal{B}_{\mathrm{op}}
+	=
+	\{
+	B_{\mathrm{HW}},
+	B_{\mathrm{FW}},
+	B_{\mathrm{SW}},
+	B_{\mathrm{PROC}},
+	B_{\mathrm{PARAM}},
+	B_{\mathrm{CAL}},
+	B_{\mathrm{PROFILE}}
+	\}.
+	 \]
+	
+	An unapproved configuration shall not silently inherit the validated status
+	of an approved baseline.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Commissioning.}
+	%----------------------------------------------------------------------
+	
+	Commissioning shall verify:
+	
+	\begin{enumerate}
+		\item node and hardware identity;
+		\item RF-path installation;
+		\item receiver configuration;
+		\item software/procedure versions;
+		\item parameter-set version;
+		\item frequency-reference operation;
+		\item calibration validity;
+		\item time reference;
+		\item sample-stream integrity;
+		\item absence of persistent overload;
+		\item evidence generation;
+		\item communication with supervision;
+		\item successful test observation.
+	\end{enumerate}
+	
+	The commissioning states are:
+	
+	 \[
+	\{
+	\texttt{COMMISSIONED},
+	\texttt{CONDITIONALLY\_COMMISSIONED},
+	\texttt{NOT\_COMMISSIONED}
+	\}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Node Operational States.}
+	%----------------------------------------------------------------------
+	
+	\begin{description}
+		
+		
+		\item[\texttt{OPERATIONAL}:]
+		Approved configuration and mandatory measurement capabilities are available.
+		
+		\item[\texttt{DEGRADED}:]
+		Limited capability remains available under explicit qualification.
+		
+		\item[\texttt{MAINTENANCE}:]
+		The node is intentionally removed from routine monitoring.
+		
+		\item[\texttt{OUT\_OF\_SERVICE}:]
+		The node shall not produce measurements for routine regulatory assessment.
+		
+		\item[\texttt{CONFIGURATION\_MISMATCH}:]
+		The active configuration differs from the approved baseline.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Acquisition Policies.}
+	%----------------------------------------------------------------------
+	
+	Supported policies may include:
+	
+	\begin{itemize}
+		\item \texttt{CONTINUOUS};
+		\item \texttt{PERIODIC};
+		\item \texttt{SCHEDULED};
+		\item \texttt{EVENT\_TRIGGERED};
+		\item \texttt{OPERATOR\_REQUESTED}.
+	\end{itemize}
+	
+	The active acquisition mode shall be retained with each observation.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Node Health Model.}
+	%----------------------------------------------------------------------
+	
+	 \[
+	\mathcal{H}
+	=
+	\{
+	H_{\mathrm{RF}},
+	H_{\mathrm{SDR}},
+	H_{\mathrm{REF}},
+	H_{\mathrm{TIME}},
+	H_{\mathrm{HOST}},
+	H_{\mathrm{STORE}},
+	H_{\mathrm{COMM}},
+	H_{\mathrm{SW}}
+	\}.
+	 \]
+	
+	Each health condition shall be classified as:
+	
+	\begin{itemize}
+		\item \texttt{INFORMATIONAL};
+		\item \texttt{QUALIFYING};
+		\item \texttt{MEASUREMENT\_BLOCKING};
+		\item \texttt{NODE\_BLOCKING}.
+	\end{itemize}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Frequency-Reference Supervision.}
+	%----------------------------------------------------------------------
+	
+	The frequency-reference state shall be represented as:
+	
+	 \[
+	\{
+	\texttt{REFERENCE\_VALID},
+	\texttt{REFERENCE\_DEGRADED},
+	\texttt{REFERENCE\_INVALID}
+	\}.
+	 \]
+	
+	A carrier-frequency measurement requiring calibration shall not receive
+	\texttt{VALID} status when the reference is
+	\texttt{REFERENCE\_INVALID}.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Degraded Operation.}
+	%----------------------------------------------------------------------
+	
+	Node capability may be represented as
+	
+	 \[
+	\mathcal{C}_{\mathrm{node}}
+	=
+	\{
+	C_{\mathrm{acquire}},
+	C_{\mathrm{frequency}},
+	C_{\mathrm{power}},
+	C_{\mathrm{store}},
+	C_{\mathrm{assess}},
+	C_{\mathrm{communicate}}
+	\}.
+	 \]
+	
+	Each capability may independently be available, qualified, or unavailable.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{No Automatic Regulatory Actuation.}
+
+The system shall not independently establish formal regulatory compliance or non-compliance. This restriction applies even when all measurement, validation, and authorization checks pass.
+	%----------------------------------------------------------------------
+	
+	A node may automatically acquire observations, process measurements, apply
+	configured decision rules, generate evidence-backed alerts, and request
+	review.
+	
+	It shall not independently initiate enforcement, transmitter control,
+	countermeasures, or other external regulatory actuation solely from an
+	automated assessment result.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Operational Measurement Eligibility.}
+	%----------------------------------------------------------------------
+	
+	An observation may enter the routine regulatory measurement path only when all
+	independently controlled lifecycle conditions required for that measurand are
+	satisfied. Define
+	
+	 \[
+	E_{\mathrm{op}}
+	=
+	E_{\mathrm{profile}}
+	\land
+	E_{\mathrm{baseline}}
+	\land
+	E_{\mathrm{validation}}
+	\land
+	E_{\mathrm{domain}}
+	\land
+	E_{\mathrm{node}}
+	\land
+	E_{\mathrm{cal}}
+	\land
+	E_{\mathrm{verify}}
+	\land
+	E_{\mathrm{acq}}.
+	 \]
+	
+	The predicates shall be evaluated as follows:
+	
+	\begin{description}
+		\item[\(E_{\mathrm{profile}}\)]
+		True only when an approved operational monitoring profile is active.
+		
+		\item[\(E_{\mathrm{baseline}}\)]
+		True only when the active hardware, firmware, software, procedure, parameter,
+		calibration, and profile baseline matches an approved operational baseline.
+		
+		\item[\(E_{\mathrm{validation}}\)]
+		True only when the applicable measurement procedure is \texttt{VALIDATED}, or
+		is \texttt{CONDITIONALLY\_VALIDATED} and the requested observation lies
+		within the explicitly restricted validated domain.
+		
+		\item[\(E_{\mathrm{domain}}\)]
+		True only when the observation conditions lie within the applicable declared
+		validation domain or an explicitly validated extension.
+		
+		\item[\(E_{\mathrm{node}}\)]
+		True for \texttt{OPERATIONAL} operation when the requested capability is
+		available. For \texttt{DEGRADED} operation, it is True only when the requested
+		capability is explicitly available or qualified and the active monitoring
+		profile permits that qualified use. It is False for \texttt{MAINTENANCE},
+		\texttt{OUT\_OF\_SERVICE}, and \texttt{CONFIGURATION\_MISMATCH}.
+		
+		\item[\(E_{\mathrm{cal}}\)]
+		True only when all calibration states required by the measurand are current
+		and valid.
+		
+		\item[\(E_{\mathrm{verify}}\)]
+		True only when the verification state is \texttt{VERIFIED}, or
+		\texttt{VERIFIED\_WITH\_WARNING} when the active Verification Profile
+		explicitly permits continued use of the affected capability. It is False for
+		\texttt{VERIFICATION\_FAILED}, \texttt{VERIFICATION\_INCONCLUSIVE}, and
+		\texttt{VERIFICATION\_OVERDUE}.
+		
+		\item[\(E_{\mathrm{acq}}\)]
+		True only when acquisition conditions satisfy the applicable
+		measurement-acceptance requirements.
+	\end{description}
+	
+	The states \texttt{NOT\_VALIDATED} and \texttt{VALIDATION\_INCOMPLETE}
+	shall set \(E_{\mathrm{validation}}=\mathrm{False}\).
+	
+	If
+	
+	 \[
+	E_{\mathrm{op}}=\mathrm{False},
+	 \]
+	
+	the observation may be retained for diagnostics or other explicitly authorized
+	non-regulatory purposes but shall not enter the routine regulatory-assessment
+	workflow.
+	
+	%======================================================================
+	\subsection*{Evidence Management, Audit Trail, and Record Integrity}
+	%======================================================================
+	
+	\noindent
+	The evidence subsystem shall preserve the applicable provenance relationships
+	across the lifecycle, including the following sequence when those stages occur:
+	
+	 \[
+	\boxed{
+		\text{Observation}
+		\rightarrow
+		\text{Processing}
+		\rightarrow
+		\text{Measurement}
+		\rightarrow
+		\text{Assessment}
+		\rightarrow
+		\text{Operational Action}
+	}
+	 \]
+	
+	without silently overwriting earlier records.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Evidence Object Model.}
+	%----------------------------------------------------------------------
+	
+	Evidence objects shall include the object types applicable to the observation
+	lifecycle and required by the active evidence-retention profile, drawn from:
+	
+	\begin{description}
+		
+		
+		\item[Observation Record:]
+		Original acquisition and acquisition conditions.
+		
+		\item[Raw Observation Artifact:]
+		Retained I/Q samples or declared retained subset.
+		
+		\item[Derived Processing Artifact:]
+		PSD, baseline, candidate regions, estimator values, and diagnostics.
+		
+		\item[Measurement Record:]
+		Measurand, applicable uncertainty or quality characterization, validity,
+		calibration, and processing provenance.
+		
+		\item[Assessment Record:]
+		Applicable regulatory requirement and decision rule when resolved; otherwise
+		the unresolved-authority evidence or state that prevented resolution; and the
+		assessment result.
+		
+		\item[Review or Action Record:]
+		Authorized review, annotation, escalation, or disposition.
+		
+		
+	\end{description}
+	
+	Each object shall have a unique identifier.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Evidence Relationships.}
+	%----------------------------------------------------------------------
+	
+	 \[
+	\mathrm{measurement\_id}
+	\longrightarrow
+	\mathrm{observation\_id},
+	 \]
+	
+	 \[
+	\mathrm{assessment\_id}
+	\longrightarrow
+	\mathrm{measurement\_id},
+	 \]
+	
+	 \[
+	\mathrm{action\_id}
+	\longrightarrow
+	\mathrm{source\_record\_id}.
+	 \]
+	
+	The source record shall identify the retained assessment, verification, review,
+	health, or other lifecycle record that triggered the action.
+	
+	Derived artifacts shall also reference the processing execution that produced
+	them.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Time Reference.}
+	%----------------------------------------------------------------------
+	
+	The system shall distinguish:
+	
+	\begin{itemize}
+		\item acquisition time;
+		\item processing time;
+		\item measurement-record creation time;
+		\item assessment time;
+		\item operator-review or action time.
+	\end{itemize}
+	
+	These shall not be collapsed into a single generic timestamp.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Raw-I/Q Retention Classes.}
+	%----------------------------------------------------------------------
+	
+	The monitoring profile may define:
+	
+	\begin{description}
+		
+		
+		\item[\texttt{FULL\_IQ}:]
+		Complete retained acquisition.
+		
+		\item[\texttt{EVENT\_IQ}:]
+		I/Q retained for configured events.
+		
+		\item[\texttt{WINDOWED\_IQ}:]
+		Bounded interval surrounding an event.
+		
+		\item[\texttt{DERIVED\_ONLY}:]
+		Only approved derived evidence retained.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Evidence Integrity.}
+	%----------------------------------------------------------------------
+	
+	For evidence object \(E_i\),
+	
+	 \[
+	h_i
+	=
+	H(E_i),
+	 \]
+	
+	where \(H(\cdot)\) is an approved cryptographic hash function.
+	
+	The record shall identify the hash algorithm, value, object identifier,
+	object version, and generation time.
+	
+	A hash establishes content integrity but does not by itself establish
+	authorship or legal chain of custody.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Immutability and Supersession.}
+	%----------------------------------------------------------------------
+	
+	Retained evidence records shall not be silently overwritten.
+	
+	A revised record shall preserve:
+	
+	\begin{itemize}
+		\item the original;
+		\item the replacement;
+		\item the relationship between them;
+		\item reason for supersession;
+		\item responsible actor or subsystem;
+		\item transition time.
+	\end{itemize}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Reprocessing and Reinterpretation.}
+	%----------------------------------------------------------------------
+	
+	Reprocessing the same observation shall generate a new measurement:
+	
+	 \[
+	M_1\neq M_2.
+	 \]
+	
+	Reinterpreting an existing measurement under a revised rule shall generate a
+	new assessment while retaining the same measurement reference:
+	
+	 \[
+	A_1\rightarrow M,
+	\qquad
+	A_2\rightarrow M.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Evidence-Completeness States.}
+	%----------------------------------------------------------------------
+	
+	\begin{description}
+		
+		
+		\item[\texttt{COMPLETE}:]
+		All evidence required for the record by the active evidence-retention profile
+		exists and applicable integrity checks succeed.
+		
+		\item[\texttt{PARTIAL}:]
+		All mandatory evidence exists and applicable integrity checks succeed, but one
+		or more non-mandatory evidence objects expected by the active profile are
+		missing.
+		
+		\item[\texttt{INCOMPLETE}:]
+		Mandatory evidence is unavailable.
+		
+		\item[\texttt{INTEGRITY\_FAILURE}:]
+		One or more mandatory integrity checks fail.
+		
+		
+	\end{description}
+	
+	Measurement validity, evidence completeness, and regulatory assessment shall
+	remain independent state domains.
+	
+	%======================================================================
+	\subsection*{Regulatory Assessment and Decision Logic}
+
+This is a screening/support comparison workflow. Its states describe technical comparisons for responsible personnel; none is a formal regulatory compliance or non-compliance determination. Measurement validation and lifecycle qualification do not create Compliance-Grade status or require an MQR/MCC framework.
+	%======================================================================
+	
+	\noindent
+	Regulatory assessment begins only after a traceable measurement record has
+	been produced.
+	
+	The assessment sequence is
+	
+	 \[
+	\boxed{
+		\text{Measurement Record}
+		\rightarrow
+		\text{Applicability Check}
+		\rightarrow
+		\text{Regulatory Limit}
+		\rightarrow
+		\text{Uncertainty Treatment}
+		\rightarrow
+		\text{Assessment State}
+	}
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Assessment Inputs.}
+	%----------------------------------------------------------------------
+	
+	The assessment input record shall identify the following when available. Any
+	required item that cannot be resolved shall be explicitly marked unresolved so
+	that the applicable unresolved or unavailable assessment state can be produced:
+	
+	\begin{itemize}
+		\item measurement identifier;
+		\item measurement-validity state;
+		\item evidence-completeness state;
+		\item measured value;
+		\item measurement uncertainty where required;
+		\item measurand definition;
+		\item assigned or authorized channel information where applicable;
+		\item jurisdiction;
+		\item regulatory source;
+		\item regulatory limit;
+		\item decision rule;
+		\item assessment-procedure version.
+	\end{itemize}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Applicability Gate.}
+	%----------------------------------------------------------------------
+	
+	The assessment layer shall confirm:
+	
+	\begin{enumerate}
+		\item jurisdiction;
+		\item radio service;
+		\item frequency band or channel;
+		\item measurand;
+		\item transmitter or station class where relevant;
+		\item applicable operating conditions;
+		\item effective regulatory version.
+	\end{enumerate}
+	
+	The applicability gate shall distinguish confirmed non-applicability from
+	unresolved applicability.
+	
+	If the authoritative applicability conditions have been identified and
+	evaluated, and they demonstrate that the selected regulatory requirement does
+	not apply to the observation, the result shall be
+	
+	 \[
+	\boxed{\texttt{ASSESSMENT\_NOT\_APPLICABLE}}.
+	 \]
+	
+	If applicability cannot be established because one or more required
+	authoritative inputs are absent, ambiguous, conflicting, or otherwise
+	unresolved, the result shall be
+	
+	 \[
+	\boxed{\texttt{ASSESSMENT\_UNRESOLVED}}.
+	 \]
+	
+	\texttt{ASSESSMENT\_NOT\_APPLICABLE} shall not be used as a substitute for
+	missing applicability evidence. \texttt{ASSESSMENT\_NOT\_APPLICABLE} and
+	\texttt{ASSESSMENT\_UNRESOLVED} are terminal applicability outcomes for the
+	current assessment evaluation; measurement-validity and evidence-completeness
+	states remain recorded independently and shall not replace either outcome.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Evidence-Completeness Gate.}
+	%----------------------------------------------------------------------
+	
+	\texttt{COMPLETE} and \texttt{PARTIAL} evidence states may proceed to
+	technical comparison because \texttt{PARTIAL} denotes only missing
+	non-mandatory evidence. \texttt{INCOMPLETE} or
+	\texttt{INTEGRITY\_FAILURE} evidence shall produce
+	
+	 \[
+	\boxed{\texttt{ASSESSMENT\_UNAVAILABLE}}.
+	 \]
+	
+	The evidence-completeness state shall remain recorded independently from the
+	measurement-validity and assessment states.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Measurement-Validity Gate.}
+	%----------------------------------------------------------------------
+	
+	\texttt{VALID} measurements may proceed to regulatory comparison.
+	
+	\texttt{QUALIFIED} measurements may proceed only when the qualification does
+	not conflict with the applicable decision rule.
+	
+	\texttt{INVALID} or \texttt{NOT\_EVALUABLE} measurements shall produce
+	
+	 \[
+	\boxed{\texttt{ASSESSMENT\_UNAVAILABLE}}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Decision Rule.}
+	%----------------------------------------------------------------------
+	
+	For an upper limit \(L\), an example conservative rule is
+	
+	 \[
+	y+U\leq L.
+	 \]
+	
+	A result may be clearly outside the limit when
+	
+	 \[
+	y-U>L.
+	 \]
+	
+	When
+	
+	 \[
+	y-U
+	\leq
+	L
+	<
+	y+U,
+	 \]
+	
+	the outcome shall be treated as indeterminate unless the applicable authority
+	defines another decision rule.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Assessment States.}
+	%----------------------------------------------------------------------
+	
+	The minimum assessment-state model is:
+	
+	\begin{description}
+		
+		
+		\item[\texttt{WITHIN\_LIMIT}:]
+		The measurement satisfies the applicable limit under the declared decision
+		rule.
+		
+		\item[\texttt{OUTSIDE\_LIMIT}:]
+		The measurement fails the applicable limit under the declared decision rule.
+		
+		\item[\texttt{INDETERMINATE}:]
+		The measurement and uncertainty do not support an unambiguous classification.
+		
+		\item[\texttt{ASSESSMENT\_UNAVAILABLE}:]
+		The underlying measurement is unsuitable for comparison.
+		
+		\item[\texttt{ASSESSMENT\_NOT\_APPLICABLE}:]
+		The selected regulatory requirement does not apply.
+		
+		\item[\texttt{ASSESSMENT\_UNRESOLVED}:]
+		Insufficient authoritative information exists to determine the applicable
+		requirement or decision rule.
+		
+		
+	\end{description}
+	
+	These states shall not be represented as formal regulatory compliance or
+	non-compliance determinations, legal findings, or enforcement decisions by the system.
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Authorization Boundary.}
+	%----------------------------------------------------------------------
+	
+	Detection of an RF emission and measurement of its technical characteristics
+	shall remain separate from determination of transmitter authorization.
+	
+	Absence of a station from a local database shall not independently establish
+	unauthorized operation.
+	
+	Where authoritative licensing information is unavailable, the system may
+	record
+	
+	 \[
+	\boxed{\texttt{AUTHORIZATION\_UNRESOLVED}}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Alert Generation.}
+	%----------------------------------------------------------------------
+	
+	Alerts may be generated from assessment or operational states, including:
+	
+	\begin{itemize}
+		\item repeated \texttt{OUTSIDE\_LIMIT} assessments;
+		\item persistent \texttt{INDETERMINATE} results;
+		\item recurring calibration failures;
+		\item unresolved authorization state.
+	\end{itemize}
+	
+	An alert is an operational notification and shall not constitute automatic
+	regulatory enforcement.
+	
+	%======================================================================
+	\subsection*{Periodic Verification, Surveillance, and Revalidation}
+	%======================================================================
+	
+	\noindent
+	Validation and commissioning do not establish indefinitely that field
+	performance remains unchanged.
+	
+	The monitoring lifecycle therefore includes:
+	
+	 \[
+	\boxed{
+		\text{Validation}
+		\rightarrow
+		\text{Commissioning}
+		\rightarrow
+		\text{Operation}
+		\rightarrow
+		\text{Verification}
+		\rightarrow
+		\begin{cases}
+			\text{Continue Operation},\\
+			\text{Corrective Action},\\
+			\text{Revalidation}.
+		\end{cases}
+	}
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Verification Classes.}
+	%----------------------------------------------------------------------
+	
+	\begin{description}
+		
+		
+		\item[Routine Operational Check:]
+		Frequent automated or operator-assisted health verification.
+		
+		\item[Intermediate Performance Verification:]
+		Controlled measurement against a known reference.
+		
+		\item[Formal Revalidation:]
+		Structured repetition of relevant validation activities following a
+		material change or performance failure.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Intermediate Verification.}
+	%----------------------------------------------------------------------
+	
+	For known reference frequency \(f_{\mathrm{ver}}\),
+	
+	 \[
+	e_{\mathrm{ver}}
+	=
+	\hat{f}_{c}
+	-
+	f_{\mathrm{ver}}.
+	 \]
+	
+	Where frequency-error verification is required by the active Verification
+	Profile, the criterion shall be expressed as
+	
+	 \[
+	|e_{\mathrm{ver}}|
+	\leq
+	L_{\mathrm{ver}},
+	 \]
+	
+	where \(L_{\mathrm{ver}}\) shall be taken from the active Verification
+	Profile and shall be traceable to validated performance and the measurement
+	objective.
+	
+	For repeated verification observations,
+	
+	 \[
+	\overline{e}_{\mathrm{ver}}
+	=
+	\frac{1}{R}
+	\sum_{r=1}^{R}
+	e_{\mathrm{ver},r},
+	 \]
+	
+	 \[
+	s_{\mathrm{ver}}
+	=
+	\operatorname{std}
+	\{
+	e_{\mathrm{ver},1},
+	\ldots,
+	e_{\mathrm{ver},R}
+	\}.
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Verification States.}
+	%----------------------------------------------------------------------
+	
+	\begin{description}
+		
+		
+		\item[\texttt{VERIFIED}:]
+		All mandatory criteria are satisfied.
+		
+		\item[\texttt{VERIFIED\_WITH\_WARNING}:]
+		Mandatory criteria remain satisfied but one or more warning conditions are
+		active.
+		
+		\item[\texttt{VERIFICATION\_FAILED}:]
+		At least one mandatory criterion is not satisfied.
+		
+		\item[\texttt{VERIFICATION\_INCONCLUSIVE}:]
+		Available evidence is insufficient to evaluate the criteria.
+		
+		\item[\texttt{VERIFICATION\_OVERDUE}:]
+		The required verification interval has expired.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Failed-Verification Response.}
+	%----------------------------------------------------------------------
+	
+	 \[
+	\boxed{
+		\text{Failure Detection}
+		\rightarrow
+		\text{Capability Restriction}
+		\rightarrow
+		\text{Cause Investigation}
+		\rightarrow
+		\text{Corrective Action}
+		\rightarrow
+		\text{Verification}
+		\rightarrow
+		\text{Return-to-Service Decision}
+	}
+	 \]
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Retrospective Impact Assessment.}
+	%----------------------------------------------------------------------
+	
+	Let
+	
+	 \[
+	t_{\mathrm{last\_valid}}
+	 \]
+	
+	denote the most recent acceptable verification and
+	
+	 \[
+	t_{\mathrm{fail}}
+	 \]
+	
+	the failure-detection time.
+	
+	The initial review interval is
+	
+	 \[
+	\mathcal{T}_{\mathrm{review}}
+	=
+	[
+	t_{\mathrm{last\_valid}},
+	t_{\mathrm{fail}}
+	].
+	 \]
+	
+	Potentially affected measurements shall not be silently deleted or rewritten.
+	
+	Retrospective states may include:
+	
+	\begin{itemize}
+		\item \texttt{UNAFFECTED};
+		\item \texttt{POTENTIALLY\_AFFECTED};
+		\item \texttt{AFFECTED};
+		\item \texttt{REPROCESSED}.
+	\end{itemize}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Return-to-Service Gate.}
+	%----------------------------------------------------------------------
+	
+	Return to service requires
+	
+	 \[
+	E_{\mathrm{return}}
+	=
+	E_{\mathrm{corrective}}
+	\land
+	E_{\mathrm{baseline}}
+	\land
+	E_{\mathrm{validation}}
+	\land
+	E_{\mathrm{cal}}
+	\land
+	E_{\mathrm{verify}}
+	\land
+	E_{\mathrm{evidence}}.
+	 \]
+	
+	For this gate, \(E_{\mathrm{corrective}}\) is True only when the required
+	corrective-action record is complete and its closure is authorized;
+	\(E_{\mathrm{baseline}}\), \(E_{\mathrm{validation}}\),
+	\(E_{\mathrm{cal}}\), and \(E_{\mathrm{verify}}\) shall use the explicit
+	state mappings defined for operational eligibility; and
+	\(E_{\mathrm{evidence}}\) is True only when the required return-to-service
+	evidence state is \texttt{COMPLETE}. Successful corrective action alone shall
+	not restore an affected capability.
+	
+	Only when
+	
+	 \[
+	E_{\mathrm{return}}=\mathrm{True}
+	 \]
+	
+	may the affected capability return to its approved operational state. A
+	successful return-to-service decision does not by itself make a later
+	observation eligible; each observation shall still satisfy \(E_{\mathrm{op}}\).
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Revalidation Scope.}
+	%----------------------------------------------------------------------
+	
+	Revalidation shall be classified as:
+	
+	\begin{description}
+		
+		
+		\item[No Revalidation Required:]
+		The validated chain is unchanged and post-correction verification confirms
+		restoration.
+		
+		\item[Targeted Revalidation:]
+		An identifiable subset of measurement functions or operating conditions is
+		affected.
+		
+		\item[Full Revalidation:]
+		The fundamental measurement model, hardware path, calibration method,
+		estimator architecture, validity logic, or claimed operating domain has
+		changed materially.
+		
+		
+	\end{description}
+	
+	%----------------------------------------------------------------------
+	\paragraph*{Lifecycle-State Separation.}
+	%----------------------------------------------------------------------
+	
+	The framework shall maintain independently:
+	
+	 \[
+	\boxed{
+		\begin{array}{ll}
+			\text{Procedure validation}
+			&
+			\{
+			\texttt{VALIDATED},
+			\texttt{CONDITIONALLY\_VALIDATED},
+			\texttt{NOT\_VALIDATED},
+			\texttt{VALIDATION\_INCOMPLETE}
+			\}
+			\\[2ex]
+			
+			\text{Node operation}
+			&
+			\{
+			\texttt{OPERATIONAL},
+			\texttt{DEGRADED},
+			\texttt{MAINTENANCE},
+			\texttt{OUT\_OF\_SERVICE},
+			\texttt{CONFIGURATION\_MISMATCH}
+			\}
+			\\[2ex]
+			
+			\text{Verification}
+			&
+			\{
+			\texttt{VERIFIED},
+			\texttt{VERIFIED\_WITH\_WARNING},
+			\texttt{VERIFICATION\_FAILED},
+			\texttt{VERIFICATION\_INCONCLUSIVE},
+			\texttt{VERIFICATION\_OVERDUE}
+			\}
+			\\[2ex]
+			
+			\text{Measurement validity}
+			&
+			\{
+			\texttt{VALID},
+			\texttt{QUALIFIED},
+			\texttt{INVALID},
+			\texttt{NOT\_EVALUABLE}
+			\}
+			\\[2ex]
+			
+			\text{Evidence}
+			&
+			\{
+			\texttt{COMPLETE},
+			\texttt{PARTIAL},
+			\texttt{INCOMPLETE},
+			\texttt{INTEGRITY\_FAILURE}
+			\}
+			\\[2ex]
+			
+			\text{Regulatory assessment}
+			&
+			\{
+			\texttt{WITHIN\_LIMIT},
+			\texttt{OUTSIDE\_LIMIT},
+			\texttt{INDETERMINATE},
+			\texttt{ASSESSMENT\_UNAVAILABLE},
+			\texttt{ASSESSMENT\_NOT\_APPLICABLE},
+			\texttt{ASSESSMENT\_UNRESOLVED}
+			\}
+		\end{array}
+	}
+	 \]
+	
+	No state shall be inferred automatically from another unless an explicit
+	transition rule has been defined.
+	%======================================================================
+	\subsection*{Closed Monitoring-System Lifecycle}
+	%======================================================================
+	
+	\noindent
+	The complete framework forms the following controlled lifecycle:
+	
+	 \[
+	\boxed{
+		\begin{array}{c}
+			\text{Functional Architecture}
+			\\
+			\downarrow
+			\\
+			\text{Measurand Definition}
+			\\
+			\downarrow
+			\\
+			\text{Measurement Procedure}
+			\\
+			\downarrow
+			\\
+			\text{Controlled Parameters and Acceptance Gates}
+			\\
+			\downarrow
+			\\
+			\text{Validation and Performance Characterization}
+			\\
+			\downarrow
+			\\
+			\text{Commissioning and Operational Deployment}
+			\\
+			\downarrow
+			\\
+			\text{Observation and Measurement}
+			\\
+			\downarrow
+			\\
+			\text{Evidence Preservation}
+			\\
+			\downarrow
+			\\
+			\text{Regulatory Assessment}
+			\\
+			\downarrow
+			\\
+			\text{Periodic Verification and Surveillance}
+			\\
+			\downarrow
+			\\
+			\text{Corrective Action / Revalidation}
+			\\
+			\circlearrowleft
+		\end{array}
+	}
+	 \]
+	
+	The architecture therefore maintains explicit separation among:
+	
+	 \[
+	\boxed{
+		\text{measurement}
+		\neq
+		\text{measurement validity}
+		\neq
+		\text{evidence completeness}
+		\neq
+		\text{procedure validation}
+		\neq
+		\text{node operational state}
+		\neq
+		\text{regulatory assessment}
+	}
+	 \]
+	
+	This separation prevents implementation defaults, diagnostic scores,
+	operational alarms, incomplete evidence, or hardware health states from being
+	misinterpreted as regulatory findings.
+	
+	The resulting framework defines a traceable path from RF acquisition through
+	validated measurement and evidence-backed regulatory assessment while
+	preserving explicit boundaries between automated technical processing and
+	subsequent authorized regulatory action.
+	
+\end{document}

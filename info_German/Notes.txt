@@ -1,0 +1,4 @@
+figure 1: item 4
+
+steps:
+1. Problemas y posibles soluciones

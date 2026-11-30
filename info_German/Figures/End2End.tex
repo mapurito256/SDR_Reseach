@@ -1,0 +1,38 @@
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+		font=\small,
+		node distance=5mm and 7mm,
+		box/.style={draw, rounded corners=2pt, align=center,
+			minimum height=9mm, inner sep=4pt, fill= light-azul!6},
+		hw/.style={box, fill=light-smoke!12},
+		db/.style={box, fill=light-olive!10},
+		net/.style={draw, dashed, rounded corners=4pt, inner sep=5pt,
+			label={[font=\small\bfseries]above:#1}},
+		arr/.style={-{Stealth[length=2.5mm]}, thick}
+		]
+		\node[hw] (ant) {Discone\\antenna};
+		\node[hw, right=of ant] (hackrf) {HackRF One\\(LNA/VGA/AMP)};
+		\node[box, right=of hackrf] (gnuradio) {GNU Radio\\flowgraph};
+		\node[box, right=of gnuradio] (writer) {Measurement\\writer (Python)};
+		\node[db, right=of writer] (db) {InfluxDB\\(local)};
+		\draw[arr] (ant) -- (hackrf);
+		\draw[arr] (hackrf) -- node[above,font=\scriptsize]{USB 20\,MS/s} (gnuradio);
+		\draw[arr] (gnuradio) -- node[above,font=\scriptsize]{ZMQ} (writer);
+		\draw[arr] (writer) -- (db);
+		
+		\begin{scope}[on background layer]
+			\node[net={Sensor node (per site)}, fit=(ant)(hackrf)(gnuradio)(writer)(db)] (site) {};
+		\end{scope}
+		
+		\node[db, below=18mm of db] (cdb) {Central DB\\(multi-sensor)};
+		\node[box, left=of cdb] (dash) {Grafana\\dashboard};
+		\node[box, below=4mm of dash, xshift=8mm] (alert) {Alerting\\rules};
+		\draw[arr] (db.south) -- node[right,font=\scriptsize]{sync/MQTT (Phase 6)} (cdb.north);
+		\draw[arr] (cdb) -- (dash);
+		\draw[arr] (cdb.south) |- (alert.east);
+	\end{tikzpicture}
+	\caption{End-to-end sensor architecture. Dashed box: one sensor site;
+		solid nodes below the dashed box: central services activated in Phase 6.}
+	\label{fig:arch}
+\end{figure}
