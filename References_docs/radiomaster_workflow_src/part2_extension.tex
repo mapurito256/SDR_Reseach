@@ -1,0 +1,390 @@
+% Part II of radiomaster_workflow.pdf  --  GNU Radio + MCP extension.
+% Part I (pp. 1-6) is the unchanged summary of Lei et al.; build with build.sh.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue!50!black]{hyperref}
+
+% ---- palette (matches Part I) ------------------------------------------
+\definecolor{roleF}{HTML}{EEEDFB}   \definecolor{roleB}{HTML}{4A47B0}
+\definecolor{supF}{HTML}{DDF3EA}    \definecolor{supB}{HTML}{1F7A5A}
+\definecolor{ioF}{HTML}{F1EFE8}     \definecolor{ioB}{HTML}{6B6B66}
+\definecolor{fbk}{HTML}{B03A1E}
+\definecolor{newC}{HTML}{D9730D}    \definecolor{modC}{HTML}{2166AC}
+\definecolor{srvF}{HTML}{FFF4E5}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setcounter{page}{7}
+\setcounter{section}{7}
+\setcounter{equation}{6}
+\setcounter{figure}{1}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\tool}[1]{\texttt{\small #1}}
+
+% ---- figure styles ------------------------------------------------------
+\tikzset{
+  box/.style={rounded corners=3pt,thin,align=center,inner sep=3pt,
+              minimum width=7.6cm,text width=7.3cm,minimum height=0.95cm,font=\footnotesize},
+  role/.style={box,draw=roleB,fill=roleF},
+  sup/.style={box,draw=supB,fill=supF},
+  io/.style={box,draw=ioB,fill=ioF},
+  srv/.style={box,draw=newC,fill=srvF,minimum width=4.5cm,text width=4.2cm,
+              thick,font=\scriptsize,align=left},
+  mini/.style={rounded corners=3pt,thin,align=center,inner sep=2pt,
+               minimum width=2.4cm,text width=2.25cm,minimum height=0.85cm,
+               font=\scriptsize,draw=supB,fill=supF},
+  gate/.style={diamond,aspect=3.0,draw=ioB,thin,fill=white,align=center,
+               inner sep=0pt,font=\scriptsize,text width=3.6cm},
+  arr/.style={-{Latex[length=4pt,width=3.5pt]},thin,color=black!70},
+  barr/.style={{Latex[length=4pt,width=3.5pt]}-{Latex[length=4pt,width=3.5pt]},thin,color=black!70},
+  mcp/.style={{Latex[length=4pt,width=3.5pt]}-{Latex[length=4pt,width=3.5pt]},semithick,
+              color=newC,dashed},
+  fb/.style={-{Latex[length=4pt,width=3.5pt]},thin,dashed,color=fbk},
+  ttl/.style={font=\footnotesize\bfseries},
+  sub/.style={font=\scriptsize,color=black!65},
+}
+% corner badges: \badgeM{node} = changed, \badgeN{node} = new
+\newcommand{\badgeM}[1]{\node[anchor=south east,inner sep=1.2pt,rounded corners=1.5pt,
+  fill=modC!90!black,text=white,font=\fontsize{5.5}{6}\selectfont\bfseries]
+  at ($(#1.north east)+(-0.1,-0.02)$) {MOD};}
+\newcommand{\badgeN}[1]{\node[anchor=south east,inner sep=1.2pt,rounded corners=1.5pt,
+  fill=newC!90!black,text=white,font=\fontsize{5.5}{6}\selectfont\bfseries]
+  at ($(#1.north east)+(-0.1,-0.02)$) {NEW};}
+% tall server panel: rectangle + top-aligned text
+\newcommand{\srvbox}[5]{% name, x, y(top), height, text
+  \node[draw=newC,fill=srvF,thick,rounded corners=3pt,anchor=north west,
+        minimum width=4.5cm,minimum height=#4] (#1) at (#2,#3) {};
+  \node[anchor=north west,text width=4.2cm,font=\scriptsize,align=left,inner sep=3pt]
+        at ([xshift=2pt,yshift=-2pt]#1.north west) {#5};}
+
+\begin{document}
+
+\section{Extension: GNU Radio and an MCP layer in place of \mbox{MATLAB}}
+\label{sec:ext}
+
+\textbf{Gap in the paper.} RadioMaster reaches the radio only indirectly: the Operator
+generates MATLAB or UHD scripts from retrieved documentation (Sections~3.4 and~3.8), and the
+twelve-tool pool exists only in the system figure. There is no typed, inspectable interface
+between an agent and the hardware, and no mention of MCP servers (Section~7).
+
+\textbf{What this extension changes.} Figure~2 keeps the four roles, RadioWiki, the
+verification gate and the correction loops of Figure~1, and makes four changes:
+\begin{enumerate}
+  \item \textbf{GNU Radio replaces MATLAB} as the DSP, simulation (RadioEmulator) and
+        hardware runtime platform.
+  \item \textbf{MCP servers replace the tag-based tool pool.} Tools have JSON schemas and
+        return structured errors, so the Worker's local repair loop reads machine-readable
+        validation issues instead of free-text tracebacks.
+  \item \textbf{An SDR Gateway MCP is the only path to the radio}, behind a TX policy gate
+        enforced in the server process, never in a prompt.
+  \item \textbf{A second, hardware-in-the-loop gate} compares a real measurement of the
+        emitted signal against the emulator's prediction and sends diagnostics back to the
+        Planner.
+\end{enumerate}
+
+\textbf{Reference use case.} FM stereo broadcast on a HackRF One in a conducted setup (50\,$\Omega$
+load or attenuators, no antenna), using the project's own specification
+(\texttt{Pipeline\_FM\_Estereo\_SDR\_Colombia}). For this protocol the acceptance region of
+Eq.~(4), defined on EVM, BER and PAPR, is replaced by one defined on the quantities that
+specification requires:
+\begin{equation}
+  \mathcal{A}_{\mathrm{FM}}=\Bigl\{\hat{\mathbf m}:\;
+  \max|\Delta f|\le 75\ \mathrm{kHz},\;
+  p_{19}\in[8,10]\,\%,\;
+  r_{38}\le 1\,\%,\;
+  |\varphi_{\mathrm{pilot/sub}}|\le 3^{\circ},\;
+  B_{\mathrm{occ}}\le 256\ \mathrm{kHz}\Bigr\}.
+\end{equation}
+Gate~1 tests $\hat{\mathbf m}_{\mathrm{emu}}\in\mathcal{A}_{\mathrm{FM}}$ on the simulated link. Gate~3
+tests the measured vector against both the same region and the emulator's prediction:
+\begin{equation}
+  \mathcal{A}_{\mathrm{HIL}}=\Bigl\{\hat{\mathbf m}_{\mathrm{RF}}:\;
+  \hat{\mathbf m}_{\mathrm{RF}}\in\mathcal{A}_{\mathrm{FM}}\;\wedge\;
+  \lVert\hat{\mathbf m}_{\mathrm{RF}}-\hat{\mathbf m}_{\mathrm{emu}}\rVert\le\boldsymbol{\epsilon}\Bigr\}.
+\end{equation}
+The tolerance $\boldsymbol{\epsilon}$ is not given by any source and has to be calibrated on the bench
+(Section~\ref{sec:roadmap}, phase P3).
+
+\clearpage
+% =====================================================================
+%  FIGURE 2
+% =====================================================================
+\thispagestyle{plain}
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.85,transform shape]
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\def\sg{\color{black!65}}
+% ---------- main column --------------------------------------------------
+\node[io]   (intent) at (0,0)  {\textbf{User intent + human operator of record}\\[-1pt]
+  {\scriptsize\sg e.g. ``FM stereo 96.1 MHz on HackRF, conducted''}};
+
+\node[mini] (w1) at (-2.55,-2.15) {\textbf{Adaptive routing}\\[-1pt]Lexical$\to$centroid};
+\node[mini] (w2) at (0,-2.15)     {\textbf{Hybrid retrieval}\\[-1pt]Dense + BM25 + web};
+\node[mini] (w3) at (2.55,-2.15)  {\textbf{Structured context}\\[-1pt]Constraints, params};
+\node[draw=supB,dashed,rounded corners=6pt,thin,inner xsep=6pt,inner ysep=6pt,
+      fit=(w1)(w2)(w3),
+      label={[font=\scriptsize\bfseries,text=supB,anchor=south west,inner sep=1pt]north west:RadioWiki-GR (RAG)}] (wiki) {};
+
+\node[role] (plan) at (0,-4.3)   {\textbf{Planner}\\[-1pt]{\scriptsize\sg Atomic subtasks + MCP tool chain + safety plan}};
+\node[role] (work) at (0,-5.8)   {\textbf{Worker (MCP client)}\\[-1pt]{\scriptsize\sg Native MCP tool calls, no \texttt{<Call>} tags}};
+\node[role] (mod)  at (0,-7.3)   {\textbf{Modulator}\\[-1pt]{\scriptsize\sg Packet $\to$ bits $\to$ GNU Radio flowgraph (.grc) + I/Q (SigMF)}};
+\node[sup]  (emu)  at (0,-8.8)   {\textbf{RadioEmulator-GR (GNU Radio)}\\[-1pt]{\scriptsize\sg Virtual TX $\to$ channel model $\to$ virtual RX + analysis tools}};
+\node[gate] (g1)   at (0,-10.7)  {\textbf{Gate 1}: metrics within $\mathcal{A}$?\\[-1pt]FM: $\Delta f$, pilot, 38\,kHz, BW};
+\node[role] (oper) at (0,-12.7)  {\textbf{Operator}\\[-1pt]{\scriptsize\sg Pre-flight + deployment manifest + \texttt{run\_pipeline} script}};
+\node[gate] (g2)   at (0,-14.8)  {\textbf{Gate 2}: TX policy\\[-1pt]allow-listed carrier, load,\\power cap, human OK?};
+\node[io]   (rt)   at (0,-16.95) {\textbf{SDR Gateway runtime}\\[-1pt]{\scriptsize\sg GNU Radio flowgraph \textrightarrow\ HackRF One TX + watchdog}};
+\node[io]   (rx)   at (0,-18.45) {\textbf{Measurement receiver (conducted loop)}\\[-1pt]{\scriptsize\sg 50\,$\Omega$ / attenuators $\to$ second SDR RX $\to$ SigMF}};
+\node[sup]  (hil)  at (0,-19.95) {\textbf{HIL analysis (GNU Radio + Marconi tools)}\\[-1pt]{\scriptsize\sg PSD, deviation, pilot, occupied BW vs. emulator}};
+\node[gate] (g3)   at (0,-21.75) {\textbf{Gate 3}: measured RF in\\[-1pt]$\mathcal{A}_{\mathrm{HIL}}$?};
+\node[io]   (res)  at (0,-23.6)  {\textbf{Verified result}\\[-1pt]{\scriptsize\sg .grc + run script + SigMF captures + report}};
+
+% ---------- MCP panel -----------------------------------------------------
+\srvbox{s1}{4.9}{-1.25}{2.05cm}{\textbf{RadioWiki MCP}\\ \tool{search\_wiki}. Corpus adds GNU Radio blocks, gr-osmosdr / SoapySDR, HackRF and the FM specification};
+\srvbox{s2}{4.9}{-4.75}{5.0cm}{\textbf{GR Design MCP} (gr-mcp / Marconi)\\
+  \emph{exists:} list\_blocks, validate\_pipeline, run\_pipeline (sim), export\_grc, simulate\_scene, psd, measure, find\_signals, spectrogram, constellation\\
+  \emph{to build:} emulate\_link, compute\_metrics, verification\_gate, run\_grc};
+\srvbox{s3}{4.9}{-11.8}{8.0cm}{\textbf{SDR Gateway MCP} (gated, all new)\\
+  list\_devices, capture, transmit, start / stop / status, policy\_check, emergency\_stop\\
+  \emph{only the Operator may call it}};
+\node[anchor=west,font=\fontsize{6}{6.5}\selectfont,color=newC,text width=3.9cm] at ([xshift=0.2cm]s3.west |- rt) {launch, watch and stop the flowgraph};
+\node[anchor=west,font=\fontsize{6}{6.5}\selectfont,color=newC,text width=3.9cm] at ([xshift=0.2cm]s3.west |- rx) {capture I/Q to SigMF};
+
+% ---------- main arrows ---------------------------------------------------
+\draw[arr] (intent.south) -- (wiki.north);
+\draw[arr] (wiki.south) -- (plan.north);
+\draw[arr] (w1) -- (w2); \draw[arr] (w2) -- (w3);
+\draw[arr] (plan) -- (work);  \draw[arr] (work) -- (mod);  \draw[arr] (mod) -- (emu);
+\draw[arr] (emu) -- (g1);
+\draw[arr] (g1) -- node[right,font=\fontsize{6.5}{7}\selectfont,color=black!60]{yes} (oper);
+\draw[arr] (oper) -- (g2);
+\draw[arr] (g2) -- node[right,font=\fontsize{6.5}{7}\selectfont,color=black!60]{yes} (rt);
+\draw[arr] (rt) -- (rx);  \draw[arr] (rx) -- (hil);  \draw[arr] (hil) -- (g3);
+\draw[arr] (g3) -- node[right,font=\fontsize{6.5}{7}\selectfont,color=black!60]{yes} (res);
+
+% local repair loop (left of Worker)
+\draw[arr] ([yshift=-0.2cm]work.west) -- ++(-0.8,0) -- ++(0,0.4) -- ([yshift=0.2cm]work.west);
+\node[left,font=\fontsize{6.5}{7}\selectfont,align=right,color=black!70] at ([xshift=-0.85cm]work.west)
+  {local repair\\(validation issues,\\$\le$10 iterations)};
+
+% MCP links (dashed orange)
+\draw[mcp] (work.east) -- (work.east -| s2.west);
+\draw[mcp] (mod.east)  -- (mod.east  -| s2.west);
+\draw[mcp] (emu.east)  -- (emu.east  -| s2.west);
+\draw[mcp] (oper.east) -- (oper.east -| s3.west);
+\draw[mcp] (rt.east)   -- (rt.east   -| s3.west);
+\draw[mcp] (rx.east)   -- (rx.east   -| s3.west);
+\draw[mcp] (wiki.east |- 0,-2.15) -- (s1.west |- 0,-2.15);
+
+% Gate 2 blocked
+\node[io,minimum width=2.5cm,text width=2.3cm,font=\scriptsize] (abort) at (-6.2,-14.8) {\textbf{Blocked}\\report to human};
+\draw[fb] (g2.west) -- node[above,font=\fontsize{6.5}{7}\selectfont,color=fbk]{no} (abort.east);
+
+% feedback loops (right)
+\draw[fb] (g1.east) -- node[above,pos=0.6,font=\fontsize{6.5}{7}\selectfont,color=fbk,align=center]{no: diagnostics, re-plan\\($\le$5 rounds)} (10.8,-10.7) -- (10.8,-4.3) -- (plan.east);
+\draw[thin,dashed,color=fbk] (g3.east) -- node[above,pos=0.6,font=\fontsize{6.5}{7}\selectfont,color=fbk,align=center]{no: HIL diagnostics, re-plan\\($\le$3 emissions)} (10.8,-21.75) -- (10.8,-10.7);
+
+% badges
+\badgeM{intent}\badgeM{wiki}\badgeM{plan}\badgeM{work}\badgeM{mod}\badgeM{emu}\badgeM{oper}
+\badgeN{g2}\badgeN{rt}\badgeN{rx}\badgeN{hil}\badgeN{g3}\badgeN{s1}\badgeN{s2}\badgeN{s3}
+\end{tikzpicture}
+
+\vspace{4pt}
+\begin{tikzpicture}[scale=0.9,transform shape]
+  \node[draw=roleB,fill=roleF,rounded corners=2pt,minimum size=3mm] (l1) {};
+  \node[right=1mm of l1,font=\scriptsize] (t1) {RadioAgent roles};
+  \node[draw=supB,fill=supF,rounded corners=2pt,minimum size=3mm,right=4mm of t1] (l2) {};
+  \node[right=1mm of l2,font=\scriptsize] (t2) {Support modules};
+  \node[draw=ioB,fill=ioF,rounded corners=2pt,minimum size=3mm,right=4mm of t2] (l3) {};
+  \node[right=1mm of l3,font=\scriptsize] (t3) {Inputs, outputs, hardware};
+  \node[draw=newC,fill=srvF,thick,rounded corners=2pt,minimum size=3mm,right=4mm of t3] (l4) {};
+  \node[right=1mm of l4,font=\scriptsize] (t4) {MCP server};
+  \draw[fb] ([xshift=4mm]t4.east) -- ++(0.6,0) node[right,font=\scriptsize,color=black]{Feedback};
+  \node[anchor=west,font=\scriptsize] at ([yshift=-0.45cm]l1.west)
+     {\colorbox{modC!90!black}{\color{white}\bfseries\fontsize{5.5}{6}\selectfont MOD} changed from Figure~1\quad
+      \colorbox{newC!90!black}{\color{white}\bfseries\fontsize{5.5}{6}\selectfont NEW} added by the extension\quad
+      {\color{newC}\textbf{- - -}} MCP call};
+\end{tikzpicture}
+\par\vspace{2pt}
+{\small Figure 2: Extended workflow. Thin lines are the agent pipeline of Figure~1; dashed orange lines are MCP calls.
+The SDR Gateway is the only component that touches hardware and only the Operator can reach it. Gate~1 keeps the
+paper's limit of 5 regeneration rounds; Gate~3 gets a smaller budget of 3 emissions, because every round radiates.
+Gate~2 never loops: a policy refusal stops the run.\par}
+\end{figure}
+
+\clearpage
+\section{Component responsibilities}
+\label{sec:resp}
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Component & Paper (MATLAB) & Extension (GNU Radio + MCP) \\
+\midrule
+RadioWiki & RAG over protocols, SDR platforms, toolbox guides & Same retrieval; corpus adds GNU Radio block docs, gr-osmosdr / SoapySDR, HackRF limits and the FM specification. Served as the MCP tool \tool{search\_wiki}. \\
+Planner & Subtasks and a tag-based tool chain & Subtasks and an MCP tool chain. Also writes the safety plan: carrier, gain cap, duration, conducted load. Stores diagnostics from Gates~1 and~3. \\
+Worker & Executes \texttt{<Call>} tags; debugger repairs up to 10 times & MCP client. Calls \tool{validate\_pipeline}, reads structured issues, repairs up to 10 times. No hardware tools. \\
+Modulator & Packet $\to$ bitstream $\to$ I/Q \texttt{.bin} & Builds the flowgraph (curated \tool{pipeline.yaml} $\to$ \texttt{.grc}) and an I/Q capture in SigMF, which carries rate and centre frequency. \\
+RadioEmulator & MATLAB virtual TX, AWGN/Rayleigh, virtual RX & GNU Radio virtual link; channel model plus analysis tools. Emits $\hat{\mathbf m}_{\mathrm{emu}}$. \\
+Gate 1 & EVM, BER, PAPR, 5 rounds & Same logic with a protocol-specific region ($\mathcal{A}_{\mathrm{FM}}$ for FM); 5 rounds. \\
+Operator & Platform scripts, \texttt{run\_pipeline} & Builds a deployment manifest (device, carrier, gain, duration, artefact hashes) and exports the run script. Sole caller of the Gateway. \\
+\textbf{TX policy gate} & --- & Server-side check against a human-signed policy file: frequency allow-list, gain and duration caps, conducted-only flag. Out-of-band human approval before any emission. \\
+\textbf{SDR Gateway} & --- (scripts talk to UHD / Pluto) & MCP server that owns the device: enumerate, capture, transmit, start/stop/status, emergency stop, watchdog. \\
+\textbf{HIL analysis} & Commercial receiver decodes (Wi-Fi/BLE) & Measurement receiver on a conducted loop; analysis yields $\hat{\mathbf m}_{\mathrm{RF}}$; Gate~3 decides. \\
+\textbf{Human operator} & Gives the intent & Gives the intent, signs the policy, approves emission, can stop at any time. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{MCP interface layer}
+\label{sec:mcp}
+
+Three servers, split by privilege. Splitting matters: an agent that can edit a flowgraph should not, by the
+same session, be able to key a transmitter.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Server & Callers & Tools and status \\
+\midrule
+RadioWiki MCP & Planner & \tool{search\_wiki}: to build. \\
+GR Design MCP & Worker, Modulator, Emulator, HIL analysis &
+ \emph{Exists in gr-mcp (Marconi, commit 533bae4):} \tool{list\_blocks}, \tool{validate\_pipeline}, \tool{run\_pipeline} (simulation, blocking with timeout), \tool{save\_pipeline}, \tool{export\_grc}, \tool{simulate\_scene}, \tool{render\_scene}, \tool{load\_capture}, \tool{psd}, \tool{find\_signals}, \tool{measure}, \tool{detect\_bursts}, \tool{spectrogram}, \tool{psd\_plot}, \tool{constellation}, \tool{list\_runs}.\newline
+ \emph{To build:} \tool{emulate\_link} (channel model), \tool{compute\_metrics} (deviation, pilot, 38\,kHz residual, occupied BW, EVM/BER/PAPR), \tool{verification\_gate}, \tool{run\_grc} (supervised run of an arbitrary \texttt{.grc}), FM-stereo MPX blocks. \\
+SDR Gateway MCP & Operator only &
+ \emph{All to build:} \tool{list\_devices} (the extension point \texttt{Backend.enumerate\_devices} returns an empty list today), \tool{capture}, \tool{transmit}, \tool{start}/\tool{stop}/\tool{status}, \tool{policy\_check}, \tool{emergency\_stop}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Hand-off between roles.} Agents exchange artefact paths, not sample arrays, as Marconi already does:
+\textit{TaskSpec} (intent, constraints) $\to$ \textit{Plan} (subtasks, tool chain, safety plan) $\to$
+\textit{Waveform} (\texttt{pipeline.yaml}, \texttt{.grc}, SigMF) $\to$ \textit{EmulationReport}
+($\hat{\mathbf m}_{\mathrm{emu}}$, verdict) $\to$ \textit{DeployManifest} $\to$ \textit{HILReport}
+($\hat{\mathbf m}_{\mathrm{RF}}$, verdict, SigMF). The paper does not define a message format
+(Section~7), so these schemas are a design decision of the prototype.
+
+\textbf{Orchestration.} Each role runs as a Claude Code subagent whose tool allow-list names only the MCP
+tools of its row above; the Planner and the Gateway-calling Operator are the two ends of the chain.
+
+\section{Execution stages}
+\label{sec:stages}
+\begin{enumerate}[label=\textbf{E\arabic*}]\setcounter{enumi}{-1}
+  \item \textbf{Intake and authorisation.} The human states the intent and signs the policy file (carrier
+        allow-list, gain and duration caps, conducted-only).
+  \item \textbf{Grounding.} RadioWiki-GR returns constraints, parameters and example code.
+  \item \textbf{Planning.} The Planner writes subtasks, the MCP tool chain and the safety plan.
+  \item \textbf{Execution.} The Worker calls GR Design tools; invalid specs are repaired locally (up to 10 times).
+  \item \textbf{Modulation.} The Modulator builds the flowgraph and I/Q artefacts.
+  \item \textbf{Emulation.} \tool{emulate\_link} and \tool{compute\_metrics} give $\hat{\mathbf m}_{\mathrm{emu}}$.
+  \item \textbf{Gate 1.} Inside $\mathcal{A}$ proceeds; otherwise diagnostics go to the Planner (up to 5 rounds).
+  \item \textbf{Pre-flight and Gate 2.} The Operator builds the manifest; the Gateway runs \tool{policy\_check}
+        and waits for the human's out-of-band approval. Failure stops the run.
+  \item \textbf{Emission and capture.} Gateway starts the flowgraph at reduced level, the measurement receiver
+        captures, the watchdog stops the emission at the duration cap.
+  \item \textbf{HIL verification and Gate 3.} Analysis tools compute $\hat{\mathbf m}_{\mathrm{RF}}$; inside
+        $\mathcal{A}_{\mathrm{HIL}}$ the run ends with the verified bundle, otherwise diagnostics go to the
+        Planner (up to 3 emissions).
+\end{enumerate}
+
+\section{Feasibility of gr-mcp as the base}
+\label{sec:feas}
+
+The repository \texttt{yoelbassin/gr-mcp} has changed since the proposal was first considered: its
+\texttt{main} branch (commit 533bae4, 13~June~2026) is now \emph{Marconi}, a rebuild whose v1.0 is
+\emph{simulation-only}. The original proof of concept (16 flowgraph-editing tools over GNU Radio Companion's
+platform API, including \tool{execute\_flowgraph} via \texttt{grcc} and a subprocess) survives only in the git
+history. This assessment comes from reading the source; the test suite was not run here.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y l Y@{}}
+\toprule
+Requirement of the extension & Status & Evidence \\
+\midrule
+Programmatic GNU Radio design and validation & Partial & Marconi: 17 curated block types only. POC: any GRC block, which includes the osmosdr and soapy blocks. \\
+Simulation and virtual channel & Partial & Scenes of tone, noise, FM tone and I/Q file; no fading channel; no BER or EVM. \\
+Analysis and metrics & Partial & PSD, signal detection, occupied bandwidth, SNR, bursts. No deviation, pilot level or modulation metrics. \\
+Open, traceable artefacts & Yes & SigMF captures, YAML pipelines, \texttt{.grc} export. \\
+Transport and error model & Yes & FastMCP over stdio; structured tool errors. \\
+FM stereo or digital protocols & No & No MPX blocks; digital decode is on the roadmap (v1.1). \\
+Hardware receive & No & Roadmap v1.2; \texttt{DeviceInfo.kind} is the literal \texttt{"simulated"}. \\
+Hardware transmit & No & \tool{transmit\_capture} appends an I/Q element to a simulated scene. \\
+Safe transmit gating & Weak & \texttt{confirmed} is a tool argument the calling agent can set itself; gating must move to a human and to the server. \\
+Non-blocking run and stop & No & \tool{run\_pipeline} blocks until finished or timeout. \\
+Privilege separation between agents & No & One server, one tool set. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Environment.} Requires Python $\ge$3.13 and GNU Radio $\ge$3.10 installed system-wide, plus
+\texttt{fastmcp}, \texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}, \texttt{pydantic} and \texttt{pyyaml};
+licence GPL-3.0-or-later. The project host already has GNU Radio 3.10.12 with gr-osmosdr, gr-soapy, gr-uhd,
+SoapySDR with the HackRF module, and a HackRF One detected, so no new radio software is needed. One risk to
+test first: the host's GNU Radio Python bindings live in the system packages, so a virtual environment must
+see them, and its newer \texttt{numpy} must stay compatible with those bindings.
+
+\textbf{Verdict.} gr-mcp (Marconi) is a sound base for the \emph{design, simulation and analysis} side
+(GR Design MCP). It is not a hardware-control server and cannot become one by configuration. The SDR Gateway,
+the policy gate, the FM metrics and the non-blocking runner are new work. Recommended route: fork Marconi,
+add a hardware backend behind its existing \texttt{Backend} interface, and borrow the supervised
+compile-and-run idea of the POC's \tool{execute\_flowgraph} for \tool{run\_grc}.
+
+\section{Implementation roadmap}
+\label{sec:roadmap}
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l Y Y@{}}
+\toprule
+Phase & Scope & Deliverables & Acceptance \\
+\midrule
+P0 & Baseline & Fork at 533bae4; environment that sees system GNU Radio; test suite; server registered in Claude Code. & Suite passes; agent completes the README's simulated FM loop; \texttt{check\_hackrf.sh} passes. \\
+P1 & Emulator parity & \tool{emulate\_link}, \tool{compute\_metrics}, \tool{verification\_gate}; FM MPX blocks or \tool{run\_grc} on the existing \texttt{fm\_stereo\_tx.grc}. & Test vectors L$=$R and L$=-$R from the FM specification (Section~8.1) give the expected metrics; Gate~1 rejects an injected fault. \\
+P2 & Hardware receive & Gateway with \tool{list\_devices}, \tool{capture} on the HackRF through SoapySDR; \texttt{hackrf0} device. & Same survey skills run with \texttt{hackrf0} in place of \texttt{sim0}; no TX tool exists yet. \\
+P3 & Gated transmit & \tool{transmit}, \tool{start}/\tool{stop}/\tool{status}, \tool{emergency\_stop}, watchdog, policy file, out-of-band approval; conducted rig with load and attenuators; second receiver. Calibrate $\boldsymbol{\epsilon}$. & Gateway refuses off-list carrier, over-cap gain, missing approval and overrun duration; a minimum-level emission into the load is measured. \\
+P4 & Multi-agent run & Five subagents with per-role tool allow-lists; hand-off schemas; RadioWiki MCP. & FM-stereo task from a natural-language intent passes end to end, exercising Gate~1 and Gate~3 feedback with an injected fault. \\
+P5 & Evaluation & Small benchmark in the style of RadioBench (explicit, ambiguous, constraint-bound tasks) with ablations: without RadioWiki, without Gate~1, without Gate~3. & Pass rates reported per level, following the paper's CPR, HDR, SIR funnel. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Safety and regulatory conditions}
+\label{sec:safety}
+\begin{itemize}
+  \item Default is conducted: 50\,$\Omega$ load or calibrated attenuation, no antenna. Radiated emission
+        needs the applicable authorisation, as the FM specification itself states.
+  \item The policy gate runs inside the Gateway process. A prompt instruction is not a control.
+  \item Approval is given by the human outside the agent session; the agent cannot supply it as an argument.
+  \item Blocking conditions from the FM specification (Section~9) are enforced as checks: no emission without
+        authorisation, with an unknown carrier assignment, with an unmatched output, with failed peak control, or
+        without enough RF evidence.
+  \item The gain chain stays at minimum until Gate~3 passes at reduced level; unfiltered HackRF output has
+        harmonics (the specification requires RF filtering before any antenna).
+\end{itemize}
+
+\section{Open points}
+Not defined by any source and left to the prototype: the numerical value of $\boldsymbol{\epsilon}$; the
+channel-model parameters of the emulator; the embedding model and index for RadioWiki-GR; the hand-off
+schemas; and the TX policy file format. Whether a HackRF One (half-duplex) is enough as the measurement
+receiver, or a second device is needed, is decided in P3.
+
+\medskip
+\textbf{Reference.} Y.~Bassin, \emph{gr-mcp / Marconi}, \url{https://github.com/yoelbassin/gr-mcp},
+commit 533bae4, 13~June~2026 (static review).
+
+\end{document}
