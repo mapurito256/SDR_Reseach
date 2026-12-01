@@ -1,0 +1,654 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{iso15288}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=81077c206f392162560480542b37f0cd}{%
+           family={{ISO/IEC/IEEE}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {International Organization for Standardization}%
+      }
+      \strng{namehash}{81077c206f392162560480542b37f0cd}
+      \strng{fullhash}{81077c206f392162560480542b37f0cd}
+      \strng{fullhashraw}{81077c206f392162560480542b37f0cd}
+      \strng{bibnamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authorbibnamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authornamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authorfullhash}{81077c206f392162560480542b37f0cd}
+      \strng{authorfullhashraw}{81077c206f392162560480542b37f0cd}
+      \field{extraname}{1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ISO/IEC/IEEE 15288:2023: Systems and software engineering---System life cycle processes}}
+      \field{year}{2023}
+      \verb{urlraw}
+      \verb https://www.iso.org/standard/81702.html
+      \endverb
+      \verb{url}
+      \verb https://www.iso.org/standard/81702.html
+      \endverb
+    \endentry
+    \entry{ieee1012}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=472abfae8142fdb6f39d081303e8af85}{%
+           family={{IEEE}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE Standards Association}%
+      }
+      \strng{namehash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{fullhash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{fullhashraw}{472abfae8142fdb6f39d081303e8af85}
+      \strng{bibnamehash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{authorbibnamehash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{authornamehash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{authorfullhash}{472abfae8142fdb6f39d081303e8af85}
+      \strng{authorfullhashraw}{472abfae8142fdb6f39d081303e8af85}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{IEEE Std 1012-2024: Standard for System, Software, and Hardware Verification and Validation}}
+      \field{year}{2024}
+      \verb{urlraw}
+      \verb https://standards.ieee.org/ieee/1012/7324/
+      \endverb
+      \verb{url}
+      \verb https://standards.ieee.org/ieee/1012/7324/
+      \endverb
+    \endentry
+    \entry{ntia2015}{report}{}{}
+      \name{author}{4}{}{%
+        {{hash=c02e23a5a8e8cda79f909fc9411942bd}{%
+           family={Wepman},
+           familyi={W\bibinitperiod},
+           given={Jeffery\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=55fc65d2cad27169025d3d7f04f6ed44}{%
+           family={Bedford},
+           familyi={B\bibinitperiod},
+           given={Brent\bibnamedelima L.},
+           giveni={B\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=014154e07b102eef2c70211e94c1be31}{%
+           family={Ottke},
+           familyi={O\bibinitperiod},
+           given={Heather\bibnamedelima E.},
+           giveni={H\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=369feff93d2ee163a49114050f6d580a}{%
+           family={Cotton},
+           familyi={C\bibinitperiod},
+           given={Michael\bibnamedelima G.},
+           giveni={M\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+      }
+      \list{institution}{2}{%
+        {National Telecommunications}%
+        {Information Administration, Institute for Telecommunication Sciences}%
+      }
+      \strng{namehash}{e498b6358dc4fb6b0aaa3c00bcbe0516}
+      \strng{fullhash}{702a289c33bfa6c1c23e3d7074fec633}
+      \strng{fullhashraw}{702a289c33bfa6c1c23e3d7074fec633}
+      \strng{bibnamehash}{702a289c33bfa6c1c23e3d7074fec633}
+      \strng{authorbibnamehash}{702a289c33bfa6c1c23e3d7074fec633}
+      \strng{authornamehash}{e498b6358dc4fb6b0aaa3c00bcbe0516}
+      \strng{authorfullhash}{702a289c33bfa6c1c23e3d7074fec633}
+      \strng{authorfullhashraw}{702a289c33bfa6c1c23e3d7074fec633}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{8}
+      \field{number}{NTIA TR-15-519}
+      \field{title}{RF Sensors for Spectrum Monitoring Applications: Fundamentals and RF Performance Test Plan}
+      \field{type}{Technical Report}
+      \field{year}{2015}
+      \verb{doi}
+      \verb 10.70220/01fvwm5d
+      \endverb
+    \endentry
+    \entry{solc2018}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=227bfd1621295b94b317951a4c898001}{%
+           family={Šolc},
+           familyi={Š\bibinitperiod},
+           given={Tomaž},
+           giveni={T\bibinitperiod}}}%
+        {{hash=457c38bbf67271f3d02218c3352fff1e}{%
+           family={Mohorčič},
+           familyi={M\bibinitperiod},
+           given={Mihael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=1c3d680ee2ba0da7bd2a74f2640d7d4d}{%
+           family={Fortuna},
+           familyi={F\bibinitperiod},
+           given={Carolina},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{426ae6f0c8c90aae697760b0d314916e}
+      \strng{fullhash}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \strng{fullhashraw}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \strng{bibnamehash}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \strng{authorbibnamehash}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \strng{authornamehash}{426ae6f0c8c90aae697760b0d314916e}
+      \strng{authorfullhash}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \strng{authorfullhashraw}{3e761ff3f5ac15c16ed6fa77cc5a1abf}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{PLOS ONE}
+      \field{number}{6}
+      \field{title}{A methodology for experimental evaluation of signal detection methods in spectrum sensing}
+      \field{volume}{13}
+      \field{year}{2018}
+      \field{pages}{e0199550}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1371/journal.pone.0199550
+      \endverb
+    \endentry
+    \entry{z0}{misc}{}{}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labeltitlesource}{title}
+      \field{note}{Internal document provided for this review, with no identified authorship or bibliographic edition; Section 4: seven-stage pipeline}
+      \field{title}{{SDR-Based Spectrum Monitoring System for FM Broadcast Compliance Assessment: System Architecture and Design Methodology (z0)}}
+    \endentry
+    \entry{z1}{misc}{}{}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labeltitlesource}{title}
+      \field{note}{32-page internal document provided for this review; AOVM-1 matrix, pp. 14--15}
+      \field{title}{{Controlled Measurement and Compliance Assessment Support Lifecycle (z1)}}
+    \endentry
+    \entry{z2}{misc}{}{}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labeltitlesource}{title}
+      \field{note}{41-page internal document provided for this review; reference procedures and capability classification}
+      \field{title}{{Screening Measurement Guidance and Optional Future Compliance-Grade Framework (z2)}}
+    \endentry
+    \entry{nasa7009}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=1f99771bc3e23e6097509a331544ab65}{%
+           family={{NASA}},
+           familyi={N\bibinitperiod}}}%
+      }
+      \list{organization}{2}{%
+        {National Aeronautics}%
+        {Space Administration}%
+      }
+      \strng{namehash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{fullhash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{fullhashraw}{1f99771bc3e23e6097509a331544ab65}
+      \strng{bibnamehash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{authorbibnamehash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{authornamehash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{authorfullhash}{1f99771bc3e23e6097509a331544ab65}
+      \strng{authorfullhashraw}{1f99771bc3e23e6097509a331544ab65}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{NASA-STD-7009B: Standard for Models and Simulations}}
+      \field{year}{2024}
+      \verb{urlraw}
+      \verb https://standards.nasa.gov/node/263
+      \endverb
+      \verb{url}
+      \verb https://standards.nasa.gov/node/263
+      \endverb
+    \endentry
+    \entry{asmevv40}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=c810c4b8af10e511084381576858169b}{%
+           family={{ASME}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {American Society of Mechanical Engineers}%
+      }
+      \strng{namehash}{c810c4b8af10e511084381576858169b}
+      \strng{fullhash}{c810c4b8af10e511084381576858169b}
+      \strng{fullhashraw}{c810c4b8af10e511084381576858169b}
+      \strng{bibnamehash}{c810c4b8af10e511084381576858169b}
+      \strng{authorbibnamehash}{c810c4b8af10e511084381576858169b}
+      \strng{authornamehash}{c810c4b8af10e511084381576858169b}
+      \strng{authorfullhash}{c810c4b8af10e511084381576858169b}
+      \strng{authorfullhashraw}{c810c4b8af10e511084381576858169b}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ASME V\&V 40-2018: Assessing Credibility of Computational Modeling Through Verification and Validation: Application to Medical Devices}}
+      \field{year}{2018}
+      \verb{urlraw}
+      \verb https://www.asme.org/codes-standards/find-codes-standards/assessing-credibility-of-computational-modeling-through-verification-and-validation-application-to-medical-devices
+      \endverb
+      \verb{url}
+      \verb https://www.asme.org/codes-standards/find-codes-standards/assessing-credibility-of-computational-modeling-through-verification-and-validation-application-to-medical-devices
+      \endverb
+    \endentry
+    \entry{iso15026}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=81077c206f392162560480542b37f0cd}{%
+           family={{ISO/IEC/IEEE}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {International Organization for Standardization}%
+      }
+      \strng{namehash}{81077c206f392162560480542b37f0cd}
+      \strng{fullhash}{81077c206f392162560480542b37f0cd}
+      \strng{fullhashraw}{81077c206f392162560480542b37f0cd}
+      \strng{bibnamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authorbibnamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authornamehash}{81077c206f392162560480542b37f0cd}
+      \strng{authorfullhash}{81077c206f392162560480542b37f0cd}
+      \strng{authorfullhashraw}{81077c206f392162560480542b37f0cd}
+      \field{extraname}{2}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ISO/IEC/IEEE 15026-2:2022: Systems and software engineering---Systems and software assurance---Part 2: Assurance case}}
+      \field{year}{2022}
+      \verb{urlraw}
+      \verb https://www.iso.org/standard/80625.html
+      \endverb
+      \verb{url}
+      \verb https://www.iso.org/standard/80625.html
+      \endverb
+    \endentry
+    \entry{omgsacm}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d6b6fbad838f7618c462458711482fa}{%
+           family={{Object Management Group}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {OMG}%
+      }
+      \strng{namehash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{fullhash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{fullhashraw}{4d6b6fbad838f7618c462458711482fa}
+      \strng{bibnamehash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{authorbibnamehash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{authornamehash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{authorfullhash}{4d6b6fbad838f7618c462458711482fa}
+      \strng{authorfullhashraw}{4d6b6fbad838f7618c462458711482fa}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{Structured Assurance Case Metamodel (SACM), Version 2.3}}
+      \field{year}{2023}
+      \verb{urlraw}
+      \verb https://www.omg.org/spec/SACM/2.3
+      \endverb
+      \verb{url}
+      \verb https://www.omg.org/spec/SACM/2.3
+      \endverb
+    \endentry
+    \entry{sigmf}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=4b3b47b352dc2b2a3e3325482ae85798}{%
+           family={{SigMF Community}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{fullhash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{fullhashraw}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{bibnamehash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{authorbibnamehash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{authornamehash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{authorfullhash}{4b3b47b352dc2b2a3e3325482ae85798}
+      \strng{authorfullhashraw}{4b3b47b352dc2b2a3e3325482ae85798}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Community-maintained specification; version not pinned in this review}
+      \field{title}{{Signal Metadata Format (SigMF): Specification}}
+      \verb{urlraw}
+      \verb https://sigmf.org/
+      \endverb
+      \verb{url}
+      \verb https://sigmf.org/
+      \endverb
+    \endentry
+    \entry{dodvva}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=c276e5e25dabfcb5829609b82a1e01ca}{%
+           family={{U.S. Department of Defense}},
+           familyi={U\bibinitperiod}}}%
+      }
+      \strng{namehash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{fullhash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{fullhashraw}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{bibnamehash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{authorbibnamehash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{authornamehash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{authorfullhash}{c276e5e25dabfcb5829609b82a1e01ca}
+      \strng{authorfullhashraw}{c276e5e25dabfcb5829609b82a1e01ca}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Recommended practices guide; version consulted on the official Research and Engineering portal}
+      \field{title}{{Verification, Validation, and Accreditation (VV\&A) Recommended Practices Guide}}
+      \verb{urlraw}
+      \verb https://www.cto.mil/sea/vva_rpg/
+      \endverb
+      \verb{url}
+      \verb https://www.cto.mil/sea/vva_rpg/
+      \endverb
+    \endentry
+    \entry{gum}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=06bfa51bd1bb8240fcaa1ae04d2c5d59}{%
+           family={{Joint Committee for Guides in Metrology}},
+           familyi={J\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {BIPM}%
+      }
+      \strng{namehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{fullhash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{fullhashraw}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{bibnamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorbibnamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authornamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorfullhash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorfullhashraw}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \field{extraname}{1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{JCGM 100:2008: Evaluation of measurement data---Guide to the expression of uncertainty in measurement}}
+      \field{year}{2008}
+      \verb{doi}
+      \verb 10.59161/JCGM100-2008E
+      \endverb
+    \endentry
+    \entry{iso17025}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=0828a8408614177181026ea908d5594a}{%
+           family={{ISO/IEC}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {International Organization for Standardization}%
+      }
+      \strng{namehash}{0828a8408614177181026ea908d5594a}
+      \strng{fullhash}{0828a8408614177181026ea908d5594a}
+      \strng{fullhashraw}{0828a8408614177181026ea908d5594a}
+      \strng{bibnamehash}{0828a8408614177181026ea908d5594a}
+      \strng{authorbibnamehash}{0828a8408614177181026ea908d5594a}
+      \strng{authornamehash}{0828a8408614177181026ea908d5594a}
+      \strng{authorfullhash}{0828a8408614177181026ea908d5594a}
+      \strng{authorfullhashraw}{0828a8408614177181026ea908d5594a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{ISO/IEC 17025:2017: General requirements for the competence of testing and calibration laboratories}}
+      \field{year}{2017}
+      \verb{urlraw}
+      \verb https://www.iso.org/standard/17025
+      \endverb
+      \verb{url}
+      \verb https://www.iso.org/standard/17025
+      \endverb
+    \endentry
+    \entry{nist2022}{inproceedings}{}{}
+      \name{author}{6}{}{%
+        {{hash=3a31c2ca9e133b28d3479cc748f1830a}{%
+           family={Quimby},
+           familyi={Q\bibinitperiod},
+           given={Jeanne},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1fc02c4d899cab3fe75cbed20a72df13}{%
+           family={Rezac},
+           familyi={R\bibinitperiod},
+           given={Jake},
+           giveni={J\bibinitperiod}}}%
+        {{hash=7191dc4535442d2bb228475fff708277}{%
+           family={Gregg},
+           familyi={G\bibinitperiod},
+           given={Mary},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4a3517fe23c34503a4601bf8a09e53fa}{%
+           family={Frey},
+           familyi={F\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4f63fc78dba19c029917cd53497b4f7a}{%
+           family={Coder},
+           familyi={C\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+        {{hash=ec849f91a960a1213f33df96a9835de3}{%
+           family={Otterstetter},
+           familyi={O\bibinitperiod},
+           given={Anna},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{634c1081c217fc3a06e7486f1440e99c}
+      \strng{fullhash}{f21c54d62880e08761ec9129876a9a1a}
+      \strng{fullhashraw}{f21c54d62880e08761ec9129876a9a1a}
+      \strng{bibnamehash}{f21c54d62880e08761ec9129876a9a1a}
+      \strng{authorbibnamehash}{f21c54d62880e08761ec9129876a9a1a}
+      \strng{authornamehash}{634c1081c217fc3a06e7486f1440e99c}
+      \strng{authorfullhash}{f21c54d62880e08761ec9129876a9a1a}
+      \strng{authorfullhashraw}{f21c54d62880e08761ec9129876a9a1a}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2022 IEEE International Symposium on Antennas and Propagation and USNC-URSI Radio Science Meeting}
+      \field{title}{Telecommunication Testbed Repeatability Assessment}
+      \field{year}{2022}
+      \verb{doi}
+      \verb 10.23919/USNC-URSI52669.2022.9887527
+      \endverb
+    \endentry
+    \entry{jcgm106}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=06bfa51bd1bb8240fcaa1ae04d2c5d59}{%
+           family={{Joint Committee for Guides in Metrology}},
+           familyi={J\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {BIPM}%
+      }
+      \strng{namehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{fullhash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{fullhashraw}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{bibnamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorbibnamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authornamehash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorfullhash}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \strng{authorfullhashraw}{06bfa51bd1bb8240fcaa1ae04d2c5d59}
+      \field{extraname}{2}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{JCGM 106:2012: Evaluation of measurement data---The role of measurement uncertainty in conformity assessment}}
+      \field{year}{2012}
+      \verb{doi}
+      \verb 10.59161/JCGM106-2012
+      \endverb
+    \endentry
+    \entry{itursm1880}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=af469a1d13dee029a04c2ee68e619f40}{%
+           family={{ITU-R}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {International Telecommunication Union}%
+      }
+      \strng{namehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{fullhash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{fullhashraw}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{bibnamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorbibnamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authornamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorfullhash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorfullhashraw}{af469a1d13dee029a04c2ee68e619f40}
+      \field{extraname}{1}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{8}
+      \field{title}{{Recommendation ITU-R SM.1880-3: Spectrum occupancy measurement and evaluation}}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.itu.int/rec/R-REC-SM.1880-3-202608-I/en
+      \endverb
+      \verb{url}
+      \verb https://www.itu.int/rec/R-REC-SM.1880-3-202608-I/en
+      \endverb
+    \endentry
+    \entry{itursm2256}{report}{}{}
+      \name{author}{1}{}{%
+        {{hash=af469a1d13dee029a04c2ee68e619f40}{%
+           family={{ITU-R}},
+           familyi={I\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {International Telecommunication Union}%
+      }
+      \strng{namehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{fullhash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{fullhashraw}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{bibnamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorbibnamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authornamehash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorfullhash}{af469a1d13dee029a04c2ee68e619f40}
+      \strng{authorfullhashraw}{af469a1d13dee029a04c2ee68e619f40}
+      \field{extraname}{2}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{6}
+      \field{title}{{Report ITU-R SM.2256-2: Spectrum occupancy measurements and evaluation}}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.itu.int/pub/R-REP-SM.2256-2-2026
+      \endverb
+      \verb{url}
+      \verb https://www.itu.int/pub/R-REP-SM.2256-2-2026
+      \endverb
+    \endentry
+    \entry{silva2021}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=c99388dd5217c37a3681ee313c80e9ca}{%
+           family={Silva},
+           familyi={S\bibinitperiod},
+           given={Francisco\bibnamedelimb S.\bibnamedelimi S.},
+           giveni={F\bibinitperiod\bibinitdelim S\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=86f87312debeed0d47ca544153397130}{%
+           family={Balieiro},
+           familyi={B\bibinitperiod},
+           given={Andson\bibnamedelima M.},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=26a9651de08156fad0d5139bf23b68d2}{%
+           family={Mendoça},
+           familyi={M\bibinitperiod},
+           given={Francisco\bibnamedelima F.},
+           giveni={F\bibinitperiod\bibinitdelim F\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+        {{hash=1e0205f8c98ca26f8324fe2896671c8f}{%
+           family={Dias},
+           familyi={D\bibinitperiod},
+           given={Kelvin\bibnamedelima L.},
+           giveni={K\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=dc99e36f385228624366ed64a4272fcd}{%
+           family={Guarda},
+           familyi={G\bibinitperiod},
+           given={Paulo},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{cb6704f4558ca1698a4ac888397935ec}
+      \strng{fullhash}{9cfa11cf5e10069a91dc59f4641dea96}
+      \strng{fullhashraw}{9cfa11cf5e10069a91dc59f4641dea96}
+      \strng{bibnamehash}{9cfa11cf5e10069a91dc59f4641dea96}
+      \strng{authorbibnamehash}{9cfa11cf5e10069a91dc59f4641dea96}
+      \strng{authornamehash}{cb6704f4558ca1698a4ac888397935ec}
+      \strng{authorfullhash}{9cfa11cf5e10069a91dc59f4641dea96}
+      \strng{authorfullhashraw}{9cfa11cf5e10069a91dc59f4641dea96}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eid}{8869104}
+      \field{journaltitle}{Wireless Communications and Mobile Computing}
+      \field{title}{A Conformance Testing Methodology and System for Cognitive Radios}
+      \field{volume}{2021}
+      \field{year}{2021}
+      \field{pages}{1\bibrangedash 15}
+      \range{pages}{15}
+      \verb{doi}
+      \verb 10.1155/2021/8869104
+      \endverb
+    \endentry
+    \entry{scos}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=7d850306e7b5cc785c4d03f56d7c1a5c}{%
+           family={{NTIA Institute for Telecommunication Sciences}},
+           familyi={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{fullhash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{fullhashraw}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{bibnamehash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{authorbibnamehash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{authornamehash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{authorfullhash}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \strng{authorfullhashraw}{7d850306e7b5cc785c4d03f56d7c1a5c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Technical description of sensor interoperability and control}
+      \field{title}{{Standardization and Open Source Software: Spectrum Monitoring (SCOS)}}
+      \verb{urlraw}
+      \verb https://its.ntia.gov/research/rfm/spectrum-monitoring/standardization
+      \endverb
+      \verb{url}
+      \verb https://its.ntia.gov/research/rfm/spectrum-monitoring/standardization
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

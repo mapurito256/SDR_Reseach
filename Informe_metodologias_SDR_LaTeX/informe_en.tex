@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Lato}
+\usepackage{microtype}
+\usepackage[margin=2.25cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx,xcolor,booktabs,tabularx,longtable,array,ragged2e,multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,matrix,backgrounds,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage{hyperref}
+\usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=9,giveninits=true,doi=true,url=true,isbn=false]{biblatex}
+\addbibresource{referencias_en.bib}
+\definecolor{navy}{HTML}{16314A}
+\definecolor{teal}{HTML}{0A7376}
+\definecolor{steel}{HTML}{43586B}
+\definecolor{light}{HTML}{F0F4F6}
+\definecolor{line}{HTML}{D5E0E8}
+\definecolor{amber}{HTML}{A2661A}
+\definecolor{lightamber}{HTML}{FFF8E7}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal,pdftitle={Post-design verification and validation methodologies for SDR systems},pdfauthor={Literature review report}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{navy}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{navy}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily\color{teal}}{\thesubsubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{7pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=1.6em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,leftmargin=1.6em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\sffamily\color{steel} METHODOLOGY REVIEW · SDR}
+\fancyhead[R]{\scriptsize\sffamily\color{steel} NOVEMBER 2026}
+\fancyfoot[L]{\scriptsize\sffamily\color{steel} Research · post-design implementation and assurance}
+\fancyfoot[R]{\scriptsize\sffamily\color{steel}\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{keybox}[1][]{enhanced,breakable,sharp corners,boxrule=0pt,leftrule=3pt,colback=light,colframe=teal,left=11pt,right=9pt,top=8pt,bottom=8pt,#1}
+\newtcolorbox{limitbox}[1][]{enhanced,breakable,sharp corners,boxrule=0pt,leftrule=3pt,colback=lightamber,colframe=amber,left=11pt,right=9pt,top=8pt,bottom=8pt,#1}
+\newcommand{\smallhead}[1]{\vspace{2pt}\textbf{\color{navy}#1.}}
+\newcommand{\src}[1]{\textsf{\footnotesize\color{steel}#1}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.25cm}
+{\sffamily\color{teal}\bfseries\large LITERATURE REVIEW REPORT}\par
+\vspace{.6cm}
+{\sffamily\bfseries\color{navy}\fontsize{25}{31}\selectfont Verification, validation and assurance methodologies for the post-design implementation of SDR systems}\par
+\vspace{.6cm}
+{\color{steel}\Large From functional architecture to verifiable, traceable capabilities bounded by their operational domain}\par
+\vspace{1cm}
+{\color{teal}\rule{\textwidth}{2pt}}\par
+\vspace{.65cm}
+\begin{keybox}
+\textbf{Research objective.} To identify and compare engineering and experimental methodologies that turn an implementation based on software-defined radio (SDR) into a system whose results and capabilities are supported by simulation, laboratory and field evidence, with explicit control of their validity, uncertainty and in-service evolution.
+\end{keybox}
+\vfill
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4cm}X@{}}
+Type of work & Critical synthesis and methodological proposal, with no new experimental results\\
+Technical corpus & \texttt{z0\_SpectrumSensingFM0}, \texttt{z1\_SpectrumSensingFM0},\newline \texttt{z2\_SpectrumSensingFM0}\\
+Governing reference & \texttt{00 sdr sensor design}, cited by the corpus; full content not available for this review\\
+Cut-off date & 30 November 2026\\
+\end{tabularx}
+\vspace{1.15cm}
+\end{titlepage}
+\setcounter{page}{1}
+\begin{abstract}
+\noindent This report studies the implementation and assurance problems of SDR systems that arise after their architecture has been designed: RF integrity and capability, credibility of models and simulations, transfer to physical environments, uncertainty, reproducibility, traceability, delimitation of the operating domain and revalidation. It reviews the ISO/IEC/IEEE 15288 and IEEE 1012 frameworks, VVUQ and NASA-STD-7009B, VV\&A, ASME V\&V 40, conformity assessment and metrology, assurance cases, and experimental methodologies specific to spectrum sensing and cognitive radios. Building on the seven-function pipeline identified in \texttt{z0}, it proposes overlaying a requirements- and risk-based verification, validation and assurance cycle, with versioned evidence and release criteria. The proposal is neither a new standard nor an executed experimental validation; it delimits activities, artefacts and research gaps.\par
+\smallskip\textbf{Keywords:} SDR; systems engineering; V\&V; VVUQ; VV\&A; traceability; operational domain; assurance case; calibration.
+\end{abstract}
+\begingroup\small\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\section{Introduction, context and objective}
+\subsection{The problem within the life cycle of an SDR system}
+An SDR system combines a physical receive/transmit chain, controllers, sample acquisition, digital processing, estimation algorithms and data services. Its development does not end when the architecture is complete, nor when a first functional output is obtained. The \emph{post-design implementation} stage must demonstrate that the physical and logical realisation meets the requirements, that the system is fit for its mission and that its results remain interpretable under changes in configuration and environment \cite{iso15288,ieee1012}.
+
+In RF monitoring, an apparently plausible spectral estimate may be affected by sample loss, saturation, image responses, calibration errors or an unrepresentative observation strategy. The NTIA report on monitoring sensors highlights precisely the need to characterise RF hardware rather than focus exclusively on data infrastructure \cite{ntia2015}. The detection experiments of \textcite{solc2018} further show that purely theoretical or simulated models may omit effects of real receivers.
+
+\begin{keybox}
+\textbf{Central problem.} How can a functional SDR implementation be turned into a set of \textbf{justified capability claims}, each linked to requirements, operating conditions, test procedures, uncertainty, reproducible evidence and rules for updating or revoking its validity?
+\end{keybox}
+
+\subsection{Objective, scope and guiding questions}
+\textbf{General objective:} to review methodologies applicable to the implementation and assurance stage of SDR-based systems, assessing their usefulness for solving problems of traceability, experimental credibility, measurement reliability, validity limits and maintenance of the validation status.
+
+\textbf{Specific objectives:} (i) to place the problem within the reference pipeline; (ii) to define the classes of evidence required; (iii) to study documented frameworks and methodologies; (iv) to relate each method to problems and limitations; and (v) to propose an integrated process amenable to future application and evaluation.
+
+The analysis focuses on SDR systems for reception, monitoring and estimation of RF quantities. Where a system includes transmission, adaptive control, complex networks or critical uses, controls specific to those functions must be added. No general reference, by itself, turns the proposals of this report into regulatory requirements.
+
+\subsection{Sources and interpretation criteria}
+The three documents provided were examined directly: architecture and pipeline \texttt{z0} \cite{z0}; life cycle, validity rules and evidence \texttt{z1} \cite{z1}; characterisation and measurement procedures \texttt{z2} \cite{z2}. They were checked against publisher pages, institutional repositories and standards-body documents corresponding to the external references in the bibliography. The text distinguishes three levels: \emph{explicitly documented content}, \emph{external literature finding} and \emph{methodological synthesis proposed by this review}.
+
+\begin{limitbox}
+\textbf{Relevant documentary limitation.} All three \texttt{Zn} documents identify \texttt{00 sdr sensor design} as the authority on the capture plan, estimators, occupancy detector, calibration and release rules for the two current outputs. However, that file was not provided in full. This report therefore \textbf{does not attribute any additional algorithms or parameters to that document}; it uses only what the \texttt{Zn} documents state about it. Nor does it experimentally validate the designs described.
+\end{limitbox}
+
+\section{Locating the problem: reference pipeline and post-design adjustment}
+\subsection{Functional pipeline documented in \texttt{z0}}
+Section 4 of \texttt{z0} describes seven main functions, although its figure caption uses the expression \enquote{six stages}: (1) wideband acquisition and conditioning; (2) channelisation, isolation and tracking; (3) optional per-channel demodulation and identification; (4) estimation of quantities; (5) capability validation and suppression; (6) comparison/alert logic; and (7) reporting and evidence preservation \cite{z0}. In the current scope only \emph{FM channel occupancy} and \emph{calibrated received power} are required; the system does not issue formal autonomous regulatory decisions \cite{z0,z1,z2}.
+
+The six-stage carrier-frequency pipeline that appears in \texttt{z1}/\texttt{z2} is a \textbf{specific candidate procedure}, distinct from the system pipeline of \texttt{z0}; carrier frequency is not a currently required output \cite{z1,z2}. This distinction avoids extrapolating the procedure for one quantity to all system capabilities.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={font=\sffamily\footnotesize}, >=Stealth,
+ base/.style={draw=line,fill=light,rounded corners=2pt,minimum height=10mm,align=center,text width=5.65cm,inner sep=4pt},
+ gate/.style={draw=teal,fill=teal!9,rounded corners=2pt,minimum height=10mm,align=center,text width=5.65cm,inner sep=4pt}]
+\node[base] (a) {\textbf{1 · Acquisition and conditioning}\\I/Q, configuration, capture integrity};
+\node[base,below=of a] (b) {\textbf{2 · Channelisation and tracking}\\RF regions, channels, persistence};
+\node[base,below=of b] (c) {\textbf{3 · Optional demodulation/identification}\\Only for admitted quantities or diagnostics};
+\node[base,below=of c] (d) {\textbf{4 · Estimation of quantities}\\FM occupancy and calibrated power in current scope};
+\node[gate,below=of d] (e) {\textbf{5 · Validity and release gate}\\Per-output states; retention of suppressed results};
+\node[base,below=of e] (f) {\textbf{6 · Comparison and alerts}\\Technical support, no autonomous enforcement decision};
+\node[base,below=of f] (g) {\textbf{7 · Reports and evidence}\\Metadata, results, traceability and archive};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[->,line width=.8pt,teal] (\x)--(\y);
+\node[draw=amber,fill=lightamber,rounded corners=2pt,align=left,text width=4.3cm,inner sep=6pt,right=15mm of d] (ass) {\textbf{Post-design assurance (proposal)}\\Requirements and risks\\Simulation and credibility\\RF / HIL / field tests\\Uncertainty and coverage\\Evidence dossier\\Changes and revalidation};
+\draw[->,dashed,amber,thick] (ass.west) -- (d.east);
+\draw[->,dashed,amber,thick] (ass.west |- e.east) -- (e.east);
+\draw[->,dashed,amber,thick] (ass.south west) to[out=230,in=0] (g.east);
+\end{tikzpicture}
+\caption{Functional pipeline \emph{extracted and synthesised} from \texttt{z0}, with a cross-cutting post-design assurance layer \emph{proposed in this review}. It is not an original figure from the source document.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Proposed adjustments to \texttt{z0}}
+The review suggests \textbf{not replacing} the seven operational functions, but adding a cross-cutting evidence and validation cycle to them. The adjustments are:
+\begin{enumerate}
+\item \textbf{Requirement-based verification gates}: a test must identify the requirement, version, conditions, reference, threshold and owner \cite{ieee1012,iso15288}.
+\item \textbf{Simulation credibility before inferring real behaviour}: model, data, assumptions, limits and contrastive validation \cite{nasa7009,asmevv40}.
+\item \textbf{Separation of state domains}: estimation, measurement validity, evidence completeness, node status and result assessment are not equivalent \cite{z1}.
+\item \textbf{Preservation of result lineage}: each computation points to its capture, algorithm version, calibration, instrument and test \cite{iso15026,omgsacm,sigmf}.
+\item \textbf{Domain-conditioned acceptance}: explicitly declare the ranges and situations that were tested, failed, are uncertain or are not covered \cite{nasa7009,dodvva}.
+\item \textbf{Impact-based revalidation}: changes in hardware, model, software, calibration or site trigger an assessment of whether the evidence is still valid, rather than automatic acceptance or indiscriminate repetition of the whole programme \cite{ieee1012,iso15288}.
+\end{enumerate}
+
+\section{Post-design implementation problems}
+\subsection{Operational definition of the problems}
+Table \ref{tab:problems} is an analytical taxonomy of this report. \enquote{Critical} means that its failure may invalidate a central capability claim; the final priority depends on the purpose of the system.
+
+\begin{table}[H]\footnotesize\centering
+\caption{Problems, consequences and documentary support}\label{tab:problems}
+\begin{tabularx}{\textwidth}{@{}p{.7cm}p{3.15cm}X p{2.65cm}@{}}\toprule
+\textbf{ID}&\textbf{Problem}&\textbf{Consequence if not controlled}&\textbf{Main sources}\\\midrule
+P1&Requirements without observable criteria&Functionality implemented without evidence of acceptance or fitness for use&\cite{iso15288,ieee1012}\\
+P2&Unrepresentative simulation&Synthetic successes are extrapolated to unmodelled hardware/physical channels&\cite{nasa7009,solc2018}\\
+P3&Acquisition integrity and RF limitations&Plausible results derived from saturation, losses or artefacts&\cite{ntia2015,z2}\\
+P4&Incomplete calibration and uncertainty&Relative levels or quality indicators are mistaken for traceable measurements&\cite{gum,iso17025,z1}\\
+P5&Poorly reproducible or comparable tests&Results cannot be repeated nor causes of differences isolated&\cite{solc2018,nist2022}\\
+P6&Insufficiently delimited validated domain&A capability is used outside the conditions actually supported&\cite{nasa7009,dodvva}\\
+P7&Scattered or modifiable evidence&The technical claim cannot be reconstructed or audited&\cite{iso15026,omgsacm,z1}\\
+P8&Conformity confused with certification&Automatic comparisons are presented as legal decisions or formal accreditation&\cite{jcgm106,iso17025,z0}\\
+P9&Changes without impact reassessment&Validations are inherited from a technically different configuration&\cite{ieee1012,z1}\\
+P10&Unsupervised field operation&Drift, reference, network or storage failures erode validity&\cite{z1,ntia2015}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validity is a conditional claim, not an absolute property}
+For a requirement $R_i$, let $\boldsymbol\theta$ be a vector of RF, environmental and configuration conditions:
+\begin{equation}
+\boldsymbol\theta=(f_{\mathrm{RF}},P_{\mathrm{in}},\mathrm{SNR},G,f_s,T_{\mathrm{obs}},\mathcal I,\mathcal H,\ldots).
+\end{equation}
+We define a \emph{declared} domain $D_i$ and a set of \emph{actually tested} conditions $D_i^{\mathrm{test}}$. The claim to be supported is that $R_i$ is satisfied over $D_i$, but tests over a finite subset $D_i^{\mathrm{test}}$ \textbf{do not automatically prove} the universal proposition
+\begin{equation}
+\forall\boldsymbol\theta\in D_i:\quad R_i(\boldsymbol\theta)=\mathrm{true}.
+\end{equation}
+Extending from tested conditions to others must be justified through model assumptions, sensitivity analysis, margins, uncertainty and risk; otherwise it must be declared not evaluated \cite{nasa7009,dodvva}. The acceptance criterion must distinguish \emph{passed}, \emph{conditional}, \emph{failed} and \emph{not evaluated}. In a time-based monitoring application, the sampling and revisit scheme also bounds what can be claimed about occupancy \cite{itursm1880,itursm2256}.
+
+\subsection{The simulation--laboratory--field transition}
+The numerical validity of an algorithm, its fidelity as an RF model and its performance on a real receiver are different objects of evaluation. The methodology of \textcite{solc2018} combines simulation and physical tests for reproducible comparisons of detectors. NIST studies the repeatability of telecommunication testbeds, where configuration and instrumentation condition the results \cite{nist2022}. None of these precedents allows one to infer that a laboratory test fully replicates the propagation, interference and long-term operation of a deployment.
+
+\section{Frameworks and methodologies: description and contribution}
+\subsection{Requirement-based V\&V: ISO/IEC/IEEE 15288 and IEEE 1012}
+\textbf{Purpose:} to manage life-cycle processes and verify that engineering products meet requirements while validating fitness for the intended use. ISO/IEC/IEEE 15288 provides a process structure; IEEE 1012 develops V\&V processes for systems, software and hardware \cite{iso15288,ieee1012}.
+
+\textbf{Transferable procedure:} identified requirements $\rightarrow$ V\&V plans and methods $\rightarrow$ component and integration tests $\rightarrow$ recording of results $\rightarrow$ resolution of non-conformities $\rightarrow$ acceptance decision. \textbf{Contribution to P1, P5, P7 and P9:} structure, bidirectional traceability, version control and explicit decisions. \textbf{Limitation:} it does not prescribe RF calibration procedures nor demonstrate the accuracy of a specific detector.
+
+\subsection{VVUQ and NASA-STD-7009B: credibility of models and simulations}
+\textbf{Purpose:} to communicate rigorously how much confidence a result that depends on models and simulations deserves; edition B of the NASA standard was published in 2024 \cite{nasa7009}. It covers control of the context of use, verification, validation, data and credibility factors.
+
+\textbf{Transferable procedure:} identify the decision and purpose $\rightarrow$ document the model and assumptions $\rightarrow$ verify the implementation $\rightarrow$ validate against relevant physical data $\rightarrow$ analyse uncertainties $\rightarrow$ declare limitations. \textbf{Contribution to P2 and P6:} it prevents mistaking an internally correct simulation for an experimentally confirmed prediction. \textbf{Limitation:} it requires high-quality comparison experiments and does not set a single universal credibility threshold for SDR.
+
+\subsection{VV\&A: accreditation of the use of models and simulations}
+\textbf{Purpose:} to assess whether a model is acceptable for a \emph{specific use}; the DoD maintains an institutional guide on verification, validation and accreditation of models and simulations \cite{dodvva}. \emph{Accreditation} here means acceptance of the use of a model by the relevant authority, not automatic accreditation of the laboratory or the RF system.
+
+\textbf{Transferable procedure:} statement of intended use $\rightarrow$ risks and credibility needs $\rightarrow$ V\&V plan $\rightarrow$ independent analysis of evidence $\rightarrow$ acceptance, acceptance with restrictions or rejection. \textbf{Contribution to P2, P6 and P8:} it favours conditional claims. \textbf{Limitation:} it must be adapted, since its institutional structure does not transfer wholesale to a research prototype.
+
+\subsection{ASME V\&V 40: risk-proportionate sufficiency of evidence}
+\textbf{Purpose:} to determine the credibility required of a model according to its role in a decision and the consequences of a wrong decision. The standard was created for medical devices, not for SDR \cite{asmevv40}.
+
+\textbf{Transferable procedure:} establish the \emph{context of use} $\rightarrow$ estimate the risk of the model-based decision $\rightarrow$ set credibility goals $\rightarrow$ select activities $\rightarrow$ gather and judge evidence. \textbf{Contribution to P2, P6 and P8:} it provides a proportionality rule for testing effort. \textbf{Limitation:} it must not be presented as an SDR conformity standard; adopting it would be an \emph{explicit conceptual transfer}.
+
+\subsection{Metrology: GUM, JCGM 106 and ISO/IEC 17025}
+\textbf{Purpose:} to quantify measurement uncertainty, manage traceability and set competence requirements for testing/calibration \cite{gum,jcgm106,iso17025}. Type A and Type B uncertainties are separated and combined through an explicit sensitivity and covariance model:
+\begin{equation}
+ u_c^2(y)=\sum_i c_i^2 u_i^2+2\sum_{i<j}c_i c_j\,\operatorname{cov}(x_i,x_j),\qquad U=k\,u_c.
+\end{equation}
+\textbf{Transferable procedure:} define the quantity and reference plane $\rightarrow$ RF chain calibration $\rightarrow$ uncertainty budget $\rightarrow$ verification $\rightarrow$ comparison with specifications under a declared decision rule. \textbf{Contribution to P3, P4 and P8:} it distinguishes a sample/estimate from a calibrated measurement and, subsequently, from a conformity decision. \textbf{Limitation:} ISO/IEC 17025 addresses laboratory competence; it does not constitute automatic certification of each SDR product.
+
+\subsection{SDR-specific experimental testing}
+\textbf{Šolc, Mohorčič and Fortuna (2018).} They propose a \textbf{seven-step} methodology for evaluating detectors by simulation, laboratory testing or both: selection of methods and form of evaluation, common formalisation, signal and noise models, implementation, experimental setup, test procedures and analysis of results. The comparison includes energy, covariance, eigenvalue and cyclostationary detectors, considering sensitivity, noise uncertainty and complexity \cite{solc2018}. \textbf{Contribution to P2, P3 and P5:} comparable and reproducible tests; \textbf{limitation:} specific to detection, not to the full system cycle.
+
+\textbf{Silva et al. (2021).} They propose conformance testing of cognitive radios from the perspectives of \emph{functionalities} and \emph{limits}, linking abstract definitions, executable tests and evaluation on a test platform \cite{silva2021}. \textbf{Contribution to P1, P5 and P8:} translation of requirements into conformance tests; \textbf{limitation:} their specific demonstration does not certify other SDR architectures.
+
+\textbf{NTIA and NIST.} NTIA TR-15-519 describes RF characteristics and tests of commercial sensors for monitoring \cite{ntia2015}. Quimby et al. (2022) present a method for assessing the repeatability of a telecommunication testbed \cite{nist2022}. \textbf{Contribution to P3, P4 and P5:} procedures and criteria for experimental hardware evidence. \textbf{Limitation:} specifications and thresholds must be chosen according to the intended use.
+
+\subsection{Assurance cases: ISO/IEC/IEEE 15026-2 and OMG SACM}
+\textbf{Purpose:} to structure an argument based on claims, strategies, assumptions and evidence. The 15026-2:2022 standard sets requirements for the structure of assurance cases; SACM 2.3 provides a metamodel for exchanging and representing such arguments \cite{iso15026,omgsacm}.
+
+\textbf{Transferable procedure:} capability claim $\rightarrow$ decomposition into sub-claims $\rightarrow$ evidence linked to tests, calibration and configuration $\rightarrow$ review of the argument and its limitations. \textbf{Contribution to P6, P7, P8 and P9:} auditability and explicit management of the validity of claims. \textbf{Limitation:} a well-structured argument does not replace sufficient testing nor does it constitute a legal certificate by itself.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,font=\sffamily\footnotesize,node distance=7mm,box/.style={draw=navy,rounded corners=2pt,fill=light,align=center,minimum height=11mm,inner sep=4pt,text width=5.8cm},ev/.style={draw=teal,fill=teal!9,rounded corners=2pt,align=center,minimum height=11mm,inner sep=4pt,text width=5.8cm}]
+\node[box] (claim) {\textbf{Claim C1}\par Calibrated power within $\pm\varepsilon$ over the declared domain};
+\node[box,below=of claim] (arg) {\textbf{Argument}\par Integrity, RF reference, estimation and validity sufficiently demonstrated};
+\node[ev,below left=10mm and 7mm of arg,text width=3.25cm] (ev1) {\textbf{E1: calibration}\par Reference plane, date and $u_c$};
+\node[ev,below right=10mm and 7mm of arg,text width=3.25cm] (ev2) {\textbf{E2: tests}\par Error, repeatability, linearity};
+\node[ev,below=26mm of arg,text width=3.25cm] (ev3) {\textbf{E3: integrity}\par I/Q, clipping, versions};
+\draw[->,thick,teal] (claim)--(arg);
+\draw[->,teal] (arg.south) to[out=245,in=90] (ev1.north);
+\draw[->,teal] (arg.south) to[out=295,in=90] (ev2.north);
+\draw[->,teal] (arg.south) -- (ev3.north);
+\end{tikzpicture}
+\caption{Illustrative example of an assurance argument for an SDR capability. It is a conceptual adaptation of assurance-case approaches, not a certification or a performed test.}
+\end{figure}
+
+\subsection{Interoperability and preservation of observations: SigMF and SCOS}
+SigMF defines a format for digital samples with metadata to facilitate the exchange and reconstruction of acquisitions \cite{sigmf}. SCOS, promoted by NTIA, addresses standardised control of and access to monitoring sensors \cite{scos}. Both serve the \emph{infrastructure} for traceability and test repetition, but they do not replace metrological validation of what is recorded. \textbf{Contribution to P5 and P7}, and support for P9/P10 through data and interface management.
+
+\section{Mapping problems, methodologies and evidence}
+Table \ref{tab:map} summarises \textbf{mitigation mechanisms}, not normative equivalences. \enquote{Primary} denotes the main framework; \enquote{support}, a complementary mechanism.
+\small
+\begin{longtable}{@{}p{.8cm}p{5.6cm}p{\dimexpr\textwidth-6.4cm-4\tabcolsep\relax}@{}}\caption{Methodological map for the post-design stage}\label{tab:map}\\\toprule
+\textbf{ID}&\textbf{Mitigation frameworks}&\textbf{Expected evidence and decision}\\\midrule\endfirsthead
+\toprule \textbf{ID}&\textbf{Mitigation frameworks}&\textbf{Expected evidence and decision}\\\midrule\endhead
+P1&15288 + IEEE 1012 (primary); Silva (support)&Requirement--test--criterion--result matrix; acceptance or non-conformity.\\
+P2&NASA-STD-7009B + VVUQ (primary); ASME V\&V 40 (support)&Report on model, assumptions, fidelity, experimental comparison and uncertainty.\\
+P3&NTIA TR-15-519 (primary); Šolc et al. (support)&RF characterisation, saturation/loss logs and controlled tests.\\
+P4&GUM + ISO/IEC 17025 (primary); JCGM 106 (support)&Calibration model, budget $U$ and appropriate interpretation rule.\\
+P5&Šolc et al. + NIST (primary); SigMF (support)&Data, scenarios, versions, statistics and repeatable tests.\\
+P6&VV\&A + NASA-STD-7009B (primary); assurance case (support)&Validated domain, restrictions, risk and conditional acceptance.\\
+P7&15026-2 + SACM (primary); SigMF (support)&Claims linked to immutable/versioned evidence.\\
+P8&JCGM 106 + ISO/IEC 17025 (primary); Silva (support)&Separation of technical comparison, conformity and formal certification.\\
+P9&IEEE 1012 + 15288 (primary); assurance case (support)&Impact analysis, regression plan and revalidation decision.\\
+P10&15288 + operational controls of \texttt{z1} (primary)&Checks, degradation alerts, history and controlled release.\\\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Maturity of solutions and residual limitations}
+\begin{table}[H]\footnotesize\centering
+\caption{Qualitative assessment of the evidence examined}\label{tab:maturity}
+\begin{tabularx}{\textwidth}{@{}p{3.65cm}p{2.95cm}X@{}}\toprule
+\textbf{Area}&\textbf{Framework maturity}&\textbf{Limitation not resolved by the framework}\\\midrule
+Requirements and V\&V&Established (standards)&RF thresholds derive from the intended use; 15288 does not prescribe them.\\
+Simulation credibility&Established as an approach&Fidelity and coverage of real scenarios require specific evidence.\\
+Calibration and uncertainty&Established (metrology)&RF sources, correlations and drift must be characterised on the real system.\\
+SDR detection testing&Published and demonstrated methodology&Generalisation to other algorithms, hardware and environments is not automatic.\\
+Cognitive radio conformance&Research proposal with case study&Not equivalent to a universal SDR certification procedure.\\
+Assurance cases&Established as a structure&Quality and sufficiency of evidence remain to be demonstrated and reviewed.\\
+Coverage and continuous revalidation&Open integration problem&Test selection and change impact depend on domain/risk.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proposed post-design assurance pipeline}
+\subsection{Process and decision gates}
+An \emph{iterative, risk-based} flow is proposed, compatible with the functional pipeline of \texttt{z0} but without replacing the procedures required by the baseline. Each gate may end as \emph{passed, conditional, not evaluated or rejected}. There is no automatic promotion from simulation to real operation.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,font=\sffamily\footnotesize,node distance=4.5mm,
+ n/.style={draw=line,fill=light,rounded corners=2pt,align=center,text width=10.8cm,minimum height=10mm,inner sep=4pt},
+ gate/.style={draw=teal,fill=teal!10,rounded corners=2pt,align=center,text width=10.8cm,minimum height=10mm,inner sep=4pt},
+ stop/.style={draw=amber,fill=lightamber,rounded corners=2pt,align=center,text width=10.8cm,minimum height=10mm,inner sep=4pt}]
+\node[n] (s0) {\textbf{E0 · Baseline}\\Requirements, criticality, configuration, quantities, criteria and test plan};
+\node[gate,below=of s0] (s1) {\textbf{E1 · Functional verification}\\Unit tests, integration, I/Q integrity and algorithms};
+\node[n,below=of s1] (s2) {\textbf{E2 · VVUQ of simulations}\\Models, assumptions, comparison and credibility domain};
+\node[n,below=of s2] (s3) {\textbf{E3 · RF characterisation and calibration}\\References, linearity, sensitivity, corrections and uncertainty};
+\node[n,below=of s3] (s4) {\textbf{E4 · Integrated tests}\\Conducted laboratory, HIL/OTA, field and repeatability};
+\node[gate,below=of s4] (s5) {\textbf{E5 · Sufficiency judgement}\\Coverage, failures, residual risk and validated domain per requirement};
+\node[gate,below=of s5] (s6) {\textbf{E6 · Argument and release}\\Assurance case, review and acceptance with explicit scope};
+\node[stop,below=of s6] (s7) {\textbf{E7 · Operation and changes}\\Monitoring, periodic checks and impact-based revalidation};
+\foreach \x/\y in {s0/s1,s1/s2,s2/s3,s3/s4,s4/s5,s5/s6,s6/s7} \draw[->,teal,thick](\x)--(\y);
+\draw[->,dashed,amber,thick] (s5.east) -- ++(.5,0) |- (s2.east);
+\node[anchor=west,text=amber,fill=white,font=\scriptsize\sffamily] at ($(s5.east)+(.38,.36)$) {insufficient};
+\draw[->,dashed,amber,thick] (s7.west) -- ++(-.48,0) |- (s1.west);
+\node[anchor=east,text=amber,fill=white,font=\scriptsize\sffamily] at ($(s7.west)+(-.37,-.22)$) {change};
+\end{tikzpicture}
+\caption{Proposed post-design assurance process based on V\&V, VVUQ, VV\&A, metrology and assurance cases. The return paths represent iterative review, not automatic failures.}
+\end{figure}
+
+\subsection{Environments and evidence: staging without automatic extrapolation}
+\begin{table}[H]\footnotesize\centering
+\caption{Test scenarios and their evidential value}\label{tab:environments}
+\begin{tabularx}{\textwidth}{@{}p{2.5cm}X X@{}}\toprule
+\textbf{Environment}&\textbf{What it can demonstrate}&\textbf{Claim it does NOT support by itself}\\\midrule
+Signal/DSP simulation&Algorithm correctness for modelled cases&Accuracy on an uncharacterised physical receiver\\
+I/Q playback&Repeatability of processing with existing captures&Receiver integrity and behaviour in continuous operation\\
+Conducted RF laboratory&Equipment response under reference conditions&Representativeness of field propagation and interference sources\\
+HIL / channel emulation&Integration in controlled, emulator-dependent scenarios&Full equivalence with the deployment scenario\\
+OTA / field&Real behaviour under observed conditions&Universal validity at stations, dates or environments not measured\\
+Supervised operation&Stability and degradation observed over time&Absence of unobserved failures\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Minimum dossier artefacts}
+A practicable and auditable set of outputs for E0--E7 is:
+\begin{enumerate}
+\item \textbf{Implementation baseline:} identifiers of equipment, RF chain, firmware, software, parameters, versions and responsibilities.
+\item \textbf{Traceability matrix:} requirement $\leftrightarrow$ procedure $\leftrightarrow$ test $\leftrightarrow$ evidence $\leftrightarrow$ decision.
+\item \textbf{Test plan and risk model:} conditions to explore, sampling, repetition, references, completion and escalation criteria.
+\item \textbf{Evidence package:} relevant I/Q and metadata, results, uncertainty, calibration, logs, scripts, environment, hashes and identifiers.
+\item \textbf{Capability domain record:} variables, tested ranges, metrics, limitations, conditional zones and unevaluated conditions.
+\item \textbf{Assurance argument:} claims, strategies, justification, evidence and residual risks.
+\item \textbf{Verification and change history:} validity period, incidents, regressions and revalidation decisions.
+\end{enumerate}
+\textbf{Traceability rule:} a reprocessed result must have a new identifier and link to the source observation; a new limit assessment must not overwrite the original measurement \cite{z1}. SigMF can be used to encode acquisition data and metadata, but it does not by itself cover all the links of a dossier \cite{sigmf}.
+
+\subsection{Acceptance and coverage criteria without false certainty}
+For quantitative results, tests should document at least error, dispersion, reference, uncertainty and conditions. For detection, it is advisable to report $P_D$, $P_{FA}$ and their statistical intervals over the set of scenarios, as well as acquisition failures. For a comparison-with-limit decision, the treatment of uncertainty and decision risk is grounded in JCGM 106 \cite{jcgm106}; a heuristic software \emph{score} must not be confused with metrological uncertainty \cite{z1,z2}.
+
+A \textbf{per-requirement acceptance report} would contain: (1) the exact claim; (2) version and configuration; (3) tested range; (4) results and dispersion; (5) instrumentation and references; (6) uncertainty and limits; (7) decision and justification; (8) usage restrictions; (9) revalidation triggers. Absence of data is declared \emph{not evaluated}; it is not turned into a passed test.
+
+\section{Discussion: scope and research opportunities}
+\subsection{What is methodologically solved}
+The literature provides formal processes for organising requirements, verification, conformance testing, uncertainty budgets, versions and evidence \cite{ieee1012,gum,iso15026}. Likewise, reproducible experimental procedures exist for spectrum sensing and RF characterisation \cite{solc2018,ntia2015,silva2021}. The challenge is not to invent a new methodology from scratch for each of these functions.
+
+\subsection{What requires adaptation or further research}
+Integration problems persist for particular SDR systems: (i) quantified transfer between simulations and OTA measurements; (ii) sufficiently representative coverage of RF and temporal dimensions; (iii) mechanisms to detect when a change invalidates prior evidence; (iv) aggregation of heterogeneous results; (v) keeping capability arguments up to date without disproportionate manual work. The general frameworks recognise these problems but do not offer universal SDR parameters to solve them \cite{nasa7009,asmevv40,nist2022}.
+
+\begin{keybox}
+\textbf{Methodological hypothesis for future work (formulated by this review):} an implementation that maintains computable links between requirements, operational domains, configurations, tests, uncertainties and evidence will make it possible to delimit more consistently which claims about an SDR system remain supported after changes to the hardware, software or environment, compared with a process based solely on independent test reports. \textbf{This hypothesis has not been evaluated here}.
+\end{keybox}
+
+\section{Conclusions}
+The post-design implementation of an SDR system is a different task from \enquote{getting a pipeline to work}. It involves demonstrating which performance requirements are met, with what levels of error and uncertainty, under which configurations and conditions, and preserving sufficient evidence to review the conclusion. The combination of requirement-based V\&V, VVUQ, VV\&A, RF characterisation, metrology and assurance cases offers a technically defensible framework, although none of the methodologies examined solves all of these problems on its own.
+
+The \texttt{z0} pipeline is suitable as a \textbf{reference functional architecture}, but for the purpose of this research it must be complemented with a \textbf{cross-cutting assurance and revalidation layer}. \texttt{z1} provides an explicit separation between measurement status, operational status, evidence and assessment; \texttt{z2} develops platform limits and reference technical procedures. In the FM case addressed by those documents, the current scope is \emph{calibrated screening} of occupancy and power, without autonomous formal compliance certification.
+
+The main identifiable gap is one of \textbf{methodological integration}: turning simulation, laboratory, HIL and field tests into a dossier linked to capability claims, with documented validity domains and review rules in the face of changes. This review justifies studying that approach, but does not yet demonstrate its superiority over other methodologies nor provide quantitative evidence of its efficiency. The next research step would be to implement the process on a concrete SDR system and evaluate coverage, reproducibility, costs, detection of invalidations and the quality of acceptance decisions.
+
+\clearpage
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\nocite{z0,z1,z2}
+\printbibliography[heading=none]
+\end{document}
