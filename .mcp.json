@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "gr_design": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/.venv/bin/python",
+      "args": ["-m", "radiomaster.gr_design.server"],
+      "env": {"PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/src"}
+    },
+    "sdr_gateway": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/.venv/bin/python",
+      "args": ["-m", "radiomaster.sdr_gateway.server"],
+      "env": {"PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/src"}
+    },
+    "radiowiki": {
+      "type": "stdio",
+      "command": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/.venv/bin/python",
+      "args": ["-m", "radiomaster.radiowiki.server"],
+      "env": {"PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}/radiomaster_gr/src"}
+    }
+  }
+}

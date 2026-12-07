@@ -40,8 +40,13 @@ def check(name: str, cond: bool, detail: str = "") -> bool:
 
 def params(server: str, extra_env: dict | None = None) -> StdioServerParameters:
     c = MCP_CFG[server]
-    return StdioServerParameters(command=c["command"], args=c["args"],
-                                 env={**os.environ, **c.get("env", {}), **(extra_env or {})})
+
+    def expand(value: str) -> str:  # .mcp.json variable, expanded by Claude Code
+        return value.replace("${CLAUDE_PROJECT_DIR:-.}", str(ROOT))
+
+    env = {k: expand(v) for k, v in c.get("env", {}).items()}
+    return StdioServerParameters(command=expand(c["command"]), args=c["args"],
+                                 env={**os.environ, **env, **(extra_env or {})})
 
 
 async def call(s: ClientSession, tool: str, **kw) -> dict:

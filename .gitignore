@@ -10,3 +10,4 @@ __pycache__/
 *.h5
 radiomaster_gr/workspace/
 radiomaster_gr/runtime/
+.claude/settings.local.json

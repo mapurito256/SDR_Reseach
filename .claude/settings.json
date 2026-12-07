@@ -1,0 +1,50 @@
+{
+  "enabledMcpjsonServers": [
+    "gr_design",
+    "sdr_gateway",
+    "radiowiki"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__gr_design",
+      "mcp__radiowiki",
+      "mcp__sdr_gateway__list_devices",
+      "mcp__sdr_gateway__policy_show",
+      "mcp__sdr_gateway__rx_capture",
+      "mcp__sdr_gateway__request_tx",
+      "mcp__sdr_gateway__tx_status",
+      "mcp__sdr_gateway__stop_tx",
+      "mcp__sdr_gateway__emergency_stop",
+      "Bash(radiomaster_gr/scripts/verify_mcp_usage.py:*)",
+      "Bash(radiomaster_gr/.venv/bin/python radiomaster_gr/scripts/selftest.py:*)",
+      "Bash(python3 radiomaster_gr/scripts/verify_mcp_usage.py:*)",
+      "Bash(radiomaster_gr/.venv/bin/python radiomaster_gr/scripts/verify_mcp_usage.py:*)"
+    ],
+    "ask": [
+      "mcp__sdr_gateway__transmit"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/radiomaster_gr/hooks/guard_gnuradio.py"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/radiomaster_gr/hooks/prompt_reminder.py"
+          }
+        ]
+      }
+    ]
+  }
+}
