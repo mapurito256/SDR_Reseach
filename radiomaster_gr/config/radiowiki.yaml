@@ -1,0 +1,9 @@
+# RadioWiki-GR (simple RAG). Paths are relative to the project root (SDR_Research/).
+sources:
+  - References_docs
+exclude:
+  - References_docs/radiomaster_workflow_src   # build sources of the PDF
+extensions: [".md", ".pdf", ".txt"]
+prefer_markdown_over_pdf: true   # skip X.pdf when an X.md exists anywhere in the sources
+chunk_chars: 1400
+overlap_chars: 250

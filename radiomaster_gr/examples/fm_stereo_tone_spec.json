@@ -1,0 +1,29 @@
+{
+  "name": "fm_stereo_tone",
+  "title": "FM stereo test vector: L=1 kHz, R=3 kHz, pilot 9 %, 75 kHz max deviation",
+  "description": "Reference spec for agents. MPX = 0.45(L+R) + 0.45(L-R) sin(2wp t) + 0.09 sin(wp t); FM with k = 2*pi*75e3/fs. Output: complex baseband at samp_rate, 2 s.",
+  "variables": {"samp_rate": 480000, "max_dev": 75000, "pilot_level": 0.09, "dur_s": 2},
+  "blocks": [
+    {"name": "left",   "id": "analog_sig_source_x", "params": {"type": "float", "samp_rate": "samp_rate", "waveform": "analog.GR_SIN_WAVE", "freq": 1000, "amp": 1.0}},
+    {"name": "right",  "id": "analog_sig_source_x", "params": {"type": "float", "samp_rate": "samp_rate", "waveform": "analog.GR_SIN_WAVE", "freq": 3000, "amp": 1.0}},
+    {"name": "sum_lr", "id": "blocks_add_xx", "params": {"type": "float", "num_inputs": 2}},
+    {"name": "dif_lr", "id": "blocks_sub_xx", "params": {"type": "float", "num_inputs": 2}},
+    {"name": "g_mono", "id": "blocks_multiply_const_vxx", "params": {"type": "float", "const": 0.45}},
+    {"name": "g_diff", "id": "blocks_multiply_const_vxx", "params": {"type": "float", "const": 0.45}},
+    {"name": "sub38",  "id": "analog_sig_source_x", "params": {"type": "float", "samp_rate": "samp_rate", "waveform": "analog.GR_SIN_WAVE", "freq": 38000, "amp": 1.0}},
+    {"name": "dsbsc",  "id": "blocks_multiply_xx", "params": {"type": "float", "num_inputs": 2}},
+    {"name": "pilot",  "id": "analog_sig_source_x", "params": {"type": "float", "samp_rate": "samp_rate", "waveform": "analog.GR_SIN_WAVE", "freq": 19000, "amp": "pilot_level"}},
+    {"name": "mpx",    "id": "blocks_add_xx", "params": {"type": "float", "num_inputs": 3}},
+    {"name": "fm_mod", "id": "analog_frequency_modulator_fc", "params": {"sensitivity": "2*3.141592653589793*max_dev/samp_rate"}},
+    {"name": "head",   "id": "blocks_head", "params": {"type": "complex", "num_items": "int(samp_rate*dur_s)"}},
+    {"name": "sink",   "id": "blocks_file_sink", "params": {"type": "complex", "file": "fm_stereo_tone.cf32"}}
+  ],
+  "connections": [
+    "left:0 -> sum_lr:0", "right:0 -> sum_lr:1",
+    "left:0 -> dif_lr:0", "right:0 -> dif_lr:1",
+    "sum_lr:0 -> g_mono:0", "dif_lr:0 -> g_diff:0",
+    "g_diff:0 -> dsbsc:0", "sub38:0 -> dsbsc:1",
+    "g_mono:0 -> mpx:0", "dsbsc:0 -> mpx:1", "pilot:0 -> mpx:2",
+    "mpx:0 -> fm_mod:0", "fm_mod:0 -> head:0", "head:0 -> sink:0"
+  ]
+}

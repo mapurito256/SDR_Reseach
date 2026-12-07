@@ -8,3 +8,5 @@ __pycache__/
 *.sigmf-data
 *.npy
 *.h5
+radiomaster_gr/workspace/
+radiomaster_gr/runtime/

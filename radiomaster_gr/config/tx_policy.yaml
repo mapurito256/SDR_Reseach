@@ -1,0 +1,25 @@
+# TX/RX policy of the SDR Gateway (RadioMaster-GR).
+# Edited and signed off by the HUMAN operator of record. Agents must not edit
+# this file (a PreToolUse hook blocks Write/Edit on it).
+#
+# Default: NO transmission is allowed (empty allow-list). To enable conducted
+# tests, add a range, e.g. [96.0e6, 96.2e6], and confirm the rig below.
+
+operator: "set-your-name"
+conducted_only: true            # 50-ohm load / attenuators, no antenna
+rig_confirmed_conducted: false  # set true only after physically checking the rig
+
+tx:
+  allowed_ranges_hz: [96.0e6, 96.2e6]         # e.g. [[96.0e6, 96.2e6]]
+  max_duration_s: 100            # el 
+  allow_rf_amp: false           # HackRF +14 dB TX amplifier
+  max_if_gain_db: 10            # HackRF TX VGA (0-47 dB)
+  max_iq_peak: 0.9              # digital level cap (|x| of the I/Q file)
+  sample_rate_range_hz: [2.0e6, 20.0e6]   # HackRF supported range
+  require_human_approval: true  # approve_tx CLI, run by the human
+  approval_ttl_s: 600
+
+rx:
+  max_duration_s: 100
+  sample_rate_range_hz: [2.0e6, 20.0e6]
+  freq_range_hz: [1.0e6, 6.0e9]
