@@ -1,0 +1,1069 @@
+{
+  "generated": "2026-12-09",
+  "reconstruction_rule": "body = text after the first occurrence of '-->\\n\\n' in each section file; original = concatenation of bodies in manifest order",
+  "moves": [
+    {
+      "from": "Prototype-development Engine.md",
+      "to": "01_methodology_and_definition/Workflow_prototype_development_engine.md",
+      "sha256": "54e7efb904e07ffa9975fcf972ece649ca689d4e88fb88616c7161eadf4a7aec"
+    },
+    {
+      "from": "zz_Workflow-1.pdf",
+      "to": "01_methodology_and_definition/Workflow_prototype_development_engine_compiled.pdf",
+      "sha256": "48a47af2fb644f9aea4606e6b11ef2064839839c99b11f640ee88897d67838bd"
+    },
+    {
+      "from": "Admitted-Output Validity.md",
+      "to": "02_technical_specifications/zV_admitted_output_validity.md",
+      "sha256": "d6afc462a24a019f8adccd16f3a01ce3389717de71ed715c168d2c199f122837"
+    },
+    {
+      "from": "01Predesign03-4.pdf",
+      "to": "03_technical_references_and_research/01Predesign03-4_hackrf_r10_rpi5_sensing_node.pdf",
+      "sha256": "76dcbf1bdecc5e9eac53323ee9acab6b50f13e42d6e721c0b249e178fb202f96"
+    },
+    {
+      "from": "skills/Auditing-SDR_.md",
+      "to": "04_audit_and_quality_assurance/project_specific/auditing-sdr-measurands.md",
+      "sha256": "217a535dc40459220e5349a3bb52f482f7a555eef65c398c19a2633bf3059476"
+    },
+    {
+      "from": "skills/spec-auditor_SKILL.md",
+      "to": "04_audit_and_quality_assurance/generic/spec-auditor_SKILL.md",
+      "sha256": "a9249874b3b6edeb1b41806e3861544bb99b562a4dc8738bb0fae197fc9720a0"
+    },
+    {
+      "from": "skills/document-consistency-check_SKILL.md",
+      "to": "04_audit_and_quality_assurance/generic/document-consistency-check_SKILL.md",
+      "sha256": "b469e687e1ad311cd4388b39f4d5c50d34b0225156d2dcfeff19624bf394e261"
+    },
+    {
+      "from": "skills/sync-docs_SKILL.md",
+      "to": "04_audit_and_quality_assurance/generic/sync-docs_SKILL.md",
+      "sha256": "0d9037b0a24470fc9685344f79f146205b22653c766d7f2b6b29c72cebf9ad27"
+    },
+    {
+      "from": "R0-REG-01_DECISION_ACCEPT_20261123.md",
+      "to": "05_records/decisions/R0-REG-01_DECISION_ACCEPT_20261123.md",
+      "sha256": "590d5062ceaa211e6b9585f5471e206cdb6da02f169b02d378b8b72806d2cde8"
+    },
+    {
+      "from": "REGULATORY_CHANGELOG_RGC_20261123.md",
+      "to": "05_records/changes/REGULATORY_CHANGELOG_RGC_20261123.md",
+      "sha256": "a72cbb0642d597ee84351cc12b1de3f260f12ef232ab3f580ad5a966baad5438"
+    },
+    {
+      "from": "CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md",
+      "to": "05_records/evidence/CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md",
+      "sha256": "9f79fa0431f84e566015dcdb83e1505de924d4b056c31589faeab5aaa55df2d5"
+    },
+    {
+      "from": "E01_20261123_reconstruction_review.md",
+      "to": "05_records/evidence/E01_20261123_reconstruction_review.md",
+      "sha256": "b80abb7fb9ebae862edd2f7fb4ee25e6f19bc8758abfc13ce7bada1f7b148746"
+    },
+    {
+      "from": "formatting_issues_00_sdr_sensor_design(1).md",
+      "to": "05_records/reviews/formatting_issues_00_sdr_sensor_design.md",
+      "sha256": "c7a8587f91c6a2c4a00327a3c3e204c7979cae033672956190fbb35211b54c18"
+    }
+  ],
+  "splits": {
+    "00": {
+      "original_file": "00_sdr_sensor_design(1).md",
+      "original_sha256": "8117bf38ad7c0d0a557e9d0bbd537053d7dba3a86f286b472799351a57741d9a",
+      "original_lines": 850,
+      "dir": "01_methodology_and_definition/00_sdr_sensor_design",
+      "mother": "00_sdr_sensor_design.md",
+      "sections": [
+        {
+          "file": "sections/00-01_front_matter_and_introduction.md",
+          "orig_lines": [
+            1,
+            60
+          ],
+          "sha256_body": "aa84a04192d0b87f3cc69a0cc27f0f6b1d95b73cf7699afac0eda5c83b904766",
+          "purpose": "Título, abstract, rol en el ciclo de vida, propiedad de definiciones, glosario y tabla del conjunto documental (alias 00/zV/zX/Workflow y revisiones A*/D5*), objetivo, usuario previsto (ANE) y entorno operativo.",
+          "headings": [
+            [
+              1,
+              "Project Design Document"
+            ],
+            [
+              2,
+              "Introduction"
+            ],
+            [
+              3,
+              "Lifecycle Role of This Document"
+            ],
+            [
+              4,
+              "Definition ownership"
+            ],
+            [
+              3,
+              "Glossary and Document Set"
+            ],
+            [
+              3,
+              "Objective"
+            ],
+            [
+              3,
+              "Intended User"
+            ],
+            [
+              3,
+              "Operational Environment"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-02_regulatory_sources.md",
+          "orig_lines": [
+            61,
+            205
+          ],
+          "sha256_body": "de6a172df403b6637678a2e47592ed58afd9570938c14a4edc6161ff063abc42",
+          "purpose": "Fuentes técnicas y regulatorias autoritativas, estado de revisión RGC-20261123, regla de versión, Regulatory Source List RSL-1…RSL-11 (única lista del conjunto), ledger de brechas E-01…E-05 y registro de localizadores primarios.",
+          "headings": [
+            [
+              3,
+              "Authoritative Technical and Regulatory Sources"
+            ],
+            [
+              4,
+              "Regulatory-evidence revision status (RGC-20261123)"
+            ],
+            [
+              3,
+              "Regulatory Source Version Rule"
+            ],
+            [
+              3,
+              "Regulatory Source List"
+            ],
+            [
+              4,
+              "RSL-1"
+            ],
+            [
+              4,
+              "RSL-2"
+            ],
+            [
+              4,
+              "RSL-3"
+            ],
+            [
+              4,
+              "RSL-4"
+            ],
+            [
+              4,
+              "RSL-5"
+            ],
+            [
+              4,
+              "RSL-6"
+            ],
+            [
+              4,
+              "RSL-7"
+            ],
+            [
+              4,
+              "RSL-8"
+            ],
+            [
+              4,
+              "RSL-9"
+            ],
+            [
+              4,
+              "RSL-10"
+            ],
+            [
+              4,
+              "RSL-11"
+            ],
+            [
+              4,
+              "Regulatory-source gap ledger (Ctx 00, OPEN)"
+            ],
+            [
+              4,
+              "Primary-source locator and review trail (working register)"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-03_system_overview_and_scope.md",
+          "orig_lines": [
+            206,
+            233
+          ],
+          "sha256_body": "b5c6fab5ab84ed5baadea93e32383176854b7e25a00c6a40dba26893afbf4266",
+          "purpose": "Visión general del sistema, frontera autoritativa del proyecto (alcance actual) y regla de admisión de requisitos.",
+          "headings": [
+            [
+              3,
+              "System Overview"
+            ],
+            [
+              3,
+              "Scope"
+            ],
+            [
+              4,
+              "Authoritative Project Boundary — Current Scope"
+            ],
+            [
+              4,
+              "Requirements-Admission Rule"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-04_phase0_requirements_measurand_calibration.md",
+          "orig_lines": [
+            234,
+            400
+          ],
+          "sha256_body": "a36f5183db7a28db92a442217d9603bbf9d3b16e7c605d4a6449f322eb4c218c",
+          "purpose": "Fase 0: definición del mensurando, matriz candidata de cobertura regulatoria y disposición (M-01…M-16), frontera de aprobación, Output Package y caracterización de hardware de la HackRF One.",
+          "headings": [
+            [
+              2,
+              "Phase 0 — Requirements, Measurand Definition, and Calibration"
+            ],
+            [
+              3,
+              "Measurand Definition"
+            ],
+            [
+              4,
+              "Regulatory coverage and project disposition matrix (candidate)"
+            ],
+            [
+              4,
+              "Coverage interpretation and approval boundary"
+            ],
+            [
+              4,
+              "Output Package"
+            ],
+            [
+              3,
+              "HackRF One Hardware Characterization"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-05_phase1_sensor_build.md",
+          "orig_lines": [
+            401,
+            462
+          ],
+          "sha256_body": "e66318f3e8f56b5dccd784021085280a9a3d2f56f6705d7b845c4c4d5c1df171",
+          "purpose": "Fase 1: flowgraph del sensor, reglas del plan de captura, verificaciones de adquisición y calibración, checklist de puesta en banco.",
+          "headings": [
+            [
+              2,
+              "Phase 1 – Sensor Build (HackRF One + GNU Radio)"
+            ],
+            [
+              4,
+              "Flowgraph"
+            ],
+            [
+              4,
+              "Capture-plan rules"
+            ],
+            [
+              4,
+              "Acquisition and calibration checks"
+            ],
+            [
+              4,
+              "Bench Bring-up Checklist"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-06_phase2_dsp_pipeline_and_validation.md",
+          "orig_lines": [
+            463,
+            618
+          ],
+          "sha256_body": "af91e0a2511c680d685b01fbec538e412c893850b75c1cb612de68936149893c",
+          "purpose": "Fase 2: cadena DSP (PSD, potencia de canal, detector de ocupación, liberación) y validación contra referencias conocidas.",
+          "headings": [
+            [
+              2,
+              "Phase 2 — DSP Pipeline and Validation"
+            ],
+            [
+              3,
+              "Signal Processing Chain"
+            ],
+            [
+              3,
+              "Validation Against Known References"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-07_phase3-4_database_and_dashboard.md",
+          "orig_lines": [
+            619,
+            668
+          ],
+          "sha256_body": "0d06f699e169c529946e8202e22af8b6281d69c342a82b8d05a1b1180966e0d2",
+          "purpose": "Fases 3–4: base de datos de mediciones (tecnología, esquema, writer service) y dashboard web (paneles Grafana, reglas de alerta).",
+          "headings": [
+            [
+              2,
+              "Phase 3 — Measurement Database"
+            ],
+            [
+              3,
+              "Technology Choice"
+            ],
+            [
+              3,
+              "Schema"
+            ],
+            [
+              3,
+              "Writer Service"
+            ],
+            [
+              2,
+              "Phase 4 — Web Dashboard"
+            ],
+            [
+              3,
+              "Grafana Panels"
+            ],
+            [
+              3,
+              "Alerting Rules"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-08_phase5-6_field_validation_and_multisensor.md",
+          "orig_lines": [
+            669,
+            710
+          ],
+          "sha256_body": "6b846d278f130ed6506d20d083f691d3486b768be3e81546bca888648e6e8e09",
+          "purpose": "Fases 5–6: protocolo y diagnósticos de validación en campo; despliegue multisensor (arquitectura, sincronización de tiempo, despliegue).",
+          "headings": [
+            [
+              2,
+              "Phase 5 — Field Validation"
+            ],
+            [
+              3,
+              "Protocol"
+            ],
+            [
+              3,
+              "Field-Validation Diagnostics"
+            ],
+            [
+              2,
+              "Phase 6 — Multi-Sensor Deployment"
+            ],
+            [
+              3,
+              "Architecture"
+            ],
+            [
+              3,
+              "Time Synchronization"
+            ],
+            [
+              3,
+              "Deployment"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-09_requirement_verification_procedures.md",
+          "orig_lines": [
+            711,
+            771
+          ],
+          "sha256_body": "9521d6d6b52a8daf7cc921356146119873aac1433c3e111f10d9e4356a95ab1b",
+          "purpose": "Procedimientos de verificación de requisitos y deferred-item register del diseño.",
+          "headings": [
+            [
+              2,
+              "Requirement Verification Procedures"
+            ],
+            [
+              4,
+              "Deferred-item register"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-10_risks_and_milestones.md",
+          "orig_lines": [
+            772,
+            821
+          ],
+          "sha256_body": "391b2620037760e5f254c55d39c2388438bfa430d9ffe741b869b26e59e01530",
+          "purpose": "Registro de riesgos e hitos de implementación del prototipo.",
+          "headings": [
+            [
+              2,
+              "Risk Register"
+            ],
+            [
+              2,
+              "Prototype Implementation Milestones"
+            ]
+          ]
+        },
+        {
+          "file": "sections/00-11_references.md",
+          "orig_lines": [
+            822,
+            850
+          ],
+          "sha256_body": "d2d478ee233d4836961884c4c4756b57137cd3002f34b1dcd4b33dc99faf3c21",
+          "purpose": "Referencias bibliográficas [1]…[n] citadas en todas las secciones de 00.",
+          "headings": [
+            [
+              2,
+              "References"
+            ]
+          ]
+        }
+      ]
+    },
+    "zX": {
+      "original_file": "Technical architecture and design.md",
+      "original_sha256": "ba69d8ff219ca00044f21ebd2e2bd1ca73c633773ab8723c174900e8a531b018",
+      "original_lines": 3885,
+      "dir": "03_technical_references_and_research/zX_technical_architecture_and_design",
+      "mother": "zX_technical_architecture_and_design.md",
+      "sections": [
+        {
+          "file": "sections/zX-00_preamble_scope_fence.md",
+          "orig_lines": [
+            1,
+            10
+          ],
+          "sha256_body": "0a78f37458850e62bddb6d44fdfef94095f29c3b55736d9df27d5c4de6779000",
+          "purpose": "Preámbulo: propiedad de definiciones, scope fence (Partes II–V candidatas/futuras), declaraciones no verificadas UNV-1/UNV-2 e interfaz de evidencia regulatoria e investigación futura.",
+          "headings": [
+            [
+              4,
+              "Regulatory evidence and future research interface"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-01_part1_context_and_architecture.md",
+          "orig_lines": [
+            11,
+            143
+          ],
+          "sha256_body": "1e524027c18392ad3d2119b5066f71989b8ac2be242a7f8c555aeedccca86759",
+          "purpose": "Parte I: propósito y alcance, contexto regulatorio, descomposición funcional, pipeline DSP de nodo y ciclo de vida cerrado del sistema de monitoreo.",
+          "headings": [
+            [
+              1,
+              "Part I — Context and architecture"
+            ],
+            [
+              1,
+              "SDR-Based Spectrum Monitoring System for FM Broadcast Compliance Assessment"
+            ],
+            [
+              2,
+              "System Architecture and Design Methodology"
+            ],
+            [
+              2,
+              "3. Functional Decomposition of the Monitoring System"
+            ],
+            [
+              2,
+              "4. Node-Level DSP Pipeline for FM Compliance Monitoring"
+            ],
+            [
+              2,
+              "Closed Monitoring-System Lifecycle"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02a_part2_candidate_functions_and_estimation_pipeline.md",
+          "orig_lines": [
+            144,
+            761
+          ],
+          "sha256_body": "826f5cc28b6edb31d5fb3adb2bd37af097b9b14c84af0fbc5f5927419a151751",
+          "purpose": "Parte II: funciones candidatas (canalización, demodulación opcional) y pipeline de estimación de mensurandos (frecuencia portadora de referencia: entradas, secuencia, selección de estimador, repetibilidad).",
+          "headings": [
+            [
+              1,
+              "Part II — Candidate procedures and guidance"
+            ],
+            [
+              1,
+              "Controlled Measurement and Compliance Assessment Support Lifecycle"
+            ],
+            [
+              2,
+              "Estimation Pipeline of Measurands"
+            ],
+            [
+              4,
+              "Measurand Definition"
+            ],
+            [
+              4,
+              "Procedure Inputs"
+            ],
+            [
+              4,
+              "Reference Processing Sequence"
+            ],
+            [
+              4,
+              "Edge-midpoint estimate."
+            ],
+            [
+              4,
+              "Excess-power centroid."
+            ],
+            [
+              4,
+              "Estimator-Selection Contract."
+            ],
+            [
+              4,
+              "Repeatability assessment."
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02b_part2_reference_implementation_parameters.md",
+          "orig_lines": [
+            762,
+            845
+          ],
+          "sha256_body": "718480ca95a33f02e66f4058df92456307c9cdbfe04bd82d018ea03caee51195",
+          "purpose": "Parte II: parámetros de la implementación de referencia y especificación de aceptación.",
+          "headings": [
+            [
+              2,
+              "Reference-Implementation Parameters and Acceptance Specification"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02c_part2_validation_and_performance.md",
+          "orig_lines": [
+            846,
+            1104
+          ],
+          "sha256_body": "368ed2521ce2a4da6bf34eaa4330b472cc2a599525c90cedd6a295e227953389",
+          "purpose": "Parte II: validación y caracterización de desempeño del procedimiento (objetivos, dominio, cadena de referencia, clases de prueba, métricas, incertidumbre, estados de validación).",
+          "headings": [
+            [
+              2,
+              "Validation and Performance Characterization of the Measurement Procedure"
+            ],
+            [
+              4,
+              "Validation Objectives"
+            ],
+            [
+              4,
+              "Declared Validation Domain"
+            ],
+            [
+              4,
+              "Reference Measurement Chain"
+            ],
+            [
+              4,
+              "Validation Test Classes"
+            ],
+            [
+              4,
+              "Performance Metrics"
+            ],
+            [
+              4,
+              "Measurement-Uncertainty Evaluation"
+            ],
+            [
+              4,
+              "Validation States"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02d_part2_operational_monitoring_profile.md",
+          "orig_lines": [
+            1105,
+            1400
+          ],
+          "sha256_body": "11c15c9e7cc10f9e7c0e482189a1f6eece6f13b4877b1bfc4e086303c0003e1e",
+          "purpose": "Parte II: perfil operativo de monitoreo y controles de despliegue (perfil de verificación, comisionamiento, estados y salud del nodo, supervisión de referencia de frecuencia, operación degradada, elegibilidad).",
+          "headings": [
+            [
+              2,
+              "Operational Monitoring Profile and Deployment Controls"
+            ],
+            [
+              4,
+              "Verification Profile"
+            ],
+            [
+              4,
+              "Operational Baseline"
+            ],
+            [
+              4,
+              "Commissioning"
+            ],
+            [
+              4,
+              "Node Operational States"
+            ],
+            [
+              4,
+              "Determination of the Node Operational State"
+            ],
+            [
+              4,
+              "Acquisition Policies"
+            ],
+            [
+              4,
+              "Node Health Model"
+            ],
+            [
+              4,
+              "Frequency-Reference Supervision"
+            ],
+            [
+              4,
+              "Degraded Operation"
+            ],
+            [
+              4,
+              "No Automatic Regulatory Actuation"
+            ],
+            [
+              4,
+              "Operational Measurement Eligibility"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02e_part2_evidence_management.md",
+          "orig_lines": [
+            1401,
+            1552
+          ],
+          "sha256_body": "c8a3bc77e00c612c9edf13844f285d4f7cf86a17a629d3548cea054b5c51907b",
+          "purpose": "Parte II: gestión de evidencia, trazabilidad de auditoría e integridad de registros (modelo de objetos, referencia de tiempo, retención I/Q, inmutabilidad, reprocesamiento).",
+          "headings": [
+            [
+              2,
+              "Evidence Management, Audit Trail, and Record Integrity"
+            ],
+            [
+              4,
+              "Evidence Object Model"
+            ],
+            [
+              4,
+              "Evidence Relationships"
+            ],
+            [
+              4,
+              "Time Reference"
+            ],
+            [
+              4,
+              "Raw-I/Q Retention Classes"
+            ],
+            [
+              4,
+              "Evidence Integrity"
+            ],
+            [
+              4,
+              "Immutability and Supersession"
+            ],
+            [
+              4,
+              "Reprocessing and Reinterpretation"
+            ],
+            [
+              4,
+              "Evidence-Completeness States"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02f_part2_regulatory_assessment_decision_logic.md",
+          "orig_lines": [
+            1553,
+            1730
+          ],
+          "sha256_body": "8bfea999ed0599bb2f9a9278b7398e17bb67eafe13b1a7e152c5c7c6760a8b3f",
+          "purpose": "Parte II: evaluación regulatoria y lógica de decisión candidata (compuertas de aplicabilidad, completitud y validez; regla de decisión; frontera de autorización; alertas).",
+          "headings": [
+            [
+              2,
+              "Regulatory Assessment and Decision Logic"
+            ],
+            [
+              4,
+              "Assessment Inputs"
+            ],
+            [
+              4,
+              "Applicability Gate"
+            ],
+            [
+              4,
+              "Evidence-Completeness Gate"
+            ],
+            [
+              4,
+              "Measurement-Validity Gate"
+            ],
+            [
+              4,
+              "Decision Rule"
+            ],
+            [
+              4,
+              "Assessment States"
+            ],
+            [
+              4,
+              "Authorization Boundary"
+            ],
+            [
+              4,
+              "Alert Generation"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02g_part2_periodic_verification_revalidation.md",
+          "orig_lines": [
+            1731,
+            1993
+          ],
+          "sha256_body": "fbdb9dc54bf2c5f9e65944def16fe3a760f058c4aa5cbfce838d0de8d326c8f1",
+          "purpose": "Parte II: verificación periódica, vigilancia y revalidación (clases, estados, respuesta a fallos, impacto retrospectivo, retorno a servicio, separación de estados).",
+          "headings": [
+            [
+              2,
+              "Periodic Verification, Surveillance, and Revalidation"
+            ],
+            [
+              4,
+              "Verification Classes"
+            ],
+            [
+              4,
+              "Intermediate Verification"
+            ],
+            [
+              4,
+              "Verification States"
+            ],
+            [
+              4,
+              "Determination of the Verification State"
+            ],
+            [
+              4,
+              "Failed-Verification Response"
+            ],
+            [
+              4,
+              "Retrospective Impact Assessment"
+            ],
+            [
+              4,
+              "Return-to-Service Gate"
+            ],
+            [
+              4,
+              "Revalidation Scope"
+            ],
+            [
+              4,
+              "Lifecycle-State Separation"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-02h_part2_carrier_frequency_and_obw_procedures.md",
+          "orig_lines": [
+            1994,
+            2574
+          ],
+          "sha256_body": "66b5443a6f0f225a4478f047bcf92d2bae6f918be2c1360fe6dcc9a970af81df",
+          "purpose": "Parte II: procedimiento detallado de estimación de frecuencia portadora de referencia y estimación del ancho de banda ocupado al 99 %.",
+          "headings": [
+            [
+              4,
+              "Reference Carrier-Frequency Estimation Procedure"
+            ],
+            [
+              4,
+              "99% Occupied-Bandwidth Estimation."
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-03a_part3_classification_mqr_mcc_contracts.md",
+          "orig_lines": [
+            2575,
+            2740
+          ],
+          "sha256_body": "7c2018625f01620265873cf80c51faf20ceab81609bf7c87a4c3396e70521b03",
+          "purpose": "Parte III (futuro, fuera de alcance): marco de clasificación de capacidad, contrato MQR/MCC, contrato de presupuesto de incertidumbre y contrato de lógica de decisión de cumplimiento.",
+          "headings": [
+            [
+              1,
+              "Part III — Future assurance framework"
+            ],
+            [
+              4,
+              "Classification Framework:"
+            ],
+            [
+              4,
+              "Measurand Qualification Register and MCC Contract"
+            ],
+            [
+              4,
+              "Uncertainty Budget Contract"
+            ],
+            [
+              4,
+              "Compliance Decision Logic Contract"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-03b_part3_capability_state_and_upgrade_paths.md",
+          "orig_lines": [
+            2741,
+            2868
+          ],
+          "sha256_body": "01eb50749318ffa647df4f3dd9e65d76c901545b226a87660bf4444ff86ac366",
+          "purpose": "Parte III (futuro): clasificación de capacidad por mensurando primario, máquina de estados de capacidad y rutas de mejora/arquitecturas híbridas.",
+          "headings": [
+            [
+              4,
+              "Capability Classification by Primary Measurand"
+            ],
+            [
+              4,
+              "Capability State Machine"
+            ],
+            [
+              4,
+              "Upgrade Paths and Hybrid Architectures"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-03c_part3_full_compliance_grade_requirements_and_decision_logic.md",
+          "orig_lines": [
+            2869,
+            3102
+          ],
+          "sha256_body": "217b684ec51677c4d024b783fb490ea98733061f5380bb13aa620680af26a2fb",
+          "purpose": "Parte III (futuro): requisitos de referencia para despliegues compliance-grade completos, lógica de decisión con incertidumbre y Anexo A (plantilla MCC).",
+          "headings": [
+            [
+              2,
+              "Reference Requirements for Full Compliance-Grade Deployments"
+            ],
+            [
+              4,
+              "Handoff to Compliance Decision Logic"
+            ],
+            [
+              2,
+              "Compliance Decision Logic and Uncertainty Handling"
+            ],
+            [
+              4,
+              "Measurand-Specific Decision Rules"
+            ],
+            [
+              4,
+              "Policy Override and Escalation"
+            ],
+            [
+              2,
+              "Annex A — Measurand Capability Certificate (MCC) Template"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-04_part4_restatements_of_00.md",
+          "orig_lines": [
+            3103,
+            3204
+          ],
+          "sha256_body": "a50900067cffd96823c07f71b30b07d26dd0ccaa191a6aaa0475bc151f01b7c7",
+          "purpose": "Parte IV: reformulaciones de 00 y texto sin dueño (metadatos por capacidad, incertidumbre y reporte, requisitos de sistema).",
+          "headings": [
+            [
+              1,
+              "Part IV — Restatements of 00 and text with no owner"
+            ],
+            [
+              4,
+              "Metadata Requirements for Capability-Dependent Reporting"
+            ],
+            [
+              4,
+              "Uncertainty Budget and Reporting"
+            ],
+            [
+              2,
+              "2. System-Level Requirements for SDR-Based Monitoring Architectures"
+            ],
+            [
+              2,
+              "Estimation Pipeline of Measurands"
+            ],
+            [
+              4,
+              "Current Required Screening Outputs"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-05a_part5_measurement_catalogue.md",
+          "orig_lines": [
+            3205,
+            3348
+          ],
+          "sha256_body": "644a2929b7316241a54229154b1675fd80fa423b4402473feccced10d06dcd73",
+          "purpose": "Parte V (texto mixto): catálogo de mediciones FM y requisitos de trazabilidad.",
+          "headings": [
+            [
+              1,
+              "Part V — Mixed text"
+            ],
+            [
+              2,
+              "1. FM Measurement Catalogue and Traceability Requirements"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-05b_part5_array_level_coordination.md",
+          "orig_lines": [
+            3349,
+            3428
+          ],
+          "sha256_body": "898872ca1803ad219aeca73232f9003c86cdf0c91bfac4cb38698c78185b75e5",
+          "purpose": "Parte V (texto mixto): coordinación a nivel de arreglo para monitoreo distribuido.",
+          "headings": [
+            [
+              2,
+              "5. Array-Level Coordination for Distributed Regulatory Monitoring"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-05c_part5_capability_platform_limitations.md",
+          "orig_lines": [
+            3429,
+            3650
+          ],
+          "sha256_body": "5febc281a5369ab798719f1e3a75878e322123393bd601364e2c30c84cdfdfdd",
+          "purpose": "Parte V (texto mixto): guía de medición de screening, capacidad de medición, limitaciones de plataforma e idoneidad.",
+          "headings": [
+            [
+              1,
+              "Screening Measurement Guidance and Optional Future Compliance-Grade Framework"
+            ],
+            [
+              2,
+              "Measurement Capability, Platform Limitations, and Suitability"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-05d_part5_uncertainty_budget_and_reporting.md",
+          "orig_lines": [
+            3651,
+            3876
+          ],
+          "sha256_body": "0c9eff58aa0e55575fa73e94af23ea6525f2f160a9b2565db0ee2bd42e52aba3",
+          "purpose": "Parte V (texto mixto): presupuesto de incertidumbre y reporte.",
+          "headings": [
+            [
+              2,
+              "Uncertainty Budget and Reporting"
+            ],
+            [
+              4,
+              "Uncertainty Classification"
+            ],
+            [
+              4,
+              "Combined and Expanded Uncertainty"
+            ],
+            [
+              4,
+              "Authoritative Uncertainty-Budget Construction"
+            ],
+            [
+              4,
+              "Periodic Re-Evaluation"
+            ],
+            [
+              4,
+              "Worked Example: Carrier-Frequency Error Uncertainty"
+            ]
+          ]
+        },
+        {
+          "file": "sections/zX-06_references_and_footnotes.md",
+          "orig_lines": [
+            3877,
+            3885
+          ],
+          "sha256_body": "f9d538dcbda9e96e037e0306afbae5bf93c11873d0f221a8550dfa6335b79a9b",
+          "purpose": "Referencias [1]…[n] y notas al pie [^1], [^2] usadas en todas las secciones de zX.",
+          "headings": [
+            [
+              1,
+              "References"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}
