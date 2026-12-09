@@ -33,18 +33,27 @@ Each term below has one spelling and one definition site in the document set. An
 | Admitted-Output Validity Matrix \[AOVM, validity matrix\] | `zV` | The controlled table (identifier AOVM-2) that assigns the validity state and the consequence of each flag for each admitted output. |
 | Optional future assurance proposal | `zV`, source-role statement | The Compliance-Grade, Conditional Compliance-Grade, MQR and MCC framework with its certification, registry, certificate-validity, renewal, revocation, independent-qualification and formal-decision provisions. Measurement validity states and the Admitted-Output Validity Matrix are not part of it. |
 
-Terms of the document set.
+**Table 1.1.** Terms of the document set.
 
 | **Document** | **Short form** | **Role** | **Rev.** |
 |:-----------------------------------------------|:---------------|:---------------------------------------------------------------------------------------------------------|:---------|
 | `00_sdr_sensor_design` | `00` | Owner of the definitions of the two admitted outputs | A\* |
 | `Admitted-Output Validity` | `zV` | Owner of the validity framework of the admitted outputs | A\* |
 | `Technical architecture and design` | `zX` | Supporting guidance, candidate procedures, future assurance proposals, restatements of 00; binds nothing | A\* |
-| `Prototype-development Engine` | `Workflow` | Lifecycle, baselines, change control | D5\* |
+| [`zz_Workflow.pdf`](zz_Workflow.pdf) (canonical); derived Markdown copy `Prototype-development Engine` | `Workflow` | Lifecycle, baselines, change control | D5\* |
 
-Documents of the set and the revision each reference means.
+**Table 1.2.** Documents of the set and the revision each reference means.
 
 *Revision marker \*: CGBS synchronized working copies of RGC-20261123; R0-REG-01 accepted, full baseline approval outstanding.* The referenced working copies are A\* for 00/zV/zX and H6 D5\* for `Workflow`. Full engineering baseline approval remains outstanding.
+
+The decision and evidence records cited by this document are kept beside the document set:
+
+| **Record** | **Content** | **Used by** |
+|:------------------------------------------|:------------------------------------------------------------|:---------------|
+| [`R0-REG-01_DECISION_ACCEPT_20261123.md`](R0-REG-01_DECISION_ACCEPT_20261123.md) | R0-REG-01 decision record: ACCEPT, 23 November 2026 | E-05 |
+| [`REGULATORY_CHANGELOG_RGC_20261123.md`](REGULATORY_CHANGELOG_RGC_20261123.md) | RGC-20261123 coordinated revision of the document set | Revision marker |
+| [`CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md`](CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md) | E-01 to E-05 evidence work and Ctx 00 freeze assessment | E-01 to E-05 |
+| [`E01_20261123_reconstruction_review.md`](E01_20261123_reconstruction_review.md) | Appendix A reconstruction and independent-verification readiness | E-01 |
 
 ### Objective
 
@@ -176,7 +185,7 @@ The entries below are the Regulatory Source List required by the Ctx 00 Project 
 #### Regulatory-source gap ledger (Ctx 00, OPEN)
 
 E-01 — Amendment consolidation: 
-Resolve the effective-date-specific ANE 105/2020 FM-plan and Appendix A amendment chain, including ANE 675/2026; retain published locators and a reviewer-confirmed list of changes and statuses.
+Resolve the effective-date-specific ANE 105/2020 FM-plan and Appendix A amendment chain, including ANE 675/2026; retain published locators and a reviewer-confirmed list of changes and statuses. Current evidence ([CTX00](CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md), [E01 review](E01_20261123_reconstruction_review.md)): CTX00 found 2021–2025 Appendix A amendment entries missing from the RSL draft (for example Resoluciones 31, 484, 679, 775 and 1071 of 2025); RSL-1 and RSL-2 do not yet list them. The E01 reconstruction uses Resolución 111/2026 as baseline with 377/2026, 581/2026 and 675/2026. Resolución 406/2026 is listed in RSL-1 but not in RSL-2 or in the E01 sequence; whether it amends Appendix A is unresolved.
 
 E-02 — Clause coverage: 
 Compare every retained technical clause, annex and appendix with the published text; separate physical measurands from transmitter/configuration, planning and compatibility obligations.
@@ -188,7 +197,7 @@ E-04 — Method and applicability:
 Decide if RSL-4 exposure provisions, RSL-5 measurement methods, and RSL-9 monitoring guidance govern the present prototype or are contextual, without inventing receiver-plane limits.
 
 E-05 — Authority and approval: 
-Complete the independent source review and obtain the Ctx 00 freeze decision from the designated project authority; R0-REG-01 was ACCEPTED on 23 November 2026, but Ctx 00 freeze remains OPEN.
+Complete the independent source review and obtain the Ctx 00 freeze decision from the designated project authority; R0-REG-01 was ACCEPTED on 23 November 2026 ([decision record](R0-REG-01_DECISION_ACCEPT_20261123.md)), but Ctx 00 freeze remains OPEN.
 
 #### Primary-source locator and review trail (working register)
 
@@ -211,7 +220,9 @@ The sensor chain is:
 
 The end-to-end architecture figure shows the end-to-end architecture for both the single-sensor (Phases 0–5) and multi-sensor (Phase 6) configurations.
 
-> **End-to-end architecture figure.** The source file references `Figures/End2End.tex`, which was not included in the upload.
+![End-to-end sensor architecture](Figures/End2End.png)
+
+**End-to-end architecture figure.** End-to-end sensor architecture. Dashed box: one sensor site; solid nodes below the dashed box: central services activated in Phase 6. Source: [`info_sdr_pipeline_zn/Figures/End2End.tex`](../info_sdr_pipeline_zn/Figures/End2End.tex), rendered 2026-12-09.
 
 ### Scope
 
@@ -247,7 +258,7 @@ The current required measurement outputs are defined per FM channel $c$ with cen
 | Full-band scan timestamp | $t$ | UTC | Supporting acquisition metadata; start of scan, ms resolution |
 | Validity states of the channel | $q_c$ | enumerated pair | Supporting quality metadata: the pair (`validity_state_occ`, `validity_state_pwr`) of the Admitted-Output Validity Matrix of `zV`, stored with `validity_flags`; the release of $s_c$ and $P_c$ is decided from the pair |
 
-Current measurement outputs and supporting observables.
+**Table 1.3.** Current measurement outputs and supporting observables.
 
 The duty cycle is evaluated over a declared reporting interval of full-band scans, each contributing one released state $s_c$ per channel. With $N_{\text{Occ}}(c)$, $N_{\text{Free}}(c)$ and $N_{\text{Unc}}(c)$ the numbers of scans of the interval in which $s_c$ is Occupied, Free and Uncertain,
 
@@ -271,7 +282,7 @@ Table 1.4 records, for each measurand class considered, whether it is adopted, e
 | Channel occupancy and emission presence | Adopted: output $s_c$ | RSL-2 (assignment record) | $s_c$ is compared with the assignment of the channel; see RSL-2 for the basis of the entry. |
 | Calibrated received power (not a class of the engine list) | Admitted output; no governing entry | None found in the list | No listed entry sets a limit, tolerance, or method for received channel power at the monitoring point, so $P_c$ is not a compliance-relevant measurand. The source, value, and direction of any threshold for it is item DI-10 of the deferred-item register; the comparison state is `NOT_CONFIGURED` until it closes (Output Package). |
 
-Measurand classes and their records.
+**Table 1.4.** Measurand classes and their records.
 
 #### Regulatory coverage and project disposition matrix (candidate)
 
@@ -296,7 +307,7 @@ This matrix is the Ctx 00 candidate *coverage register*, not a new Requirements 
 | M-15 | Channel occupancy and emission presence $s_c$ | RSL-2; RSL-9 contextual | Admitted screening state; assignment comparison is not a statutory emission limit; formal measurand classification OPEN. |
 | M-16 | Received channel power $P_c$ | No governing RSL limit found in draft | Admitted screening power; no regulatory receiver-plane limit identified; DI-10 and source-completeness OPEN. |
 
-Provisional regulatory coverage and scope dispositions (not an approved measurand set).
+**Table 1.5.** Provisional regulatory coverage and scope dispositions (not an approved measurand set).
 
 #### Coverage interpretation and approval boundary
 
@@ -317,7 +328,7 @@ Each required output is delivered as its output-specific package: numerical powe
 | Occupancy comparison | One of four states | This paragraph | `occupancy_comparison` |
 | Validity states | Occupancy and power | `zV` | `validity_state_occ`, `validity_state_pwr` |
 
-Output package: elements, producers, and fields.
+**Table 1.6.** Output package: elements, producers, and fields.
 
 *Uncertainty of $P_c$.* $U_{P,c}=U_{\text{cal}}+r_c$. $U_{\text{cal}}$ is the half-width verified for $P_c$ under PWR-001 (Phase 2, Power accuracy); until it is verified, or when $u_{\text{ver}}$ of the verification source is not below the verified value (Power Calibration), the provisional 3 dB design target stands in for it, and `power_unc_basis` records `TARGET` instead of `VERIFIED`. The image term is $r_c=10\log_{10}\bigl(1+10^{(P_{\text{img},c}-P_c)/10}\bigr)$ when `IMAGE_SUSPECT` is active or the image test is not evaluated, except when `CAL_INVALID` is active, with $P_{\text{img},c}$ the expected image residual of the capture-plan rules, and $r_c=0$ otherwise. The linear sum is a conservative provisional choice. A `QUALIFIED` power value proceeds to the comparison with $r_c$ in $U_{P,c}$; other qualifying flags are carried in `validity_flags`. The uncertainty of $s_c$ is carried by the state Uncertain and by the statistic $U_c$ defined above.
 
@@ -359,18 +370,18 @@ Table 1.7 summarizes the top-level requirement material carried by this design d
 | FRQ-001 | Frequency range | 87.5–108 $\mathrm{MHz}$ |
 | SCN-001 | Full-band scan period | $\leq 10\,\mathrm{s}$ |
 | OCC-001 | Occupancy detection | $P_{fa} \le 5\%$, $P_d \ge 95\%$ at SNR $\ge 0$ dB |
-| OCC-002 | Free-state release guardrail | Sensitivity margin $\ge 10\,\mathrm{dB}$ (Section [sec:release]) |
+| OCC-002 | Free-state release guardrail | Sensitivity margin $\ge 10\,\mathrm{dB}$ (Section [Signal Processing Chain](#signal-processing-chain), “Released channel state (OCC-002)”) |
 | PWR-001 | Absolute power accuracy | $\pm 3$ dB (provisional design target, post-calibration) |
 | MAP-001 | Channel-frequency mapping integrity | $\pm 5\,\mathrm{kHz}$ at 100 MHz (supporting acquisition criterion) |
 | AVL-001 | Uptime | $\ge 95\%$ over a 30-day run |
 | SCL-001 | Scalability | $\ge 5$ sensors feeding one central DB |
 
-Top-level requirements.
+**Table 1.7.** Top-level requirements.
 
 ### HackRF One Hardware Characterization
 
 Gain chain: 
-The HackRF receiver path provides three digitally controlled gain stages: RF amplifier (AMP, 0/14 dB, fixed step), LNA (0–40 dB, 8 dB steps), and VGA (0–62 dB, 2 dB steps). The current calibrated-screening baseline uses declared **fixed** gains. Individual gain settings and amplifier state shall be recorded with each acquisition, and clipping/integrity checks remain mandatory because a fixed gain value alone does not demonstrate valid acquisition. AGC is not part of the current baseline; it may be evaluated as an alternative only after separate validation and explicit admission into the Requirements Baseline. Recommended starting point for a moderate-signal urban/rooftop site: RF amp off (0 dB), $\text{LNA}=16\,\mathrm{dB}$, $\text{VGA}=20\,\mathrm{dB}$, then adjust per site using the overload checks in Section 1.10.
+The HackRF receiver path provides three digitally controlled gain stages: RF amplifier (AMP, 0/14 dB, fixed step), LNA (0–40 dB, 8 dB steps), and VGA (0–62 dB, 2 dB steps). The current calibrated-screening baseline uses declared **fixed** gains. Individual gain settings and amplifier state shall be recorded with each acquisition, and clipping/integrity checks remain mandatory because a fixed gain value alone does not demonstrate valid acquisition. AGC is not part of the current baseline; it may be evaluated as an alternative only after separate validation and explicit admission into the Requirements Baseline. Recommended starting point for a moderate-signal urban/rooftop site: RF amp off (0 dB), $\text{LNA}=16\,\mathrm{dB}$, $\text{VGA}=20\,\mathrm{dB}$, then adjust per site using the overload checks in Section [Risk Register](#risk-register).
 
 Noise figure and dynamic range: 
 The noise figure is estimated in bench tests using the *gain method*:
@@ -404,7 +415,9 @@ since a 0 dBm signal in a 50 Ω system corresponds to 107 dB$\mu$V. $AF(f)$ is t
 
 A capture-based flowgraph acquires a validated instantaneous bandwidth per capture; channel selection, filtering, and power integration happen in the DSP stage (Phase 2). The sample rate is a declared deployment parameter and shall be validated for sustained operation on the actual SDR/host configuration, including acceptable sample-loss and host-buffer-overrun performance. The flowgraph figure shows the block topology. Table 1.8 gives the current baseline and a non-normative 20 MS/s coverage example.
 
-> **Flowgraph figure.** The source file references `Figures/Phase1.tex`, which was not included in the upload.
+![Phase 1 GNU Radio flowgraph topology](Figures/Phase1.png)
+
+**Flowgraph figure.** Phase 1 GNU Radio flowgraph topology. Source: [`info_sdr_pipeline_zn/Figures/Phase1.tex`](../info_sdr_pipeline_zn/Figures/Phase1.tex), rendered 2026-12-09.
 
 | **Parameter** | **Value** | **Note** |
 |:----------------|:-------------------------------------------|:-----------------------------------------------------------------------------|
@@ -415,7 +428,7 @@ A capture-based flowgraph acquires a validated instantaneous bandwidth per captu
 | VGA gain | 20 dB starting point | Fixed, site-tunable, explicitly logged |
 | RF amp | Off (0 dB) starting point | Enable only after overload/linearity validation |
 
-HackRF source parameters (Phase 1).
+**Table 1.8.** HackRF source parameters (Phase 1).
 
 The number of captures and their centre frequencies shall be derived from the validated usable span while covering 87.5–108 MHz with the required margin. If sustained 20 MS/s operation is demonstrated, the 93/103 MHz two-capture arrangement remains a permitted reference implementation only if it also satisfies the capture-plan rules below; otherwise additional captures may be used.
 
@@ -450,7 +463,7 @@ The capture has no active valid amplitude correction $C_{\text{cal}}(f,g)$ for i
 `TEMPLATE_INVALID`. 
 The capture has no active valid noise-response template $S_j(k)$ for its sample rate, FFT grid, window, and gain state.
 
-The flags `DC_GUARD` and `IMAGE_SUSPECT` are raised by the capture-plan rules above, and `VACANT_SET_INSUFFICIENT` by the detector (Phase 2). `RX_OVERFLOW` and `FRAME_DROPPED` are raised by the writer rules (Section [sec:writer]). *Limitation.* The tests of this paragraph see the digitized samples only. An overload before the converter, such as compression of the front end by a strong signal inside or outside the band, does not necessarily clip or lower the headroom of the samples, and no flag detects it at run time. The states `VALID` and `QUALIFIED` hold only for input levels within those over which the usable dynamic range was characterized. The overload is bounded by the characterization of the usable dynamic range and compression behavior for the deployed gain configuration (Section [sec:cal]), by the validation of the admitted outputs under the intended signal environment, and by the overload checks of the risk register (Section 1.10); it remains a limitation of the admitted outputs.
+The flags `DC_GUARD` and `IMAGE_SUSPECT` are raised by the capture-plan rules above, and `VACANT_SET_INSUFFICIENT` by the detector (Phase 2). `RX_OVERFLOW` and `FRAME_DROPPED` are raised by the writer rules (Section [Writer Service](#writer-service)). *Limitation.* The tests of this paragraph see the digitized samples only. An overload before the converter, such as compression of the front end by a strong signal inside or outside the band, does not necessarily clip or lower the headroom of the samples, and no flag detects it at run time. The states `VALID` and `QUALIFIED` hold only for input levels within those over which the usable dynamic range was characterized. The overload is bounded by the characterization of the usable dynamic range and compression behavior for the deployed gain configuration (Section [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization)), by the validation of the admitted outputs under the intended signal environment, and by the overload checks of the risk register (Section [Risk Register](#risk-register)); it remains a limitation of the admitted outputs.
 
 #### Bench Bring-up Checklist
 
@@ -458,7 +471,7 @@ The flags `DC_GUARD` and `IMAGE_SUSPECT` are raised by the capture-plan rules ab
 
 2. Flowgraph runs 60 s with no receive-overflow (sample-loss) indications reported by the driver stack and no dropped frames detected by the writer.
 
-3. Log, per full-band scan, the receive-overflow count reported by the driver stack and the dropped-frame count detected by the writer (Section [sec:writer]) for watchdog and validity use (Section 1.10).
+3. Log, per full-band scan, the receive-overflow count reported by the driver stack and the dropped-frame count detected by the writer (Section [Writer Service](#writer-service)) for watchdog and validity use (Section [Risk Register](#risk-register)).
 
 ## Phase 2 — DSP Pipeline and Validation
 
@@ -534,7 +547,7 @@ P_{nf,c}\,[\mathrm{dBm}] = 10\log_{10}\!\Bigl(\lambda_j\sum_{k\in\mathcal{K}_c} 
  \gamma_c\,[\mathrm{dBm}] = P_{nf,c} + k\,\hat\sigma_j.
 $$
 
-The decision $o_c$ depends only on ratios to the capture floor and is therefore independent of the amplitude calibration; $P_{nf,c}$ and $\gamma_c$ are calibrated and enter the release rule. $k$ is fixed on the tuning set of the Phase 2 validation (Detector performance), with an initial range of 3–4. Whether this detector meets OCC-001 at 0 dB SNR depends on the residual spread $\hat\sigma_j$ after normalization and on $k$; that evidence belongs to the Ctx 02 feasibility basis. $V_{\min}$ (proposed: 10 channels per capture), $\sigma_{\min}$, and the selected $k$ are items DI-03 to DI-05 of the deferred-item register of Section 1.9. The detector decision $o_c$ is a supporting quantity; the released occupancy output is the channel state $s_c$ defined below.
+The decision $o_c$ depends only on ratios to the capture floor and is therefore independent of the amplitude calibration; $P_{nf,c}$ and $\gamma_c$ are calibrated and enter the release rule. $k$ is fixed on the tuning set of the Phase 2 validation (Detector performance), with an initial range of 3–4. Whether this detector meets OCC-001 at 0 dB SNR depends on the residual spread $\hat\sigma_j$ after normalization and on $k$; that evidence belongs to the Ctx 02 feasibility basis. $V_{\min}$ (proposed: 10 channels per capture), $\sigma_{\min}$, and the selected $k$ are items DI-03 to DI-05 of the deferred-item register of Section [Requirement Verification Procedures](#requirement-verification-procedures). The detector decision $o_c$ is a supporting quantity; the released occupancy output is the channel state $s_c$ defined below.
 
 Released channel state (OCC-002). 
 <a id="sec:release"></a> The required occupancy output is the released state $s_c \in \{\text{Occupied}, \text{Free}, \text{Uncertain}\}$:
@@ -575,7 +588,7 @@ Test signals.
 - **T3:** An independent reference receiver (RTL-SDR or spectrum analyzer) logging the same band. When T3 is used to verify PWR-001, its applicable amplitude calibration or characterization status, reference plane, and measurement uncertainty over the relevant frequencies and signal levels shall be documented and adequate to determine conformity with the $\pm3\,\mathrm{dB}$ PWR-001 target. An uncharacterized receiver may support qualitative comparison but shall not serve as the reference for PWR-001 acceptance.
 
 Detector performance (OCC-001). 
-The atomic OCC-001 validation observation is one annotated channel–scan pair, evaluated on the detector decision $o_c$; OCC-002 release behaviour is verified separately (Section 1.9). Use all annotated observations in the declared validation set; do not select or discard observations after detector outcomes are known.
+The atomic OCC-001 validation observation is one annotated channel–scan pair, evaluated on the detector decision $o_c$; OCC-002 release behaviour is verified separately (Section [Requirement Verification Procedures](#requirement-verification-procedures)). Use all annotated observations in the declared validation set; do not select or discard observations after detector outcomes are known.
 
 *Ground truth.* A ground-truth occupied observation is a channel–scan pair carrying a T1 signal, or a station whose presence in the same period is confirmed by a qualified T3 observation; RDS identification may support but not replace that confirmation. A ground-truth vacant observation is a channel without an assignment in the site-specific station-assignment reference whose vacancy in the same period is confirmed by a qualified T3 observation. Absence from the assignment reference alone is not vacant ground truth.
 
@@ -594,7 +607,7 @@ $$
 P_d = \frac{TP}{TP+FN}, \qquad P_{fa} = \frac{FP}{FP+TN}.
 $$
 
-*Observation diversity.* Consecutive scans of one channel are strongly correlated and shall not be treated as independent evidence. Each denominator shall: (i) contain at least 20 observations, the minimum count that resolves empirical rates in 5-percentage-point increments; (ii) draw on at least 10 distinct channels, with no single channel contributing more than 20% of the denominator; and (iii) separate observations of the same channel by at least a declared decorrelation interval $\tau_{\text{dec}}$. The values in (ii) and $\tau_{\text{dec}}$ are proposed defaults pending admission into the Requirements Baseline and are item DI-06 of the register of Section 1.9.
+*Observation diversity.* Consecutive scans of one channel are strongly correlated and shall not be treated as independent evidence. Each denominator shall: (i) contain at least 20 observations, the minimum count that resolves empirical rates in 5-percentage-point increments; (ii) draw on at least 10 distinct channels, with no single channel contributing more than 20% of the denominator; and (iii) separate observations of the same channel by at least a declared decorrelation interval $\tau_{\text{dec}}$. The values in (ii) and $\tau_{\text{dec}}$ are proposed defaults pending admission into the Requirements Baseline and are item DI-06 of the register of Section [Requirement Verification Procedures](#requirement-verification-procedures).
 
 *Tuning and acceptance sets.* The declared validation observations are divided into a tuning set and an acceptance set before any detector outcome is known; the two sets share no channel–scan pair and no scan, and each satisfies the diversity constraints above. $k$ and $\Delta_{\text{det}}$ are fixed on the tuning set, and their values, the set identifier, and the date are recorded before the first acceptance observation is acquired. OCC-001 is computed on the acceptance set only. A change of $k$, $\Delta_{\text{det}}$ or $\sigma_{\min}$ after the acceptance set has been acquired voids that set, and a new acceptance set is acquired. $P_d$ and $P_{fa}$ are never reported from the tuning set.
 
@@ -603,7 +616,7 @@ $$
 Power accuracy and channel-mapping integrity 
 - Channel mapping (MAP-001): in the deployment configuration, apply a continuous-wave tone from a source whose frequency is traceable with expanded uncertainty $U_{\text{ref}}\le1\,\mathrm{kHz}$ at the centre frequencies of at least five channels, including the lowest and the highest channel of FRQ-001 and at least one channel assigned to each capture, at a level that gives $\text{SNR}\ge20\,\mathrm{dB}$ without clipping. For each tone the mapping error $\varepsilon_f$ is the frequency of the PSD peak, by three-point parabolic interpolation, minus the source frequency. MAP-001 is satisfied when $|\varepsilon_f|+U_{\text{ref}}\le5\,\mathrm{kHz}$ for every tone. The tone count, $U_{\text{ref}}$, and the SNR are proposals (DI-13). This is an acquisition-integrity criterion, not a current carrier-frequency measurand.
 
-- Power: for each of at least 10 distinct channels, compute $\Delta_c = P_c - P_{c,\text{T3}}$ against the qualified T3 reference, per Section [sec:cal], and the expanded uncertainty $U_{\Delta,c}$ of that comparison, with its coverage factor stated. PWR-001 is satisfied only when every compared channel meets $|\Delta_c| \le 3\,\mathrm{dB} - U_{\Delta,c}$. A channel with $|\Delta_c| > 3\,\mathrm{dB} + U_{\Delta,c}$ fails PWR-001; a channel between these limits is inconclusive, and PWR-001 shall not be declared satisfied while any compared channel is inconclusive. The validation record shall identify the T3 reference and its applicable uncertainty. When PWR-001 is satisfied, $U_{\text{cal}}$ of the output package is the largest $|\Delta_c|+U_{\Delta,c}$ over the compared channels; until then the 3 dB target stands in for it. The $\pm3\,\mathrm{dB}$ target is provisional and is item DI-08 of the deferred-item register of Section 1.9.
+- Power: for each of at least 10 distinct channels, compute $\Delta_c = P_c - P_{c,\text{T3}}$ against the qualified T3 reference, per Section [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization), and the expanded uncertainty $U_{\Delta,c}$ of that comparison, with its coverage factor stated. PWR-001 is satisfied only when every compared channel meets $|\Delta_c| \le 3\,\mathrm{dB} - U_{\Delta,c}$. A channel with $|\Delta_c| > 3\,\mathrm{dB} + U_{\Delta,c}$ fails PWR-001; a channel between these limits is inconclusive, and PWR-001 shall not be declared satisfied while any compared channel is inconclusive. The validation record shall identify the T3 reference and its applicable uncertainty. When PWR-001 is satisfied, $U_{\text{cal}}$ of the output package is the largest $|\Delta_c|+U_{\Delta,c}$ over the compared channels; until then the 3 dB target stands in for it. The $\pm3\,\mathrm{dB}$ target is provisional and is item DI-08 of the deferred-item register of Section [Requirement Verification Procedures](#requirement-verification-procedures).
 
 Plausibility check via link budget. 
 For station T2, expected received power:
@@ -630,9 +643,9 @@ where $P_{\text{rad}}$ is the published radiated-power value normalized to one d
 | `spectrum` | `sensor_id` | `psd` (float array / blob sidecar) — optional waterfall history |
 | `health` | `sensor_id` | `rx_overflows`, `frames_dropped`, `records_published`, `gain_lna`, `gain_vga`, `amp_state`, `temp_c`, `uptime_s` |
 
-InfluxDB measurements (line-protocol tags/fields).
+**Table 1.9.** InfluxDB measurements (line-protocol tags/fields).
 
-The fields `limit_dbm`, `limit_dir` and `limit_source` are written only when a limit is configured; the other output-package fields are written for every record of a released value or state. Each calibrated `channel_power` record shall retain the gain state used for that measurement and the `calibration_id` of the applicable calibration record. That record shall resolve to the retained hardware/firmware applicability, receiver reference plane, and calibration validity information defined in Section [sec:cal]. Historical provenance shall therefore be reconstructable directly from persistent data without relying on temporal proximity to a separate `health` record. Each `channel_power` record shall also retain the inputs of its released state (`detector_occupied`, `gamma_dbm`, `noise_floor_dbm`, `release_margin_db`, and `validity_flags`), so that every released Free state can be re-checked against OCC-002 from persistent data. `validity_flags` uses the canonical flag names of the Admitted-Output Validity Matrix of `zV` and the reserved name `UNRESOLVED_CONDITION`, `validity_matrix_rev` identifies the matrix revision that assigned the two validity states (`none` when no matrix was applied), and `capture_id` identifies the home capture of the channel. Every record is retained with its states and flags; the power value of a record whose power validity state is `INVALID` or `NOT_EVALUABLE` is retained and not released. The processing disposition of `zX` is not stored: it is derived, separately for each output, from `validity_state_occ` and `validity_state_pwr` under `validity_matrix_rev` (`zV`, Release and retention), so a record has an occupancy disposition and a power disposition. Every record is screening evidence by the Authoritative Project Boundary, so no per-record screening label is stored, and reports and dashboards identify the records as screening evidence. `sw_version` identifies the software and processing-method version that produced the record.
+The fields `limit_dbm`, `limit_dir` and `limit_source` are written only when a limit is configured; the other output-package fields are written for every record of a released value or state. Each calibrated `channel_power` record shall retain the gain state used for that measurement and the `calibration_id` of the applicable calibration record. That record shall resolve to the retained hardware/firmware applicability, receiver reference plane, and calibration validity information defined in Section [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization). Historical provenance shall therefore be reconstructable directly from persistent data without relying on temporal proximity to a separate `health` record. Each `channel_power` record shall also retain the inputs of its released state (`detector_occupied`, `gamma_dbm`, `noise_floor_dbm`, `release_margin_db`, and `validity_flags`), so that every released Free state can be re-checked against OCC-002 from persistent data. `validity_flags` uses the canonical flag names of the Admitted-Output Validity Matrix of `zV` and the reserved name `UNRESOLVED_CONDITION`, `validity_matrix_rev` identifies the matrix revision that assigned the two validity states (`none` when no matrix was applied), and `capture_id` identifies the home capture of the channel. Every record is retained with its states and flags; the power value of a record whose power validity state is `INVALID` or `NOT_EVALUABLE` is retained and not released. The processing disposition of `zX` is not stored: it is derived, separately for each output, from `validity_state_occ` and `validity_state_pwr` under `validity_matrix_rev` (`zV`, Release and retention), so a record has an occupancy disposition and a power disposition. Every record is screening evidence by the Authoritative Project Boundary, so no per-record screening label is stored, and reports and dashboards identify the records as screening evidence. `sw_version` identifies the software and processing-method version that produced the record.
 
 ### Writer Service
 
@@ -672,7 +685,7 @@ Alerts identify screening observations for personnel review; they shall not inde
 
 1. Select a site with a published FM station list and, for every capture of the plan, at least $V_{\min}$ channels absent from the site-specific station-assignment reference; record the count (regulator data: frequency, ERP, transmitter coordinates).
 
-2. Run the sensor continuously for 72 h. This run is an implementation-progress check; AVL-001 is verified only by the 30-day procedure in Section 1.9.
+2. Run the sensor continuously for 72 h. This run is an implementation-progress check; AVL-001 is verified only by the 30-day procedure in Section [Requirement Verification Procedures](#requirement-verification-procedures).
 
 3. Independently log the band with the reference receiver (T3) for at least 6 h overlapping the deployment.
 
@@ -686,7 +699,7 @@ The following metrics are field-validation diagnostics. They are not acceptance 
 
 - **Ranking consistency:** Spearman’s $\rho$ between measured power ranking and predicted ranking ($P_{\text{rad}} - \text{FSPL}$), using the same declared radiated-power reference basis as the link-budget check. Reference value $\rho \ge 0.8$.
 
-- **Stability:** no unrecovered crashes; watchdog restart count logged; disk usage within budget (see Section [sec:deploy]).
+- **Stability:** no unrecovered crashes; watchdog restart count logged; disk usage within budget (see Section [Deployment](#deployment)).
 
 - **Error sources documented:** multipath fading (slow power variation of $\pm 10\,\mathrm{dB}$ is normal for a fixed link over a day), intermodulation from strong FM signals (check phantom products at $2f_1-f_2$ combinations), and front-end overload (add attenuation and re-run if observed).
 
@@ -694,7 +707,7 @@ The following metrics are field-validation diagnostics. They are not acceptance 
 
 ### Architecture
 
-Sensor nodes forward data to a central collector via MQTT (topic per sensor: `spectrum/<sensor_id>/channel_power`) with the telegraf/agent or the writer publishing directly over TLS. The central instance runs InfluxDB and Grafana; dashboards aggregate all sensors using the `sensor_id` tag. In the current scope aggregation is attribution by `sensor_id`; no inter-node calibration model, cross-node consistency analysis, or aggregation rule is part of the baseline (candidate material in `zX`, Section 5).
+Sensor nodes forward data to a central collector via MQTT (topic per sensor: `spectrum/<sensor_id>/channel_power`) with the telegraf/agent or the writer publishing directly over TLS. The central instance runs InfluxDB and Grafana; dashboards aggregate all sensors using the `sensor_id` tag. In the current scope aggregation is attribution by `sensor_id`; no inter-node calibration model, cross-node consistency analysis, or aggregation rule is part of the baseline (candidate material in `zX`, section [Array-Level Coordination for Distributed Regulatory Monitoring](Technical%20architecture%20and%20design.md#array-level-coordination-for-distributed-regulatory-monitoring)).
 
 ### Time Synchronization
 
@@ -732,18 +745,18 @@ Verified by fault injection on the built prototype, in the deployment configurat
 
 | **ID** | **Procedure** | **Open items (deferred-item register)** |
 |:---------------|:-----------------------------------------------------------------------------------------------------------|:---------------------------------------------------------|
-| FRQ-001 | Section 1.9 | DI-01, DI-02 |
-| SCN-001 | Section 1.9 | – |
+| FRQ-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | DI-01, DI-02 |
+| SCN-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | – |
 | OCC-001 | Phase 2, Detector performance | DI-03 to DI-06 |
-| OCC-002 | Section 1.9 | DI-07, DI-12 |
+| OCC-002 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | DI-07, DI-12 |
 | PWR-001 | Phase 2, Power accuracy | DI-08 to DI-11, DI-15 |
 | MAP-001 | Phase 2, Channel mapping | DI-13 |
-| AVL-001 | Section 1.9 | Closed by the 30-day run (verification activity) |
-| SCL-001 | Section 1.9 | Closed by the $\ge 5$-sensor run (verification activity) |
-| AOVM-2 | Section 1.9, Validity matrix | DI-09, DI-12 |
+| AVL-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | Closed by the 30-day run (verification activity) |
+| SCL-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | Closed by the $\ge 5$-sensor run (verification activity) |
+| AOVM-2 | Section [Requirement Verification Procedures](#requirement-verification-procedures), Validity matrix | DI-09, DI-12 |
 | Storage budget | Phase 5, Stability | DI-14 |
 
-Requirement verification map.
+**Table 1.10.** Requirement verification map.
 
 #### Deferred-item register
 
@@ -767,21 +780,21 @@ The register below holds every open item of this document. Under the register ru
 | DI-14 | Disk allotment against the storage bound | Operation | Verification | Disk growth of the 72 h run measured and compared with the bound of the storage budget | open |
 | DI-15 | $\epsilon_C$ (proposed 0.1 dB) | PWR-001 | Ctx 03 | Fixed in the Build and Verification Specification from the constancy of $C_{\text{cal}}(f_k,g)$ measured in the calibration record | open |
 
-Deferred-item register.
+**Table 1.11.** Deferred-item register.
 
 ## Risk Register
 
 | **Risk** | **Severity** | **Mitigation** |
 |:--------------------------------------------------------------|:-------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Absolute power inaccuracy (HackRF uncalibrated) | High | Per-device calibration table (Sec. [sec:cal]); fixed gains; periodic periodic verification against a known-level source (Power Calibration). |
+| Absolute power inaccuracy (HackRF uncalibrated) | High | Per-device calibration table (Sec. [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization)); fixed gains; periodic periodic verification against a known-level source (Power Calibration). |
 | Front-end overload near transmitters | High | Monitor for intermod products at $2f_1-f_2$; reduce LNA/VGA; add external attenuator; AMP stays off by default. |
 | USB dropouts and sample loss on long runs | Medium | Log receive overflows and dropped frames in `health`; mark affected scans invalid; watchdog (systemd Restart=always); alert on missing health points. |
 | Frequency-reference drift affecting channel mapping (MAP-001) | Low | Characterize per-device offset/state; log drift trend in `health`; use a disciplined reference only when a later admitted objective requires it. |
 | Noise-floor mis-estimation causing $P_{fa}$ violations | Medium | Receiver-response normalization; cross-channel MAD over an assignment-excluded, per-bin-protected vacant reference set; $\sigma_{\min}$ floor; `VACANT_SET_INSUFFICIENT` when the reference is too small. |
 | DC artefact and I/Q image in wideband captures | High | Capture-plan rules (DC guard, image control, home capture); image rejection characterized across the usable span. |
-| Database disk growth | Medium | Retention policies and downsampling (Sec. [sec:deploy]); growth measured in the 72 h run against the bound of the storage budget (DI-14). |
+| Database disk growth | Medium | Retention policies and downsampling (Sec. [Deployment](#deployment)); growth measured in the 72 h run against the bound of the storage budget (DI-14). |
 
-Top risks and mitigations.
+**Table 1.12.** Top risks and mitigations.
 
 ## Prototype Implementation Milestones
 
@@ -794,8 +807,8 @@ Milestone completion criteria are implementation-progress criteria. Prototype ac
 | 2 | DSP validated | OCC-001, PWR-001, MAP-001 verified on T1–T3; OCC-001 uses the declared channel–scan/SNR evaluation contract, diversity constraints, and recorded confusion-matrix counts |
 | 3 | Logging live | $\ge 1$ h of queryable DB data |
 | 4 | Dashboard live | Heatmap + alerts firing in Grafana |
-| 5 | Field validated | Field-validation diagnostics evaluated against their declared reference values; 72 h continuous run with no unrecovered failures. AVL-001 is verified by the 30-day procedure (Section 1.9). |
-| 6 | Network live | $\ge 2$ sensors aggregated centrally; SCL-001 ($\ge 5$ sensors) verified by the procedure in Section 1.9. |
+| 5 | Field validated | Field-validation diagnostics evaluated against their declared reference values; 72 h continuous run with no unrecovered failures. AVL-001 is verified by the 30-day procedure (Section [Requirement Verification Procedures](#requirement-verification-procedures)). |
+| 6 | Network live | $\ge 2$ sensors aggregated centrally; SCL-001 ($\ge 5$ sensors) verified by the procedure in Section [Requirement Verification Procedures](#requirement-verification-procedures). |
 
 **Terminology**
 

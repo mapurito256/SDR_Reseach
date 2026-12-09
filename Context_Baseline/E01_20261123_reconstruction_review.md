@@ -1,14 +1,16 @@
 # E-01: Appendix A reconstruction and independent-verification readiness
 
-**Reference date:** 2026-11-23 (provisional)  
-**Baseline:** ANE Appendix A as updated through ANE Resolution 111/2026 (561-page PDF)  
-**Amendment sequence:** ANE 377/2026 (published 2026-06-02), 581/2026 (Diario Oficial 2026-07-30; online publication noted 2026-07-31), 675/2026 (published 2026-10-01)  
-**Scope:** FM Appendix A; not an authorization/license register  
+**Reference date:** 2026-11-23 (provisional)\
+**Baseline:** ANE Appendix A as updated through ANE Resolution 111/2026 (561-page PDF)\
+**Amendment sequence:** ANE 377/2026 (published 2026-06-02), 581/2026 (Diario Oficial 2026-07-30; online publication noted 2026-07-31), 675/2026 (published 2026-10-01)\
+**Scope:** FM Appendix A; not an authorization/license register\
 **Status:** PARTIAL RECONSTRUCTION; **E-01 OPEN**; **independent human source review not performed**.
 
 ## Deliverable scope
 
 The workbook `E01_20261123_amendment_evidence_register.xlsx` holds these separate and explicitly provenance-marked extracts:
+
+> **Availability note (2026-12-09).** The workbook is not in the repository and is not available. The table below records its declared content only. Checks 1 to 3, and the Resolution 377 side of check 4, were reproduced independently from the official Resolution 377 text (ln-53 audit of 2026-12-09). Check 5 and findings E01-F01 to E01-F06 have not been reproduced. The independent review must rebuild the extracts from the sources listed below.
 
 | Sheet | Count | Basis | Limit |
 |---|---:|---|---|
@@ -25,10 +27,10 @@ The workbook `E01_20261123_amendment_evidence_register.xlsx` holds these separat
 
 ## Sources
 
-- ANE February baseline: https://www.ane.gov.co/Sliders/Publicaciones/ApendiceAResolucion000111de2026.pdf
-- ANE 377/2026, arts 1–10: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0377_2026.htm
-- ANE 581/2026, arts 1–5 and recitals: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0581_2026.htm
-- ANE 675/2026, arts 1–8 and recitals: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0675_2026.htm
+- ANE February baseline: <https://www.ane.gov.co/Sliders/Publicaciones/ApendiceAResolucion000111de2026.pdf>
+- ANE 377/2026, Arts. 1–10: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0377_2026.htm>
+- ANE 581/2026, Arts. 1–5 and recitals: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0581_2026.htm>
+- ANE 675/2026, Arts. 1–8 and recitals: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0675_2026.htm>
 
 ### Extraction and source-access constraint
 
@@ -49,7 +51,7 @@ The 561-page ANE baseline was viewable as indexed PDF text, and selected records
 
 ## Source discrepancy and conflict findings
 
-**E01-F01 (HIGH): 675 article headings versus recitals.** Resolution 675 describes HJE83 and HJE79 as *new* in the recitals, yet includes them in a table under Art. 2 labelled power modification. HJA28 appears under Art. 1 labelled incorporation although it already appears in the February snapshot (103.1 MHz, 1 kW, projected) and the recitals describe updating its frequency and service area. **Action:** legal-document reconciliation; do not auto-insert or duplicate.
+**E01-F01 (HIGH): 675 article headings versus recitals.** Resolution 675 describes HJE83 and HJE79 as *new* in the recitals, yet includes them in a table under Art. 2 labeled power modification. HJA28 appears under Art. 1 labeled incorporation although it already appears in the February snapshot (103.1 MHz, 1 kW, projected) and the recitals describe updating its frequency and service area. **Action:** legal-document reconciliation; do not auto-insert or duplicate.
 
 **E01-F02 (HIGH): operative field/heading mismatch and intermediate state uncertainty.** For HJPV (Art. 3) and HJC40/HJR58 (Art. 5), the February power values and the 675 operative power values differ even though the article headings focus on service area/frequency. HJK32's February service area includes four codes, versus two in the 675 table. Resolution 377/581 may contain intermediate changes. **Action:** validate the 377/581 operative tables before classifying these as genuine source inconsistencies; do not directly compare 111 against 675 as consecutive versions.
 

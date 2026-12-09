@@ -1,15 +1,15 @@
 # R0-REG-01 — Project Authority Disposition
 
-**Decision:** ACCEPT  
-**Date:** 23 November 2026  
-**Authority:** Designated project authority, by explicit instruction in this conversation  
-**Record:** R0-REG-01  
-**Referenced proposal:** RGC-20261123 candidate quartet  
+**Decision:** ACCEPT\
+**Date:** 23 November 2026\
+**Authority:** Designated project authority, by explicit instruction in this conversation\
+**Record:** R0-REG-01\
+**Referenced proposal:** RGC-20261123 candidate quartet\
 **Effect:** The scope interpretation is approved; this is **not** a Ctx 00 baseline freeze.
 
 ## Operative decision
 
-The complete regulatory coverage inventory (source-derived compliance-relevant measurands and separately classified regulatory technical obligations) is distinct from the current set of required SDR-prototype outputs, **{P_c, s_c}**, consisting of calibrated receiver-plane channel power and three-valued channel occupancy. Non-admitted regulatory quantities remain inventoried with source evidence and disposition; they are not automatically imposed as prototype measurement requirements. Screening-only outputs need their own measurement, validity, and comparison contract and must not be mislabeled as numeric statutory compliance measurands.
+The complete regulatory coverage inventory (source-derived compliance-relevant measurands and separately classified regulatory technical obligations) is distinct from the current set of required SDR-prototype outputs, **$\lbrace P_c, s_c \rbrace$**, consisting of calibrated receiver-plane channel power and three-valued channel occupancy. Non-admitted regulatory quantities remain inventoried with source evidence and disposition; they are not automatically imposed as prototype measurement requirements. Screening-only outputs need their own measurement, validity, and comparison contract and must not be mislabeled as numeric statutory compliance measurands.
 
 No additional output, AOVM-2 revision, formal compliance determination, or Compliance-Grade / MQR / MCC obligation is admitted. Existing lower-level readiness and measurement-verification obligations are unaffected.
 

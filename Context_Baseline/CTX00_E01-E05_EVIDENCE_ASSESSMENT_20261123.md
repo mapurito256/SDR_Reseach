@@ -1,8 +1,8 @@
 # Ctx 00 — E-01 to E-05 evidence work and freeze assessment
 
-**Review date:** 2026-11-23  
-**Scope:** Colombian FM broadcast screening project; RGC-20261123 candidate sources  
-**R0-REG-01:** ACCEPTED by the designated project authority  
+**Review date:** 2026-11-23\
+**Scope:** Colombian FM broadcast screening project; RGC-20261123 candidate sources\
+**R0-REG-01:** ACCEPTED by the designated project authority\
 **Ctx 00 freeze:** **NOT APPROVED / OPEN**
 
 This records the current evidence review. It is **not** an independent human legal or metrology review. The evidence activities have been executed to the extent supportable with available public source text and uploaded documents; the formal closure criteria are not all met.
@@ -18,7 +18,7 @@ This records the current evidence review. It is **not** an independent human leg
 
 The legal compilation of Resolution ANE 105/2020 contains at least these FM-plan provisions (part of Annex 2): 5.1.1 carrier frequency, 5.1.2 maximum deviation, 5.1.3 modulated carrier noise, 5.1.4.1–5.1.4.2 unwanted emissions, 5.1.5 necessary bandwidth and occupied-bandwidth condition, and 5.1.8 PRA. This establishes candidates for the M-01–M-16 inventory. It is not proof that the latter is exhaustive or that every later amendment was applied.
 
-Do not conflate: the 200 kHz bandwidth used for P_c channel integration with occupied bandwidth/necessary bandwidth; transmitted PRA/ERP with receiver-plane P_c; or station authorization with channel occupancy evidence.
+Do not conflate: the 200 kHz bandwidth used for $P_c$ channel integration with occupied bandwidth/necessary bandwidth; transmitted PRA/ERP with receiver-plane $P_c$; or station authorization with channel occupancy evidence.
 
 - **Not achieved:** A complete current clause-to-requirement ledger, independent clause-text comparison, all technical methods and conditions mapped, and authoritative adopted/excluded/outside boundary dispositions.
 
@@ -55,11 +55,11 @@ R0-REG-01 was approved by the project authority. This approval is **not** E-05 c
 
 ## Primary published source locators (reviewed in this turn)
 
-1. ANE Resolution 105/2020, MinTIC legal compilation: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0105_2020.htm
-2. ANE Resolution 675/2026, MinTIC legal compilation: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0675_2026.htm
-3. MinTIC regulatory index for ANE resolutions: https://normograma.mintic.gov.co/mintic/compilacion/cndstr_ane_agencia_nacional_espectro.html
-4. ANE Resolution 31/2025: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0031_2025.htm
-5. ANE Resolution 773/2023: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0773_2023.htm
-6. ITU-R SM.1268-5: https://www.itu.int/rec/R-REC-SM.1268-5-201908-I/en
+1. ANE Resolution 105/2020, MinTIC legal compilation: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0105_2020.htm>
+2. ANE Resolution 675/2026, MinTIC legal compilation: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0675_2026.htm>
+3. MinTIC regulatory index for ANE resolutions: <https://normograma.mintic.gov.co/mintic/compilacion/cndstr_ane_agencia_nacional_espectro.html>
+4. ANE Resolution 31/2025: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0031_2025.htm>
+5. ANE Resolution 773/2023: <https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0773_2023.htm>
+6. ITU-R SM.1268-5: <https://www.itu.int/rec/R-REC-SM.1268-5-201908-I/en>
 
 **Evidence standard:** Official publication found/read is not a substitute for controlled legal consolidation or independent human verification; further source changes must be managed through R0/R1 in the workflow.

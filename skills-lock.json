@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "hai-audit-docs": {
+      "commit": "a6c7ed23aee5fe9a3d9cb7e162cd8a6c0862ce8c",
+      "computedHash": "dab0f66cef64f586c0a4b64d5f9614b1eb3ec347541e42f74bdc39c25cf64a4c",
+      "installMode": "copy",
+      "skillPath": "skills/hai-audit-docs/SKILL.md",
+      "source": "hylarucoder/hai-stack",
+      "sourceType": "github"
+    },
+    "ln-53-documentation-auditor": {
+      "commit": "809845957a79a8e470d97a794ab7f19fa4f246b7",
+      "computedHash": "354a03085a460a77bc322bf63248dbdc76f3ff34d3fa3e8210d4f020fe80f4da",
+      "installMode": "copy",
+      "skillPath": "plugins/quality-assurance-suite/skills/ln-53-documentation-auditor/SKILL.md",
+      "source": "levnikolaevich/claude-code-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
