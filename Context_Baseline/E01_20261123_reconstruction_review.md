@@ -1,0 +1,84 @@
+# E-01: Appendix A reconstruction and independent-verification readiness
+
+**Reference date:** 2026-11-23 (provisional)  
+**Baseline:** ANE Appendix A as updated through ANE Resolution 111/2026 (561-page PDF)  
+**Amendment sequence:** ANE 377/2026 (published 2026-06-02), 581/2026 (Diario Oficial 2026-07-30; online publication noted 2026-07-31), 675/2026 (published 2026-10-01)  
+**Scope:** FM Appendix A; not an authorization/license register  
+**Status:** PARTIAL RECONSTRUCTION; **E-01 OPEN**; **independent human source review not performed**.
+
+## Deliverable scope
+
+The workbook `E01_20261123_amendment_evidence_register.xlsx` holds these separate and explicitly provenance-marked extracts:
+
+| Sheet | Count | Basis | Limit |
+|---|---:|---|---|
+| 377 Status | 98 | Resolution 377 Arts. 9–10 operative HTML text | Full February-basis joins were not checked for all 98 |
+| 675 Operative | 12 | Resolution 675 Arts. 1–8, full row parameters | Article/recital conflicts; intermediate amendment joins not proved |
+| 581 Recitals | 19 | Resolution 581 published recitals | These are not the complete operative tables |
+| Feb Samples | 10 | February ANE PDF, call-sign text finds | Not a complete 561-page extraction |
+| 377 Sample Audit | 4 | PDF matches of previous states (2 each direction) | Non-statistical sample; 94 calls not individually joined |
+| 377 Erratum | 1 | Resolution 377 Art. 8 | HJC50 service-area code 54009→54099 |
+| Operation Tallies | 3 | Resolution recitals | Counts of field operations, not unique stations |
+| QA Findings | 11 | Independent cross-document/computational checks | No independent human review |
+
+**This is not a country-wide November 2026 channel register.** Most of the February PDF's channel rows are not present in the workbook. No assertion of total station count, completeness, or independently validated effective legal status is warranted.
+
+## Sources
+
+- ANE February baseline: https://www.ane.gov.co/Sliders/Publicaciones/ApendiceAResolucion000111de2026.pdf
+- ANE 377/2026, arts 1–10: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0377_2026.htm
+- ANE 581/2026, arts 1–5 and recitals: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0581_2026.htm
+- ANE 675/2026, arts 1–8 and recitals: https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_ane_0675_2026.htm
+
+### Extraction and source-access constraint
+
+The 561-page ANE baseline was viewable as indexed PDF text, and selected records were cross-checked with it. The source PDF bytes could not be downloaded into the processing environment. The 377 and 581 operative parameter tables, except for 377 status changes, appear in the accessible MinTIC HTML as embedded GIF images. The available extraction route did not yield the complete machine-readable operative tables. Consequently a bulk merge or full 561-page checksum/unique-key audit could not be performed. **No data were invented to bridge the gap.**
+
+## Deterministic checks performed
+
+1. Resolution 377 Art. 9 list contains exactly **81** distinct call signs with prescribed state `PROYECTADO→ASIGNADO`.
+2. Resolution 377 Art. 10 list contains exactly **17** distinct call signs with prescribed state `ASIGNADO→PROYECTADO`.
+3. Their union has **98 unique call signs**, without duplicate or contradictory target state within those two lists.
+4. Four separately looked-up ANE February PDF records were consistent with the Resolution 377 old states:
+   - HKG34: February `PROYECTADO` → ANE 377 `ASIGNADO` (baseline PDF p. 276).
+   - HJW73: February `PROYECTADO` → ANE 377 `ASIGNADO` (PDF p. 336).
+   - HJZ69: February `ASIGNADO` → ANE 377 `PROYECTADO` (PDF p. 167).
+   - HJD51: February `ASIGNADO` → ANE 377 `PROYECTADO` (PDF p. 302).
+5. Resolution 675 operative tables contain **12 distinct call signs**. Ten were located in the February PDF; HJE83 and HJE79 were not found using textual call-sign searches.
+6. Revision dates and source URLs are recorded per sheet.
+
+## Source discrepancy and conflict findings
+
+**E01-F01 (HIGH): 675 article headings versus recitals.** Resolution 675 describes HJE83 and HJE79 as *new* in the recitals, yet includes them in a table under Art. 2 labelled power modification. HJA28 appears under Art. 1 labelled incorporation although it already appears in the February snapshot (103.1 MHz, 1 kW, projected) and the recitals describe updating its frequency and service area. **Action:** legal-document reconciliation; do not auto-insert or duplicate.
+
+**E01-F02 (HIGH): operative field/heading mismatch and intermediate state uncertainty.** For HJPV (Art. 3) and HJC40/HJR58 (Art. 5), the February power values and the 675 operative power values differ even though the article headings focus on service area/frequency. HJK32's February service area includes four codes, versus two in the 675 table. Resolution 377/581 may contain intermediate changes. **Action:** validate the 377/581 operative tables before classifying these as genuine source inconsistencies; do not directly compare 111 against 675 as consecutive versions.
+
+**E01-F03 (HIGH): 377 parameter-table coverage.** Resolution 377 Arts. 1–7 are represented in the accessible legal index by image-backed tables, and their full changes were not extracted. Art. 8 is a clear HJC50 service-code correction. Arts. 9–10 were extracted completely as lists. **Action:** retrieve and double-key the complete Arts. 1–7 tables.
+
+**E01-F04 (CRITICAL): 581 operative-table coverage.** Resolution 581 reports 33 incorporations and numerous changes. Nineteen call signs with partial requested alterations are extracted from the recitals, but Arts. 1–5 are image-backed in the accessible legal compilation. **Action:** obtain and independently transcribe the authoritative operative rows; do not apply recitals as though complete legal tables.
+
+**E01-F05 (CRITICAL): incomplete baseline ingestion.** The 561-page February Appendix A was accessed, but not exported and parsed into a complete, uniquely keyed register. **Action:** obtain the official PDF or a source-authorized digital table and perform full row and page-count QC.
+
+**E01-F06 (HIGH): authorization semantics.** `ASIGNADO` in Appendix A is a channel planning state. It is not, by itself, a complete, current license/authorization finding; obtain any separately applicable authorization records for operational legality assessments.
+
+## Independent review protocol and acceptance predicates
+
+The designated independent human reviewer should receive: the official 561-page PDF, original published Resolutions 377/581/675 (including embedded tables), a full February CSV, chronological amendment patch log, final consolidated row register, and machine-generated conflict list. The reviewer must independently verify at least:
+
+1. **Baseline completeness** — every PDF page/row recovered; no duplicated call-sign/territory keys; service-area lists retained without losing leading zeros.
+2. **Operative amendment completeness** — each parameter table and 81+17 status changes represented; all 33 reported 581 incorporations reconciled against actual operative rows; every later 675 row addressed.
+3. **Chronological application** — base → 377 → 581 → 675; all changed fields and unchanged fields distinguished, predecessor values checked, no silent conflicting updates.
+4. **Conflict resolution** — E01-F01 and E01-F02 have dated reviewer dispositions with source evidence.
+5. **Version completeness** — confirm no later applicable amendments through 23 November 2026 and legal effective dates.
+6. **Independent review certification** — named reviewer, review date, exceptions, disposition, retained source snapshots and audit evidence.
+
+### Formal E-01 gate
+
+- **Reconstruction:** PARTIAL — changeset documented; full national final state not assembled.
+- **Automated transcription/count QA:** PASS for the narrow 377 Arts. 9–10 lists and the four selected February status checks.
+- **Full row-level and legal validation:** NOT DEMONSTRATED.
+- **Independent human validation:** NOT PERFORMED.
+- **E-01 closure:** **OPEN**.
+- **CTX00-FRZ-01:** **HOLD**.
+
+No amendments to `00_sdr_sensor_design`, `Workflow`, `zV`, or `zX` are represented as approved by this extraction. Add this evidence record to the controlled RSL annex only after the source-level review and project document change-control disposition.
