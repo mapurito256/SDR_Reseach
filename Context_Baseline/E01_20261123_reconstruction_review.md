@@ -10,7 +10,7 @@
 
 The workbook `E01_20261123_amendment_evidence_register.xlsx` holds these separate and explicitly provenance-marked extracts:
 
-> **Availability note (2026-12-09).** The workbook is not in the repository and is not available. The table below records its declared content only. Checks 1 to 3, and the Resolution 377 side of check 4, were reproduced independently from the official Resolution 377 text (ln-53 audit of 2026-12-09). Check 5 and findings E01-F01 to E01-F06 have not been reproduced. The independent review must rebuild the extracts from the sources listed below.
+> **Availability note (2026-12-09).** The workbook is not in the repository and is not available. The table below records its declared content only. Checks 1 to 3, and the Resolution 377 side of check 4, were re-checked by the ln-53 audit of 2026-12-09 against the official Resolution 377 text (a self-check of this record, not the independent human review). Check 5 and findings E01-F01 to E01-F06 have not been reproduced. The independent review must rebuild the extracts from the sources listed below.
 
 | Sheet | Count | Basis | Limit |
 |---|---:|---|---|

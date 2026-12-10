@@ -50,7 +50,7 @@ The compliance monitoring pipeline transforms raw complex baseband observations 
 
 ![SDR-based FM broadcast compliance monitoring pipeline](Figures/processing_pipeline.png)
 
-**Processing-pipeline figure.** Implemented SDR-based FM broadcast compliance monitoring pipeline. Raw I/Q samples are processed through six stages, from wideband acquisition and conditioning to reporting and evidence archiving, to enable automated regulatory assessment. Source: [`info_sdr_pipeline_zn/Figures/processing_pipeline.tex`](../info_sdr_pipeline_zn/Figures/processing_pipeline.tex), rendered 2026-12-09.
+**Processing-pipeline figure.** Candidate SDR-based FM broadcast monitoring pipeline (reference implementation not verified; UNV-1). Raw I/Q samples are processed through six stages, from wideband acquisition and conditioning to reporting and evidence archiving, supporting review by regulatory personnel. Source: [`info_sdr_pipeline_zn/Figures/processing_pipeline.tex`](../info_sdr_pipeline_zn/Figures/processing_pipeline.tex), rendered 2026-12-09.
 
 | **Parameter**                              | **Theoretical**                             | **Practical (HackRF One)**                                                    | **Impact on compliance (affected measurands)**                                                                                                                                                                                                            |
 |:-------------------|:-----------------|:---------------------|:---------------------------------------|
