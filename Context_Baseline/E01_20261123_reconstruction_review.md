@@ -17,11 +17,11 @@ The workbook `E01_20261123_amendment_evidence_register.xlsx` holds these separat
 | 377 Status | 98 | Resolution 377 Arts. 9–10 operative HTML text | Full February-basis joins were not checked for all 98 |
 | 675 Operative | 12 | Resolution 675 Arts. 1–8, full row parameters | Article/recital conflicts; intermediate amendment joins not proved |
 | 581 Recitals | 19 | Resolution 581 published recitals | These are not the complete operative tables |
-| Feb Samples | 10 | February ANE PDF, call-sign text finds | Not a complete 561-page extraction |
+| Feb Samples | 10 | February ANE PDF, call-sign text finds | Not a complete 561-page extraction. Its composition is not recorded: the ten 675 call signs found in February (check 5) and the four February records of check 4 may or may not overlap |
 | 377 Sample Audit | 4 | PDF matches of previous states (2 each direction) | Non-statistical sample; 94 calls not individually joined |
 | 377 Erratum | 1 | Resolution 377 Art. 8 | HJC50 service-area code 54009→54099 |
 | Operation Tallies | 3 | Resolution recitals | Counts of field operations, not unique stations |
-| QA Findings | 11 | Independent cross-document/computational checks | No independent human review |
+| QA Findings | 11 | Automated cross-document/computational self-checks | No independent human review. Only six findings (E01-F01 to E01-F06) are presented below; the other five are not recorded in this document and cannot be recovered while the workbook is unavailable |
 
 **This is not a country-wide November 2026 channel register.** Most of the February PDF's channel rows are not present in the workbook. No assertion of total station count, completeness, or independently validated effective legal status is warranted.
 
@@ -51,7 +51,9 @@ The 561-page ANE baseline was viewable as indexed PDF text, and selected records
 
 ## Source discrepancy and conflict findings
 
-**E01-F01 (HIGH): 675 article headings versus recitals.** Resolution 675 describes HJE83 and HJE79 as *new* in the recitals, yet includes them in a table under Art. 2 labeled power modification. HJA28 appears under Art. 1 labeled incorporation although it already appears in the February snapshot (103.1 MHz, 1 kW, projected) and the recitals describe updating its frequency and service area. **Action:** legal-document reconciliation; do not auto-insert or duplicate.
+Severity labels (HIGH, CRITICAL) are carried from the workbook; their scale is not recorded in it or in this document. Read them as an ordering only. Descriptively, in the six findings below CRITICAL is used for missing source ingestion (F04, F05) and HIGH for discrepancies or coverage gaps that need a reviewer disposition (F01–F03, F06).
+
+**E01-F01 (HIGH, provisional): 675 article headings versus recitals.** Resolution 675 describes HJE83 and HJE79 as *new* in the recitals, yet includes them in a table under Art. 2 labeled power modification. HJA28 appears under Art. 1 labeled incorporation although it already appears in the February snapshot (103.1 MHz, 1 kW, projected) and the recitals describe updating its frequency and service area. **Caveat:** this compares the February 111 baseline directly with 675; per E01-F02, Resolutions 377/581 may have incorporated HJE83/HJE79 or changed HJA28, so the classification is provisional until the 377/581 operative tables are validated. **Action:** validate the 377/581 operative tables first; then legal-document reconciliation; do not auto-insert or duplicate.
 
 **E01-F02 (HIGH): operative field/heading mismatch and intermediate state uncertainty.** For HJPV (Art. 3) and HJC40/HJR58 (Art. 5), the February power values and the 675 operative power values differ even though the article headings focus on service area/frequency. HJK32's February service area includes four codes, versus two in the 675 table. Resolution 377/581 may contain intermediate changes. **Action:** validate the 377/581 operative tables before classifying these as genuine source inconsistencies; do not directly compare 111 against 675 as consecutive versions.
 
@@ -65,7 +67,12 @@ The 561-page ANE baseline was viewable as indexed PDF text, and selected records
 
 ## Independent review protocol and acceptance predicates
 
-The designated independent human reviewer should receive: the official 561-page PDF, original published Resolutions 377/581/675 (including embedded tables), a full February CSV, chronological amendment patch log, final consolidated row register, and machine-generated conflict list. The reviewer must independently verify at least:
+The designated independent human reviewer should receive:
+
+- **Existing:** the official 561-page PDF and the original published Resolutions 377/581/675 (including embedded tables).
+- **To be produced** (they do not exist yet; see E01-F03 to E01-F05 and the availability note; owner: the E-01 reconstruction task, before review): a full February CSV, a chronological amendment patch log, a final consolidated row register, and a machine-generated conflict list.
+
+The reviewer must independently verify at least:
 
 1. **Baseline completeness** — every PDF page/row recovered; no duplicated call-sign/territory keys; service-area lists retained without losing leading zeros.
 2. **Operative amendment completeness** — each parameter table and 81+17 status changes represented; all 33 reported 581 incorporations reconciled against actual operative rows; every later 675 row addressed.
@@ -77,10 +84,20 @@ The designated independent human reviewer should receive: the official 561-page 
 ### Formal E-01 gate
 
 - **Reconstruction:** PARTIAL — changeset documented; full national final state not assembled.
-- **Automated transcription/count QA:** PASS for the narrow 377 Arts. 9–10 lists and the four selected February status checks.
+- **Transcription/count QA:** PASS for the narrow 377 Arts. 9–10 lists (automated count) and the four selected February status checks (manual look-up).
 - **Full row-level and legal validation:** NOT DEMONSTRATED.
 - **Independent human validation:** NOT PERFORMED.
 - **E-01 closure:** **OPEN**.
 - **CTX00-FRZ-01:** **HOLD**.
 
 No amendments to `00_sdr_sensor_design`, `Workflow`, `zV`, or `zX` are represented as approved by this extraction. Add this evidence record to the controlled RSL annex only after the source-level review and project document change-control disposition.
+
+## Terms used
+
+In this record, "independent" means only the human source review of the E-01 gate; automated or self-checks are named as such. The glossary of the set is Table 1.1 of [`00_sdr_sensor_design.md`](00_sdr_sensor_design.md).
+
+| Term | Meaning | Defined in |
+|---|---|---|
+| CTX00-FRZ-01 | The Ctx 00 freeze decision (approval of the Project Definition Baseline), held until E-01 to E-05 close | [`CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md`](CTX00_E01-E05_EVIDENCE_ASSESSMENT_20261123.md) |
+| RSL | Regulatory Source List | `00`, Regulatory Source List |
+| `Workflow`, `zV`, `zX` | Short forms of `zz_Workflow.pdf` (derived copy `Prototype-development Engine.md`), `Admitted-Output Validity.md` and `Technical architecture and design.md` | `00`, Table 1.2 |

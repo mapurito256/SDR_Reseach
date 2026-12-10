@@ -2,7 +2,7 @@
 
 **Created:** 2026-12-09
 **Updated:** 2026-12-10 — questions regrouped by relation (Q-28 added).
-**Source:** findings of the ln-53 documentation audit ([`ln-53_documentation_audit_20261209_EN.md`](ln-53_documentation_audit_20261209_EN.md)) that are still open after the corrections of 2026-12-09 (Q-01 to Q-05), and findings of the internal-consistency audit ([`hai-audit-docs_internal_audit_20261209.md`](hai-audit-docs_internal_audit_20261209.md)) that change meaning or structure and need a human decision (Q-06 to Q-27, added 2026-12-10). Q-28 makes explicit a condition that several recommendations already depended on.
+**Source:** findings of the ln-53 documentation audit ([`Group_Audit.md`](Group_Audit.md), formerly `ln-53_documentation_audit_20261209_EN.md`) that are still open after the corrections of 2026-12-09 (Q-01 to Q-05), and findings of the internal-consistency audit ([`hai-audit-docs_internal_audit_20261209.md`](hai-audit-docs_internal_audit_20261209.md)) that change meaning or structure and need a human decision (Q-06 to Q-27, added 2026-12-10). Q-28 makes explicit a condition that several recommendations already depended on.
 **State:** every item below is OPEN. None blocks current work.
 
 ## How to read this document

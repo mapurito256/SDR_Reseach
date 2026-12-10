@@ -25,7 +25,7 @@ Each term below has one spelling and one definition site in the document set. An
 | Requirements Baseline | `Workflow` | Approved, versioned output of Ctx 01. |
 | Admitted output \[required measurement output\] | `00`, Table 1.3 | A measurement output admitted into the Requirements Baseline as required. At present, calibrated channel power $P_c$ and released channel state $s_c$ only. |
 | Supporting observable | `00`, Table 1.3 | A quantity retained only to validate and interpret the admitted outputs. |
-| Calibration correction $C_{\text{cal}}$ | `00`, Phase 0 and Phase 2 | The correction in dB, a function of frequency and declared gain state, applied to the estimated channel power. The spelling $C_{\text{amp}}$ is retired. |
+| Calibration correction $C_{\text{cal}}$ | `00`, Phase 2 (Channel power) | The correction in dB, a function of frequency and declared gain state, applied to the estimated channel power. The spelling $C_{\text{amp}}$ is retired. |
 | Duty cycle $D_c$ | `00`, Table 1.3 | Supporting statistic of the released states; $O_T$ and $P_{\text{occ}}$ are retired spellings. |
 | Regulatory Source List | `00`, Regulatory Source List | The only list of regulatory sources in the document set; each entry has six fields. |
 | Candidate measurand | `zX` | Any quantity described in the set that is not an admitted output. It is not a requirement unless admitted into the Requirements Baseline. |
@@ -44,7 +44,7 @@ Each term below has one spelling and one definition site in the document set. An
 
 **Table 1.2.** Documents of the set and the revision each reference means.
 
-*Revision marker \*: CGBS synchronized working copies of RGC-20261123; R0-REG-01 accepted, full baseline approval outstanding.* The referenced working copies are A\* for 00/zV/zX and H6 D5\* for `Workflow`. Full engineering baseline approval remains outstanding.
+*Revision marker \*: CGBS synchronized working copies of RGC-20261123; R0-REG-01 accepted, full baseline approval outstanding.* The referenced working copies are A\* for 00/zV/zX and D5\* for `Workflow`. Full engineering baseline approval remains outstanding.
 
 The decision and evidence records cited by this document are kept beside the document set:
 
@@ -69,7 +69,7 @@ The system is intended for continuous field deployment at FM broadcast monitorin
 
 ### Authoritative Technical and Regulatory Sources
 
-The regulatory baseline is the Colombian spectrum and FM sound-broadcasting framework administered by the Agencia Nacional del Espectro (ANE). The authoritative regulatory sources are the Cuadro Nacional de Atribución de Bandas de Frecuencias (CNABF) and the Plan Técnico Nacional de Radiodifusión Sonora en Frecuencia Modulada (FM), established within Resolución ANE 105 de 2020 and the amendments in force on the approval date of the Ctx 00 Project Definition Baseline \[1, 2, 3\]. Supporting technical sources include ITU-R BS.412, ITU-R SM.1268, and the official HackRF One documentation \[4, 5, 8\]. IEC 62106 and IEEE 802.22 are supporting references only where their respective RDS or spectrum-sensing content is applicable. Every instrument used by the project is recorded in the Regulatory Source List below, which is the only list of regulatory sources in the document set.
+The regulatory baseline is the Colombian spectrum and FM sound-broadcasting framework administered by the Agencia Nacional del Espectro (ANE). The authoritative regulatory sources are the Cuadro Nacional de Atribución de Bandas de Frecuencias (CNABF) and the Plan Técnico Nacional de Radiodifusión Sonora en Frecuencia Modulada (FM), established within Resolución ANE 105 de 2020 and the amendments in force on the approval date of the Ctx 00 Project Definition Baseline \[1, 2, 3\]. Supporting technical sources include ITU-R BS.412, ITU-R SM.1268, and the official HackRF One documentation \[4, 5, 8\]. IEC 62106 and IEEE 802.22 are supporting references only where their respective RDS or spectrum-sensing content is applicable. Every regulatory instrument used by the project is recorded in the Regulatory Source List below, which is the only list of regulatory sources in the document set; the technical references (IEC 62106, IEEE 802.22, HackRF One documentation) are not entries (see the inclusion rule of the list).
 
 #### Regulatory-evidence revision status (RGC-20261123)
 
@@ -77,18 +77,18 @@ The regulatory clauses and candidate coverage entries introduced below are propo
 
 ### Regulatory Source Version Rule
 
-Each authoritative regulatory source used by the project shall be recorded by issuing authority, instrument or resolution identifier, applicable version or amendment state, effective date, the clauses used, the measurand or requirement it governs, and whether those clauses were read from the published text (Regulatory Source List). The approved Ctx 00 Project Definition Baseline freezes the regulatory baseline using the instruments in force on its approval date. A subsequent change to an authoritative regulatory source requires controlled reassessment of the Project Definition Baseline and any affected downstream requirements.
+Each authoritative regulatory source used by the project shall be recorded by issuing authority, instrument or resolution identifier, applicable version or amendment state together with its effective date (one field, *Edition or date applied*), the clauses used, the measurand or requirement it governs, and whether those clauses were read from the published text (Regulatory Source List). The approved Ctx 00 Project Definition Baseline freezes the regulatory baseline using the instruments in force on its approval date. A subsequent change to an authoritative regulatory source requires controlled reassessment of the Project Definition Baseline and any affected downstream requirements.
 
 ### Regulatory Source List
 
-The entries below are the Regulatory Source List required by the Ctx 00 Project Definition Baseline of `Workflow`. It names every instrument that sets a limit, tolerance, or measurement method for the assessed emissions, or that governs how a measured value is expressed or relied on as evidence, with six fields for each entry. Other documents of the set point to this list and keep no list of their own. IEC 62106, IEEE 802.22 and the HackRF One documentation are technical references: they set no limit, tolerance, or method for the assessed emissions and do not govern how a value is relied on, so they are not entries. The list is a draft until the editions in force on the approval date are recorded and a person has compared the clauses with the published text; the last field of each entry states what has been read.
+The entries below are the Regulatory Source List required by the Ctx 00 Project Definition Baseline of `Workflow`. It names every instrument that sets a limit, tolerance, or measurement method for the assessed emissions, or that governs how a measured value is expressed or relied on as evidence, and, as context entries, every regulatory instrument that frames such an entry or that the project relies on by a recorded choice (RSL-2, RSL-3, RSL-6, RSL-7 and RSL-8, whose *Measurand or requirement governed* field states that they set no limit). Each entry has six fields. Other documents of the set point to this list and keep no list of their own. IEC 62106, IEEE 802.22 and the HackRF One documentation are technical references: they set no limit, tolerance, or method for the assessed emissions, do not govern how a value is relied on, and do not frame an entry, so they are not entries. The list is a draft until the editions in force on the approval date are recorded and a person has compared the clauses with the published text; the last field of each entry states what has been read.
 
 #### RSL-1
 
 - **Issuing body:** Agencia Nacional del Espectro (ANE), Colombia
 - **Identifier:** Anexo 2, Plan Técnico Nacional de Radiodifusión Sonora en Frecuencia Modulada (FM), of Resolución ANE 105 de 2020, as adopted by Resolución ANE 463 de 2020 and amended \[2, 9\]
 - **Edition or date applied:** The text in force on the future Ctx 00 approval date, to be recorded then. Draft inventory includes Resoluciones 147/2022, 420/2022, 742/2023, 111/2026, 377/2026, 406/2026 and 581/2026; Resolución 675/2026 is verified as an Appendix A update (official publication 1 October 2026). The full amendment chain and scope/effect of every item have not been consolidated or independently reviewed.
-- **Clauses used:** 5.1.1 (frequency tolerance); 5.1.2 and 3.42 (maximum deviation); 5.1.5 and 5.2.6 (necessary bandwidth, emission class); 5.1.4.1 and 5.1.4.2 (out-of-band and spurious emissions); 3.31 and 5.1.8.1 (minimum usable field strength, ERP classes).
+- **Clauses used:** 5.1.1 (frequency tolerance); 5.1.2 and 3.42 (maximum deviation); 5.1.5 and 5.2.6 (necessary bandwidth, emission class); 5.1.4.1 and 5.1.4.2 (out-of-band and spurious emissions); 3.31 and 5.1.8.1 (minimum usable field strength, ERP classes). Candidate numerals cited by Table 1.5, not yet read: 5.1.3 (modulated-carrier noise), 5.1.8 (PRA), 5.1.12 (service-area coverage), 5.2.3 (stereo modulation), 5.2.4–5.2.5 (audio distortion and response), 3.53 (emission class).
 - **Measurand or requirement governed:** Carrier frequency and error, frequency deviation and occupied bandwidth (excluded); field strength at the measurement point and out-of-band and spurious emissions (outside the system boundary); records in Table 1.4. The ERP classes govern the transmitter, not received power, and are not a measurand of this system.
 - **Read from published text:** Partly: numerals up to 6.5.5 of the text adopted by Resolución 463 de 2020, and the amendments listed, were read through an extraction tool; numerals 7 to 12 and the Apéndices were not read; not yet compared by a person with the Annex as published by ANE.
 
@@ -179,7 +179,7 @@ The entries below are the Regulatory Source List required by the Ctx 00 Project 
 - **Identifier:** JCGM 100:2008, Evaluation of measurement data — Guide to the expression of uncertainty in measurement \[14\]
 - **Edition or date applied:** 2008\.
 - **Clauses used:** Clause 6 (expanded uncertainty and coverage factor).
-- **Measurand or requirement governed:** Requirement PWR-001 and the OCC-001 reporting: how the expanded uncertainty $U_c$ and its coverage factor are expressed.
+- **Measurand or requirement governed:** Requirement PWR-001: how the expanded uncertainty of $P_c$ ($U_{\text{cal}}$, $U_{P,c}$) and its coverage factor are expressed. OCC-001 is reported with Clopper–Pearson intervals and is not governed by this entry.
 - **Read from published text:** No: the clause number is not from a reading in this review.
 
 #### Regulatory-source gap ledger (Ctx 00, OPEN)
@@ -295,8 +295,8 @@ This matrix is the Ctx 00 candidate *coverage register*, not a new Requirements 
 | M-03 | Transmitter frequency-modulated noise | RSL-1, candidate 5.1.3 | Candidate technical-measurement obligation; source-level verification OPEN; outside current outputs. |
 | M-04 | Transmitter amplitude-modulated noise | RSL-1, candidate 5.1.3 | Candidate technical-measurement obligation; source-level verification OPEN; outside current outputs. |
 | M-05 | Necessary bandwidth / occupied-bandwidth conditions | RSL-1, 5.1.5, 5.2.6 | Excluded; distinct from the 200-kHz $P_c$ integration bandwidth; exact clause mapping OPEN. |
-| M-06 | Out-of-band emissions | RSL-1, 5.1.4.1 | Outside receiver capability boundary; effective-clause check OPEN. |
-| M-07 | Spurious/unwanted emissions | RSL-1, 5.1.4.2 | Outside current system boundary; effective-clause check OPEN. |
+| M-06 | Out-of-band emissions | RSL-1, 5.1.4.1 | Outside the system boundary; effective-clause check OPEN. |
+| M-07 | Spurious/unwanted emissions | RSL-1, 5.1.4.2 | Outside the system boundary; effective-clause check OPEN. |
 | M-08 | Transmitter apparent radiated power (PRA) | RSL-1, candidate 5.1.8 | Outside system boundary, not receiver $P_c$; clause review OPEN. |
 | M-09 | Service-area field-strength coverage | RSL-1, candidate 3.31/5.1.12 | Outside system boundary; planning/multi-point applicability OPEN. |
 | M-10 | Aeronautical compatibility / interference products | RSL-1, candidate sections; other sources if admitted | Planning/compatibility obligation, not automatically a one-node measurand; verification OPEN. |
@@ -372,7 +372,7 @@ Table 1.7 summarizes the top-level requirement material carried by this design d
 | OCC-001 | Occupancy detection | $P_{fa} \le 5\%$, $P_d \ge 95\%$ at SNR $\ge 0$ dB |
 | OCC-002 | Free-state release guardrail | Sensitivity margin $\ge 10\,\mathrm{dB}$ (Section [Signal Processing Chain](#signal-processing-chain), “Released channel state (OCC-002)”) |
 | PWR-001 | Absolute power accuracy | $\pm 3$ dB (provisional design target, post-calibration) |
-| MAP-001 | Channel-frequency mapping integrity | $\pm 5\,\mathrm{kHz}$ at 100 MHz (supporting acquisition criterion) |
+| MAP-001 | Channel-frequency mapping integrity | $\pm 5\,\mathrm{kHz}$ across FRQ-001 (supporting acquisition criterion) |
 | AVL-001 | Uptime | $\ge 95\%$ over a 30-day run |
 | SCL-001 | Scalability | $\ge 5$ sensors feeding one central DB |
 
@@ -422,7 +422,7 @@ A capture-based flowgraph acquires a validated instantaneous bandwidth per captu
 | **Parameter** | **Value** | **Note** |
 |:----------------|:-------------------------------------------|:-----------------------------------------------------------------------------|
 | Sample rate | Validated deployment value | 20 MS/s is a candidate hardware setting, not a guaranteed sustained baseline |
-| Capture centres | Derived from validated usable span | 93/103 MHz example must also satisfy the capture-plan rules below |
+| Capture centres | Derived from validated usable span | Example: LOs at 95/101 MHz with a usable span of at least 8 MHz on each side; the 93/103 MHz arrangement is not permitted (capture-plan rules below) |
 | Baseband filter | Consistent with validated sample rate/span | Must preserve required FM analysis region |
 | LNA gain | 16 dB starting point | Fixed, site-tunable, explicitly logged |
 | VGA gain | 20 dB starting point | Fixed, site-tunable, explicitly logged |
@@ -430,13 +430,13 @@ A capture-based flowgraph acquires a validated instantaneous bandwidth per captu
 
 **Table 1.8.** HackRF source parameters (Phase 1).
 
-The number of captures and their centre frequencies shall be derived from the validated usable span while covering 87.5–108 MHz with the required margin. If sustained 20 MS/s operation is demonstrated, the 93/103 MHz two-capture arrangement remains a permitted reference implementation only if it also satisfies the capture-plan rules below; otherwise additional captures may be used.
+The number of captures and their centre frequencies shall be derived from the validated usable span while covering 87.5–108 MHz with the required margin. If sustained 20 MS/s operation is demonstrated, the two-capture arrangement with LOs at 95 and 101 MHz is the reference implementation, provided the validated usable span is at least 8 MHz on each side of the LO; the 93/103 MHz arrangement cannot satisfy the capture-plan rules below and is not permitted; otherwise additional captures are used.
 
 #### Capture-plan rules
 
 The admitted outputs are produced from these wideband captures; the offset-tuned single-target acquisition of `zX` is the reference for the candidate carrier-frequency procedure only. The validated usable span of capture $j$ is the range of offsets $[-a_j,+b_j]$ about $f_{\text{LO},j}$ stated in the active calibration record, and its served span is the corresponding frequency range. Each capture $j$ has a DC guard of declared width $W_{\text{DC}}$ centred at its LO frequency $f_{\text{LO},j}$, and an I/Q image map $f \mapsto 2f_{\text{LO},j}-f$. A channel is *served* by capture $j$ only when its allocation $f_c\pm100\,\mathrm{kHz}$ lies inside the validated usable span and does not intersect the DC guard, and the image of the allocation, $2f_{\text{LO},j}-f_c\pm100\,\mathrm{kHz}$, also lies inside the validated usable span; serving is a property of the capture plan and does not depend on the signals present. The plan assigns each channel of FRQ-001 to exactly one capture that serves it, the *home capture* of the channel; the channel is evaluated, and enters the vacant set, in that capture only. *Image contamination* of channel $c$ in its home capture $j$ means that the expected image residual $P_{\text{img},c}=P_{c'}-\mathrm{IRR}_j(f_{c'}-f_{\text{LO},j})$, from the spectral content at the image location $f_{c'}=2f_{\text{LO},j}-f_c$, whether or not it lies in a channel of FRQ-001 (its estimate $P_{c'}$ is the uncorrected band power over $B_c$ centred at $f_{c'}$ in the spectrum of capture $j$ itself, before any validity gating, plus $C_{\text{cal}}(f_c,g)$ of the home channel, so that no correction is extrapolated outside the calibrated band), exceeds $P_{nf,c}-\Delta_{\text{img}}$; it is a condition of one scan, raised as `IMAGE_SUSPECT`, and not a property of the plan. The test is not evaluated, and `IMAGE_SUSPECT` is not raised, when the capture floor is not established ($|\mathcal{V}_j|<V_{\min}$, which includes an empty set, so that $P_{nf,c}$ is undefined) or `CAL_INVALID` is active; the matrix then gives the power value at least the state `QUALIFIED` through the flag that left the floor unestablished (`zV`), and, when the floor is unestablished, the image term $r_c$ of its uncertainty is still evaluated (not when `CAL_INVALID` is active, the power value being `NOT_EVALUABLE` then). $\mathrm{IRR}_j$ is the image-rejection ratio after I/Q correction, characterized across the usable span for the declared gain state and stored in the calibration record; between characterized offsets the lower of the two neighbouring values is taken; before item DI-02 closes the calibration record declares $\mathrm{IRR}_j$, and a capture for which it declares none serves no channel; `zX` supplies no bound. A channel that the plan assigns to a capture that does not serve it for the reason of the span or of the image is a plan failure, checked at the start of each scan (`CONFIG_INVALID`) and at each activation of a calibration record, and the plan is verified against FRQ-001 (i). A span or image failure is of scan scope, because the plan itself is not valid; a guard failure is a channel condition (`DC_GUARD`).
 
-The capture plan shall serve every channel of FRQ-001 in every full-band scan. A channel that the plan assigns to a capture whose DC guard its allocation intersects (a plan that no longer serves it, for example after $W_{\text{DC}}$ is revised) raises `DC_GUARD` in that capture until the plan assigns it to a capture that serves it. Because the channel allocations are contiguous, any LO frequency inside the band falls within some allocation, so each channel whose allocation contains or abuts an in-band LO must be served by another capture. The 93/103 MHz example would need each capture to serve the channel at the other LO from an offset of more than 10 MHz, beyond the Nyquist edge of a 20 MS/s capture, so it cannot be met; two captures with LOs at 95 and 101 MHz and a usable span of at least 8 MHz on each side of the LO serve every channel; a third capture or shifted centres are then required, and the resulting scan plan is verified against SCN-001. $W_{\text{DC}}$ and $\Delta_{\text{img}}$ (proposed 6 dB) are items DI-01 and DI-02 of the deferred-item register. Until they close, $\Delta_{\text{img}}$ has its proposed value and $W_{\text{DC}}$ the positive value that the capture-plan record declares, which the plan shall declare. The capture-plan record holds the LO frequencies, the assignment of channels to captures, and the values of $W_{\text{DC}}$, $\Delta_{\text{img}}$ and $V_{\min}$ in force.
+The capture plan shall serve every channel of FRQ-001 in every full-band scan. A channel that the plan assigns to a capture whose DC guard its allocation intersects (a plan that no longer serves it, for example after $W_{\text{DC}}$ is revised) raises `DC_GUARD` in that capture until the plan assigns it to a capture that serves it. Because the channel allocations are contiguous, any LO frequency inside the band falls within some allocation, so each channel whose allocation contains or abuts an in-band LO must be served by another capture. The 93/103 MHz example would need each capture to serve the channel at the other LO from an offset of more than 10 MHz, beyond the Nyquist edge of a 20 MS/s capture, so it cannot be met; two captures with LOs at 95 and 101 MHz and a usable span of at least 8 MHz on each side of the LO serve every channel; otherwise (a usable span below 8 MHz on either side), a third capture or shifted centres are required, and the resulting scan plan is verified against SCN-001. $W_{\text{DC}}$ and $\Delta_{\text{img}}$ (proposed 6 dB) are items DI-01 and DI-02 of the deferred-item register. Until they close, $\Delta_{\text{img}}$ has its proposed value and $W_{\text{DC}}$ the positive value that the capture-plan record declares, which the plan shall declare. The capture-plan record holds the LO frequencies, the assignment of channels to captures, and the values of $W_{\text{DC}}$, $\Delta_{\text{img}}$ and $V_{\min}$ in force.
 
 #### Acquisition and calibration checks
 
@@ -534,7 +534,7 @@ $$
 $$
 E_c = Z_c - Z_{n,j},
  \qquad
- o_c = \mathbb{1}\{E_c > k\,\hat\sigma_j\}.
+ o_c = \mathbb{1}\{E_c > \kappa\,\hat\sigma_j\}.
 $$
 
 $\sigma_{\min}$ is the larger of the theoretical spread of $Z_c$ for noise alone, $\sigma_{\text{th}}\approx(10/\ln 10)/\sqrt{N_{\text{ind}}M}$ dB with $N_{\text{ind}}$ the bandwidth $B_c$ divided by the equivalent noise bandwidth of the window and $M$ the number of independent frames averaged, and the spread of $Z_c$ measured on a terminated input at the configured $N_{FFT}$ and $M$ by the estimator $1.4826\,\mathrm{MAD}$ used for $\hat\sigma_j$ (item DI-03). The measured value includes the finite averaging of the template $S_j(k)$, which $\sigma_{\text{th}}$ omits, and until DI-03 closes $\sigma_{\min}$ is $\sigma_{\text{th}}$, a lenient bound. It prevents a degenerate MAD from producing false alarms. If $|\mathcal{V}_j|<V_{\min}$, the capture raises `VACANT_SET_INSUFFICIENT` and its channels are not evaluable for occupancy. When $\mathcal{V}_j$ is empty, $Z_{n,j}$ and $P_{nf,c}$ are undefined. The detector runs on capture $j$ only if at least one channel assigned to it has $v^{(0)}_c=1$; for any other capture neither `VACANT_SET_INSUFFICIENT` nor `IMAGE_SUSPECT` is evaluated, and its channels take their states from the first-pass flags of the matrix. A site supports $s_c$ from this detector only if every capture has at least $V_{\min}$ channels absent from the assignment reference; this is checked at site selection (Phase 5) and recorded, because at a site where nearly all channels are assigned every channel would be not evaluable and $s_c$ would be Uncertain throughout.
@@ -544,10 +544,10 @@ With $\lambda_j = 10^{Z_{n,j}/10}/B_c$, the calibrated noise level and the absol
 $$
 P_{nf,c}\,[\mathrm{dBm}] = 10\log_{10}\!\Bigl(\lambda_j\sum_{k\in\mathcal{K}_c} S_j(k)\,10^{C_{\text{cal}}(f_k,g)/10}\,\Delta f\Bigr),
  \qquad
- \gamma_c\,[\mathrm{dBm}] = P_{nf,c} + k\,\hat\sigma_j.
+ \gamma_c\,[\mathrm{dBm}] = P_{nf,c} + \kappa\,\hat\sigma_j.
 $$
 
-The decision $o_c$ depends only on ratios to the capture floor and is therefore independent of the amplitude calibration; $P_{nf,c}$ and $\gamma_c$ are calibrated and enter the release rule. $k$ is fixed on the tuning set of the Phase 2 validation (Detector performance), with an initial range of 3–4. Whether this detector meets OCC-001 at 0 dB SNR depends on the residual spread $\hat\sigma_j$ after normalization and on $k$; that evidence belongs to the Ctx 02 feasibility basis. $V_{\min}$ (proposed: 10 channels per capture), $\sigma_{\min}$, and the selected $k$ are items DI-03 to DI-05 of the deferred-item register of Section [Requirement Verification Procedures](#requirement-verification-procedures). The detector decision $o_c$ is a supporting quantity; the released occupancy output is the channel state $s_c$ defined below.
+The decision $o_c$ depends only on ratios to the capture floor and is therefore independent of the amplitude calibration; $P_{nf,c}$ and $\gamma_c$ are calibrated and enter the release rule. $\kappa$ is fixed on the tuning set of the Phase 2 validation (Detector performance), with an initial range of 3–4. Whether this detector meets OCC-001 at 0 dB SNR depends on the residual spread $\hat\sigma_j$ after normalization and on $\kappa$; that evidence belongs to the Ctx 02 feasibility basis. $V_{\min}$ (proposed: 10 channels per capture), $\sigma_{\min}$, and the selected $\kappa$ are items DI-03 to DI-05 of the deferred-item register of Section [Requirement Verification Procedures](#requirement-verification-procedures). The detector decision $o_c$ is a supporting quantity; the released occupancy output is the channel state $s_c$ defined below.
 
 Released channel state (OCC-002). 
 <a id="sec:release"></a> The required occupancy output is the released state $s_c \in \{\text{Occupied}, \text{Free}, \text{Uncertain}\}$:
@@ -566,11 +566,11 @@ $$
 
 where $v_c = 1$ when the final occupancy validity state of channel $c$ in that scan, assigned by the Admitted-Output Validity Matrix of `zV`, is `VALID` or `QUALIFIED`. The detector uses the pre-detector value $v^{(0)}_c$, which is 1 when the state assigned by the pass-1 flags of that matrix is `VALID` or `QUALIFIED`; the final $v_c$ is not fed back into $\mathcal{V}_j$ or $P_{nf,c}$. Receive overflow, dropped frames, clipping, a missing gain state, an invalid configuration or spectrum, DC-guard overlap, and image contamination make occupancy invalid there; an invalid calibration record, an invalid noise-response template, and an insufficient vacant set make it not evaluable. In every case $s_c$ is Uncertain unless $v_c=1$. When no matrix is applied or a condition is unresolved, `zV` assigns `NOT_EVALUABLE` and $s_c$ is Uncertain. $P_{nf,c}$ is the locally verified receiver noise level integrated over $B_c$, in $\mathrm{dBm}$ at the receiver reference plane; and $P_{\text{req},c}$ is the declared minimum received power, at the same reference plane, that the sensor is required to detect on channel $c$. A channel is released as Free only when a signal at the required level would lie at least 10 dB above the verified noise level and above the active detection threshold. Otherwise, the absence of a detection is not evidence of vacancy and the channel is released as Uncertain.
 
-Because $\gamma_c = P_{nf,c}+k\hat\sigma_j$ (Occupancy detection), the threshold condition $\gamma_c \le P_{\text{req},c}$ is equivalent to $k\hat\sigma_j \le M_c$.
+Because $\gamma_c = P_{nf,c}+\kappa\hat\sigma_j$ (Occupancy detection), the threshold condition $\gamma_c \le P_{\text{req},c}$ is equivalent to $\kappa\hat\sigma_j \le M_c$.
 
 $P_{\text{req},c}$ is a site-configuration parameter admitted through the Requirements Baseline and recorded with the site configuration. Its value is not defined by this document and is item DI-07 of the deferred-item register. If $P_{\text{req},c}$ is derived from a field-strength value, the conversion is configuration data and does not admit field strength as a measurand.
 
-The 10 dB margin is selected within the 8 dB–12 dB noise-margin range defined by ANE in the *Manual de Gestión Nacional del Espectro Radioeléctrico, Título V—Monitoreo del Espectro Radioeléctrico*, Sec. 3.3.3.4.5, *Configuración del umbral* \[12\] (RSL-9), for threshold configuration when the local noise level is known. That section also identifies FM/BC 88 MHz–108 MHz as requiring band-specific background-noise treatment. ANE applies the margin to configure a detection threshold; this project applies the same margin as a sensitivity condition for releasing the Free state. The value is therefore a project selection supported by analogy with the ANE range, not a unique ANE-prescribed FM regulatory limit. It remains subject to FM-specific validation and controlled revision, and it does not replace the adaptive occupancy-detection threshold $\gamma_c$. It is also distinct from the per-bin margin $\Delta_{\text{det}}$, which serves only noise-reference protection. This paragraph is the single statement of the ANE basis for OCC-002; supporting documents reference it rather than paraphrasing the ANE source.
+The 10 dB margin is selected within the 8 dB–12 dB noise-margin range that, as quoted, ANE defines in the *Manual de Gestión Nacional del Espectro Radioeléctrico, Título V—Monitoreo del Espectro Radioeléctrico*, Sec. 3.3.3.4.5, *Configuración del umbral* \[12\] (RSL-9), for threshold configuration when the local noise level is known. As quoted (RSL-9 has not been read from the published text; item E-04), that section also identifies FM/BC 88 MHz–108 MHz as requiring band-specific background-noise treatment. ANE applies the margin to configure a detection threshold; this project applies the same margin as a sensitivity condition for releasing the Free state. The value is therefore a project selection supported by analogy with the ANE range, not a unique ANE-prescribed FM regulatory limit. It remains subject to FM-specific validation and controlled revision, and it does not replace the adaptive occupancy-detection threshold $\gamma_c$. It is also distinct from the per-bin margin $\Delta_{\text{det}}$, which serves only noise-reference protection. This paragraph is the single statement of the ANE basis for OCC-002; supporting documents reference it rather than paraphrasing the ANE source.
 
 Upgrade path: cyclostationary detection 
 FM broadcasts carry a 19 kHz stereo pilot, producing strong spectral correlation peaks at cyclic frequencies $\alpha = \pm 19\,\mathrm{kHz}$. An SCD (spectral correlation density) test on candidate channels discriminates true FM emissions from noise, interference, or intermodulation products — implemented as a Phase 5/6 refinement to reduce false alarms near strong transmitters.
@@ -609,7 +609,7 @@ $$
 
 *Observation diversity.* Consecutive scans of one channel are strongly correlated and shall not be treated as independent evidence. Each denominator shall: (i) contain at least 20 observations, the minimum count that resolves empirical rates in 5-percentage-point increments; (ii) draw on at least 10 distinct channels, with no single channel contributing more than 20% of the denominator; and (iii) separate observations of the same channel by at least a declared decorrelation interval $\tau_{\text{dec}}$. The values in (ii) and $\tau_{\text{dec}}$ are proposed defaults pending admission into the Requirements Baseline and are item DI-06 of the register of Section [Requirement Verification Procedures](#requirement-verification-procedures).
 
-*Tuning and acceptance sets.* The declared validation observations are divided into a tuning set and an acceptance set before any detector outcome is known; the two sets share no channel–scan pair and no scan, and each satisfies the diversity constraints above. $k$ and $\Delta_{\text{det}}$ are fixed on the tuning set, and their values, the set identifier, and the date are recorded before the first acceptance observation is acquired. OCC-001 is computed on the acceptance set only. A change of $k$, $\Delta_{\text{det}}$ or $\sigma_{\min}$ after the acceptance set has been acquired voids that set, and a new acceptance set is acquired. $P_d$ and $P_{fa}$ are never reported from the tuning set.
+*Tuning and acceptance sets.* The declared validation observations are divided into a tuning set and an acceptance set before any detector outcome is known; the two sets share no channel–scan pair and no scan, and each satisfies the diversity constraints above. $\kappa$ and $\Delta_{\text{det}}$ are fixed on the tuning set, and their values, the set identifier, and the date are recorded before the first acceptance observation is acquired. OCC-001 is computed on the acceptance set only. A change of $\kappa$, $\Delta_{\text{det}}$ or $\sigma_{\min}$ after the acceptance set has been acquired voids that set, and a new acceptance set is acquired. $P_d$ and $P_{fa}$ are never reported from the tuning set.
 
 *Acceptance statistic.* Record $TP$, $FN$, $FP$, $TN$, the two denominator counts, the number of distinct channels per denominator, and the acquisition configuration used for evaluation, together with the two-sided 95% Clopper–Pearson interval for $P_d$ and $P_{fa}$. OCC-001 is verified only when the point estimates satisfy $P_d \ge 95\%$ and $P_{fa} \le 5\%$ under this procedure. The reported interval states how strongly the evidence bounds the target; at 20 observations, 19 detections give a lower bound of approximately 75%. Acceptance on a confidence bound rather than a point estimate would be a Requirements Baseline change. The released state $s_c$ of each annotated observation shall also be recorded, so that the Uncertain fraction per ground-truth class is reported.
 
@@ -669,13 +669,13 @@ The heatmap and the per-channel trends draw released outputs only (`zV`, Release
 
 Alerts identify screening observations for personnel review; they shall not independently establish formal regulatory compliance or non-compliance. The first two rules read the field `occupancy_comparison` of the output package; no alert rule for $P_c$ is adopted while the power limit (DI-10) is open.
 
-- Channel silent: `occupancy_comparison` = `ASSIGNED_FREE` for $T_{\text{on-air}}$ hours on a station previously $>90\%$ duty cycle. Uncertain observations do not count toward silence.
+- Channel silent: `occupancy_comparison` = `ASSIGNED_FREE` for $T_{\text{on-air}}$ hours on a station previously $>90\%$ duty cycle ($T_{\text{on-air}}$ and the 90% value are item DI-16). Uncertain observations do not count toward silence.
 
 - Unexpected-channel/anomalous occupancy: `occupancy_comparison` = `UNASSIGNED_OCCUPIED` on monitored FM channels.
 
 - Sensor offline: no `health` point for 3 scan periods.
 
-- Calibration not demonstrated: `CAL_INVALID` active in any capture of a full-band scan, or the interval $T_{\text{ver}}$ expiring within a declared margin.
+- Calibration not demonstrated: `CAL_INVALID` active in any capture of a full-band scan, or the interval $T_{\text{ver}}$ expiring within a declared margin (item DI-16).
 
 - Noise-floor drift: median of the defined noise floors $P_{nf,c}$ of records not `INVALID`, restarted at a change of the calibration record, shifts by $>6\,\mathrm{dB}$ over 24 h (possible gain fault or interference).
 
@@ -695,7 +695,7 @@ Alerts identify screening observations for personnel review; they shall not inde
 
 The following metrics are field-validation diagnostics. They are not acceptance criteria and are not part of the current Requirements Baseline; admitting any of them as an acceptance criterion requires a controlled Requirements Baseline revision. Their parameters, including the expected-station filter, shall be declared in the validation plan before the run.
 
-- **Detection rate:** licensed stations detected / licensed stations expected at the site (the declared ERP-and-distance filter defines “expected”). Reference value $\ge 90\%$ of expected stations.
+- **Detection rate:** assigned stations detected / assigned stations expected at the site (the declared ERP-and-distance filter defines “expected”). Reference value $\ge 90\%$ of expected stations.
 
 - **Ranking consistency:** Spearman’s $\rho$ between measured power ranking and predicted ranking ($P_{\text{rad}} - \text{FSPL}$), using the same declared radiated-power reference basis as the link-budget check. Reference value $\rho \ge 0.8$.
 
@@ -749,7 +749,7 @@ Verified by fault injection on the built prototype, in the deployment configurat
 | SCN-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | – |
 | OCC-001 | Phase 2, Detector performance | DI-03 to DI-06 |
 | OCC-002 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | DI-07, DI-12 |
-| PWR-001 | Phase 2, Power accuracy | DI-08 to DI-11, DI-15 |
+| PWR-001 | Phase 2, Power accuracy | DI-08, DI-09, DI-15 (output-package items DI-10 and DI-11 bear on the reporting of $P_c$) |
 | MAP-001 | Phase 2, Channel mapping | DI-13 |
 | AVL-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | Closed by the 30-day run (verification activity) |
 | SCL-001 | Section [Requirement Verification Procedures](#requirement-verification-procedures) | Closed by the $\ge 5$-sensor run (verification activity) |
@@ -767,8 +767,8 @@ The register below holds every open item of this document. Under the register ru
 | DI-01 | $W_{\text{DC}}$ | FRQ-001 | Verification | DC-artefact width measured on the built prototype in the bench characterization; value recorded in the capture-plan record | open |
 | DI-02 | $\Delta_{\text{img}}$ (proposed 6 dB) | FRQ-001 | Verification | $\mathrm{IRR}_j$ measured across the usable span for the declared gain state; value fixed from it and recorded | open |
 | DI-03 | $\sigma_{\min}$ | OCC-001 | Verification | Spread of $Z_c$ measured on a terminated input at the configured $N_{FFT}$ and $M$; $\sigma_{\min}$ fixed as the larger of the measured and the theoretical spread | open |
-| DI-04 | $k$ (initial 3–4) and $\Delta_{\text{det}}$ (provisional 8 dB) | OCC-001 | Verification | Fixed on the tuning set and recorded before the acceptance set is acquired (Detector performance) | open |
-| DI-05 | $V_{\min}$ (proposed 10 per capture) | OCC-001 | Ctx 02 | Admitted by the reviewer into the Requirements Baseline after the site check of Phase 5 on the intended sites | open |
+| DI-04 | $\kappa$ (initial 3–4) and $\Delta_{\text{det}}$ (provisional 8 dB) | OCC-001 | Verification | Fixed on the tuning set and recorded before the acceptance set is acquired (Detector performance) | open |
+| DI-05 | $V_{\min}$ (proposed 10 per capture) | OCC-001 | Verification | Site check of Phase 5 on the intended sites, a verification activity of the Build and Verification Specification; the value is then recorded by the reviewer. The proposed value applies until then. (Responsible stage set to Verification on 2026-12-09: $V_{\min}$ is a detector parameter confirmed on the built prototype at its sites, so it cannot close before the Ctx 02 to Ctx 03 gate) | open |
 | DI-06 | Diversity values (ii) and $\tau_{\text{dec}}$ | OCC-001 | Ctx 02 | Admitted by the reviewer into the Requirements Baseline | open |
 | DI-07 | $P_{\text{req},c}$ values | OCC-002 | Ctx 02 | Declared per channel in the configuration with the source of each value | open |
 | DI-08 | $\pm3\,\mathrm{dB}$ target | PWR-001 | Ctx 02 | Confirmed or revised by the reviewer in the Requirements Baseline | open |
@@ -779,6 +779,7 @@ The register below holds every open item of this document. Under the register ru
 | DI-13 | MAP-001 tone count, $U_{\text{ref}}$, and SNR | MAP-001 | Ctx 03 | Fixed in the Build and Verification Specification | open |
 | DI-14 | Disk allotment against the storage bound | Operation | Verification | Disk growth of the 72 h run measured and compared with the bound of the storage budget | open |
 | DI-15 | $\epsilon_C$ (proposed 0.1 dB) | PWR-001 | Ctx 03 | Fixed in the Build and Verification Specification from the constancy of $C_{\text{cal}}(f_k,g)$ measured in the calibration record | open |
+| DI-16 | Alert parameters: $T_{\text{on-air}}$ and the 90% duty-cycle value of *Channel silent*; the declared margin of *Calibration not demonstrated* | Alerting rules | Ctx 03 | Fixed in the Build and Verification Specification with their basis | open |
 
 **Table 1.11.** Deferred-item register.
 
@@ -786,10 +787,10 @@ The register below holds every open item of this document. Under the register ru
 
 | **Risk** | **Severity** | **Mitigation** |
 |:--------------------------------------------------------------|:-------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Absolute power inaccuracy (HackRF uncalibrated) | High | Per-device calibration table (Sec. [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization)); fixed gains; periodic periodic verification against a known-level source (Power Calibration). |
+| Absolute power inaccuracy (HackRF uncalibrated) | High | Per-device calibration table (Sec. [HackRF One Hardware Characterization](#hackrf-one-hardware-characterization)); fixed gains; periodic verification against a known-level source (Power Calibration). |
 | Front-end overload near transmitters | High | Monitor for intermod products at $2f_1-f_2$; reduce LNA/VGA; add external attenuator; AMP stays off by default. |
 | USB dropouts and sample loss on long runs | Medium | Log receive overflows and dropped frames in `health`; mark affected scans invalid; watchdog (systemd Restart=always); alert on missing health points. |
-| Frequency-reference drift affecting channel mapping (MAP-001) | Low | Characterize per-device offset/state; log drift trend in `health`; use a disciplined reference only when a later admitted objective requires it. |
+| Frequency-reference drift affecting channel mapping (MAP-001) | Low | Characterize per-device offset/state; re-check the offset with the MAP-001 procedure at each periodic verification and record it in the verification record; use a disciplined reference only when a later admitted objective requires it. |
 | Noise-floor mis-estimation causing $P_{fa}$ violations | Medium | Receiver-response normalization; cross-channel MAD over an assignment-excluded, per-bin-protected vacant reference set; $\sigma_{\min}$ floor; `VACANT_SET_INSUFFICIENT` when the reference is too small. |
 | DC artefact and I/Q image in wideband captures | High | Capture-plan rules (DC guard, image control, home capture); image rejection characterized across the usable span. |
 | Database disk growth | Medium | Retention policies and downsampling (Sec. [Deployment](#deployment)); growth measured in the 72 h run against the bound of the storage budget (DI-14). |
@@ -812,6 +813,8 @@ Milestone completion criteria are implementation-progress criteria. Prototype ac
 
 **Terminology**
 
+The terms below are processing terms used in this document; they complement the glossary (Table 1.1), and each is defined only here, except *Served channel*, defined in the capture-plan rules and restated here for reference.
+
 - *FFT frame:* one $N_{FFT}$-sample block.
 
 - *PSD update:* averaged periodogram over $M$ FFT frames.
@@ -824,7 +827,7 @@ Milestone completion criteria are implementation-progress criteria. Prototype ac
 
 - *$\mathrm{SNR}_c$:* channel-integrated SNR over $B_c$, used to evaluate OCC-001 (Phase 2 validation); obtained from the reference observation, not from the sensor’s $P_c$.
 
-- *$E_c$:* detector excess of channel $c$ over its capture floor, in dB, compared with $k\hat\sigma_j$.
+- *$E_c$:* detector excess of channel $c$ over its capture floor, in dB, compared with $\kappa\hat\sigma_j$.
 
 - *$M_c$:* OCC-002 release margin, $P_{\text{req},c}-P_{nf,c}$.
 
